@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R0.Y1.A2 · İlk sürüm sözleşmesi. R0.Y1.A1 pilot ihtiyaç kaydı tamamlandı; fonksiyonel kabul R0-FINAL aşamasında yapılacak. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
+**Sıradaki adım** R0.Y2.A1 · Geliştirme alanı. R0.Y1.A2 ilk sürüm sözleşmesi tamamlandı; fonksiyonel kabul R0-FINAL aşamasında yapılacak. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -13,7 +13,7 @@
 | Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
 |---|---|---|---|---|
 | `R0.Y1.A1` | İlk otelin ihtiyacını tanımla | Başlangıç | UYGULANDI | [Pilot ihtiyaç kaydı](docs/pilot/ilk-otel.md); dört rol, iki vaka, ölçüler ve varsayımlar kontrol edildi; saha teyidi bekliyor. |
-| `R0.Y1.A2` | İlk sürüm sözleşmesi | R0.Y1.A1 | PLANLANDI | — |
+| `R0.Y1.A2` | İlk sürüm sözleşmesi | R0.Y1.A1 | UYGULANDI | [Ürün sözleşmesi](docs/PRODUCT.md); iki vaka, yetkiler, alan görünürlüğü ve geçişler kontrol edildi. Saha kararları açık; R0.Y2.A2 ve R0.Y3.A1 için girdi. |
 | `R0.Y2.A1` | Geliştirme alanı | Başlangıç | PLANLANDI | — |
 | `R0.Y2.A2` | İletişim ve veri sözleşmesi | R0.Y2.A1 + R0.Y1.A2 | PLANLANDI | — |
 | `R0.Y3.A1` | Misafir ve vardiya ekranlarının temeli | R0.Y1.A2 | PLANLANDI | — |
