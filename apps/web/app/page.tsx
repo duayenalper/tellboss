@@ -1,4 +1,5 @@
 import type { HealthResponse, HotelResponse } from '@tellboss/contracts';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,12 +53,12 @@ async function getDemoHotel(): Promise<{ hotel: HotelResponse } | { error: strin
 export default async function Home() {
   const [health, demo] = await Promise.all([getHealth(), getDemoHotel()]);
   return (
-    <main>
+    <main className="demo-shell home-shell">
       <h1>Tellboss 2.0</h1>
       <p>Geliştirme ortamı</p>
       <p>API: {health ? 'Yanıt veriyor' : 'Ulaşılamıyor veya geçersiz yanıt'}</p>
       <p>PostgreSQL: Sağlık uç noktası bağlantıyı kontrol etmiyor.</p>
-      <section aria-label="Yerel otel örneği">
+      <section className="panel" aria-label="Yerel otel örneği">
         <h2>Üyelik kapsamlı örnek</h2>
         {'hotel' in demo ? (
           <p>Otel: {demo.hotel.name}</p>
@@ -65,6 +66,16 @@ export default async function Home() {
           <p role="alert">{demo.error}</p>
         )}
       </section>
+      {process.env.NODE_ENV === 'development' && (
+        <section className="panel">
+          <h2>Yerel ekran örnekleri</h2>
+          <p className="muted">Sentetik ekran durumları; gerçek talep verisi oluşturulmaz.</p>
+          <nav className="home-nav" aria-label="Örnek ekranlar">
+            <Link href="/demo/guest">Misafir akışı <span>QR formu ve tek talep takibi</span></Link>
+            <Link href="/demo/shift">Vardiya akışı <span>Kuyruk ve açık iş devri</span></Link>
+          </nav>
+        </section>
+      )}
     </main>
   );
 }

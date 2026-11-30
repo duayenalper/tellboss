@@ -44,12 +44,16 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Hizmet | Yerel adres / kontrol |
 |---|---|
 | Web | http://localhost:3000 |
+| Misafir QR / takip örneği | http://localhost:3000/demo/guest |
+| Vardiya kuyruğu / devir örneği | http://localhost:3000/demo/shift |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
 | Yerel otel örneği | http://127.0.0.1:3001/demo/hotels/demo-hotel-a |
 | PostgreSQL | 127.0.0.1:5432; `docker compose ps` |
 
 Web, sağlık uç noktasını sunucu tarafından çağırır. API yanıt vermiyorsa bunu gösterir. Sağlık yanıtı yalnız API'nin HTTP isteğine cevap verdiğini bildirir; sağlık uç noktası veritabanı bağlantısını test etmez. Web ayrıca üyelik kapsamlı ayrı örnek sorgusundan otel adını gösterir; erişim veya bağlantı hatasında otel adı gösterilmez.
+
+İki ekran örneğine ana geliştirme ekranından da ulaşılır. Yalnız geliştirme modunda erişilebilirler; ayrıca gerçek otel sorgusundan bağımsız sentetik ekran verisi kullanırlar. Gönderme, takip, gündelik kuyruk ve devir eylemleri yerel ekran durumuyla çalışır; yeniden yüklemede örnekler başa döner. Her ekrandaki “Örnek senaryolar” / “Örnek kuyruk durumları” bölümü hata, yeniden deneme, yüklenme ve boş durumları göstermek içindir. Gerçek QR, kalıcı kayıt ve personel erişimi sonraki paketlere aittir.
 
 Durdurmak için `Ctrl+C` ile web ve API süreçlerini sonlandırın, ardından `pnpm dev:stop` ile PostgreSQL'i durdurun. Bu komut volume'u silmez; günlük kullanımda `docker compose down -v` kullanmayın.
 
