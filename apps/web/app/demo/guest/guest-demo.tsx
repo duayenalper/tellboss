@@ -56,14 +56,16 @@ export default function GuestDemo() {
   const [status, setStatus] = useState<Status>('open');
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const didMount = useRef(false);
+  const previousView = useRef<View>(view);
   const inFlight = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = copy[language];
 
   useEffect(() => {
-    if (didMount.current) titleRef.current?.focus();
-    didMount.current = true;
+    if (previousView.current !== view) {
+      titleRef.current?.focus();
+      previousView.current = view;
+    }
   }, [view]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
