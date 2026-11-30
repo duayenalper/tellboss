@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki iş** R0-FINAL · R0 bütünleşik kabulü. R0.Y3.A2 geliştirme komutları tamamlandı; FINAL ayrı oturumda yürütülecek. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
+**Sıradaki adım** R1.Y1.A1 · Personelin otele giriş yapması. R0-FINAL GEÇ; [kapanış kaydı](docs/results/R0-FINAL.md). İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -12,12 +12,12 @@
 
 | Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
 |---|---|---|---|---|
-| `R0.Y1.A1` | İlk otelin ihtiyacını tanımla | Başlangıç | UYGULANDI | [Pilot ihtiyaç kaydı](docs/pilot/ilk-otel.md); dört rol, iki vaka, ölçüler ve varsayımlar kontrol edildi; saha teyidi bekliyor. |
-| `R0.Y1.A2` | İlk sürüm sözleşmesi | R0.Y1.A1 | UYGULANDI | [Ürün sözleşmesi](docs/PRODUCT.md); iki vaka, yetkiler, alan görünürlüğü ve geçişler kontrol edildi. Saha kararları açık; R0.Y2.A2 ve R0.Y3.A1 için girdi. |
-| `R0.Y2.A1` | Geliştirme alanı | Başlangıç | UYGULANDI | [Yerel geliştirme](README.md#yerel-geliştirme); kilitli kurulum, tip/derleme, PostgreSQL hazır olma, API ve web yanıtı, API kesintisi ve süreç hata kodu kontrol edildi. Durdurma sonrası volume korundu; temiz checkout provası R0-FINAL’da. |
-| `R0.Y2.A2` | İletişim ve veri sözleşmesi | R0.Y2.A1 + R0.Y1.A2 | UYGULANDI | [OpenAPI](packages/contracts/openapi.json), Prisma migration ve seed; şema, tip/derleme, sözleşme kontrolü başarılı. İki seed çalıştırması sonrası 2 otel/2 kullanıcı/2 üyelik; web Sentetik Otel A, diğer otel 403, üretim demo 401. R0.Y3.A1 ve R1.Y1.A1–A2 için girdi; kapsamlı kabul FINAL’da. |
-| `R0.Y3.A1` | Misafir ve vardiya ekranlarının temeli | R0.Y1.A2 | UYGULANDI | [Yerel ekran yolları](README.md#yerel-geliştirme); TR/EN misafir formu/takip, kuyruk ve devir, ortak durum ve form bileşenleri. Web tip/derleme başarılı; ana ekran ve iki demo HTTP 200. Tarayıcı ve cihaz kabulü R0-FINAL’da. |
-| `R0.Y3.A2` | Geliştirme komutları | R0.Y2.A1 | UYGULANDI | [Komut rehberi](README.md#komut-rehberi-repo-kökünden); FAST tüm kapsamlar 0, bilinmeyen kapsam 2, alt komut hatası 128. CI YAML ve betik eşleşmesi kontrol edildi; GitHub çalıştırması gözlenmedi. R0-FINAL komutu hazır, henüz çalıştırılmadı. |
+| `R0.Y1.A1` | İlk otelin ihtiyacını tanımla | Başlangıç | DOĞRULANDI | İki vaka/ölçü ve varsayım içerik kontrolü geçti; saha teyidi açık. [R0-FINAL](docs/results/R0-FINAL.md). |
+| `R0.Y1.A2` | İlk sürüm sözleşmesi | R0.Y1.A1 | DOĞRULANDI | Geçiş, aktör, görünür alan ve açık karar kontrolü geçti. [R0-FINAL](docs/results/R0-FINAL.md). |
+| `R0.Y2.A1` | Geliştirme alanı | Başlangıç | DOĞRULANDI | Temiz kurulum ve yeniden başlatma/persistans geçti. [R0-FINAL](docs/results/R0-FINAL.md). |
+| `R0.Y2.A2` | İletişim ve veri sözleşmesi | R0.Y2.A1 + R0.Y1.A2 | DOĞRULANDI | Migration, seed 2/2/2, OpenAPI, DB→API→web ve üretim demo sınırı geçti. [R0-FINAL](docs/results/R0-FINAL.md). |
+| `R0.Y3.A1` | Misafir ve vardiya ekranlarının temeli | R0.Y1.A2 | DOĞRULANDI | Masaüstü ve dar mobil Chromium etkileşimleri geçti; R0-F001 düzeltildi. [R0-FINAL](docs/results/R0-FINAL.md). |
+| `R0.Y3.A2` | Geliştirme komutları | R0.Y2.A1 | DOĞRULANDI | Yerel FAST/FINAL ve CI yapılandırması doğrulandı; uzakta çalışma gözlenmedi. [R0-FINAL](docs/results/R0-FINAL.md). |
 
 ## R1 · Bir talebin baştan sona çözülmesi
 
@@ -71,7 +71,7 @@ Ayrıntılı senaryo ve düzeltme adresleri [TESTING.md](docs/TESTING.md) içind
 
 | Kapı | Karar | Kanıt |
 |---|---|---|
-| R0-FINAL | Bekliyor | — |
+| R0-FINAL | GEÇ | [Kapanış kaydı](docs/results/R0-FINAL.md); sınanan kod: `348cd1f80dcc0ca98e9f609f45b4b9f1b724b918` |
 | R1-FINAL | Bekliyor | — |
 | R2-FINAL | Bekliyor | — |
 | R3-FINAL · PİLOT-GİRİŞ | Bekliyor | — |
