@@ -1,29 +1,9 @@
-Onode_modules
-# Keep environment variables out of version control
-.env
-
-/generated/prisma node_modules/ 
-npm-debug.log*
-yarn.lock
-.pnpm-store/
+node_modules/
 dist/
-.expo/ 
-.expo-shared/ 
-*.packager
-
+.next/
+.expo/
+coverage/
 .env
-.env.*.local
-
-prisma/*.db
-
-.DS_store
-Thumbs.db 
-.vscode/
-.idea/
-uploads/
-*.dump
-*.sql
-
-
-
-
+.env.*
+!.env.example
+.DS_Store
