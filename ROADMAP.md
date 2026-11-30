@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R0.Y3.A2 · Geliştirme komutları. R0.Y3.A1 misafir ve vardiya ekranlarının temeli tamamlandı; fonksiyonel kabul R0-FINAL aşamasında yapılacak. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
+**Sıradaki iş** R0-FINAL · R0 bütünleşik kabulü. R0.Y3.A2 geliştirme komutları tamamlandı; FINAL ayrı oturumda yürütülecek. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -17,7 +17,7 @@
 | `R0.Y2.A1` | Geliştirme alanı | Başlangıç | UYGULANDI | [Yerel geliştirme](README.md#yerel-geliştirme); kilitli kurulum, tip/derleme, PostgreSQL hazır olma, API ve web yanıtı, API kesintisi ve süreç hata kodu kontrol edildi. Durdurma sonrası volume korundu; temiz checkout provası R0-FINAL’da. |
 | `R0.Y2.A2` | İletişim ve veri sözleşmesi | R0.Y2.A1 + R0.Y1.A2 | UYGULANDI | [OpenAPI](packages/contracts/openapi.json), Prisma migration ve seed; şema, tip/derleme, sözleşme kontrolü başarılı. İki seed çalıştırması sonrası 2 otel/2 kullanıcı/2 üyelik; web Sentetik Otel A, diğer otel 403, üretim demo 401. R0.Y3.A1 ve R1.Y1.A1–A2 için girdi; kapsamlı kabul FINAL’da. |
 | `R0.Y3.A1` | Misafir ve vardiya ekranlarının temeli | R0.Y1.A2 | UYGULANDI | [Yerel ekran yolları](README.md#yerel-geliştirme); TR/EN misafir formu/takip, kuyruk ve devir, ortak durum ve form bileşenleri. Web tip/derleme başarılı; ana ekran ve iki demo HTTP 200. Tarayıcı ve cihaz kabulü R0-FINAL’da. |
-| `R0.Y3.A2` | Geliştirme komutları | R0.Y2.A1 | PLANLANDI | — |
+| `R0.Y3.A2` | Geliştirme komutları | R0.Y2.A1 | UYGULANDI | [Komut rehberi](README.md#komut-rehberi-repo-kökünden); FAST tüm kapsamlar 0, bilinmeyen kapsam 2, alt komut hatası 128. CI YAML ve betik eşleşmesi kontrol edildi; GitHub çalıştırması gözlenmedi. R0-FINAL komutu hazır, henüz çalıştırılmadı. |
 
 ## R1 · Bir talebin baştan sona çözülmesi
 

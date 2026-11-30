@@ -17,7 +17,10 @@
     "db:migrate": "pnpm --filter @tellboss/api db:migrate",
     "db:seed": "pnpm --filter @tellboss/api db:seed",
     "contracts:generate": "pnpm --filter @tellboss/contracts generate",
-    "contracts:check": "pnpm --filter @tellboss/contracts check"
+    "contracts:check": "pnpm --filter @tellboss/contracts check",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:fast": "node scripts/check-fast.mjs",
+    "check:final:r0": "node scripts/check-final-r0.mjs"
   },
   "devDependencies": {
     "concurrently": "10.0.7",

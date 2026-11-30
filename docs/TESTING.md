@@ -11,6 +11,22 @@ FAST sırasında etkilenen bileşenin derleme veya tip kontrolü, değişen şem
 | R3-FINAL / PİLOT-ÇIKIŞ | Aynı kapanış içinde gerçek vardiyaları gözle, yetkiliyle sonuçları değerlendir. | Yeterli gözlem + kabul → R4. Veri azsa uzat. Akış aksıyorsa ilgili adımı düzeltip tekrar gözle. | R3.Y3.A2 kararı ve ilgili asıl görev. |
 | R4-FINAL / TİCARİ KABUL | Bağımsız ikinci otel kurulumu, teklif → hizmet hakkı → yenileme/iptal → veri teslimi, destek olayı, kurtarma ve canlı sürüm kontrolü. | Teknik kabul ve işletme onayından sonra satışa hazır. Gerçek dağıtım görülürse “yayımlandı”, gerçek ödeme teyidi varsa “ilk ücretli otel” işaretlenir. | Kurulum R4.Y1, tahsilat R4.Y2, işletim/yayın R4.Y3. |
 
+## R0-FINAL kontrol ayrımı
+
+Çalıştırılabilir komutların sahibi [README komut rehberi](../README.md#komut-rehberi-repo-kökünden). R0-FINAL ayrı bir oturumda, doğrulanacak commit ve ortam kaydedilerek yürütülür. Otomasyon ve gözlem birbirinin yerine geçmez.
+
+| Kontrol | Nerede / kanıt |
+|---|---|
+| Temiz ikinci checkout ve bağımlılıklar | R0-FINAL otomatik komutu, yerel ya da elle tetiklenen CI; sabit HEAD, kilitli kurulum, tip ve derleme çıkış kodları. |
+| PostgreSQL, migration, iki otel | Geçici Compose projesinde şema doğrulaması, migration, iki seed çağrısının ardından 2 otel/2 kullanıcı/2 üyelik sayımı; günlük volume korunur. |
+| OpenAPI ve örnek zincir | Üretilen tiplerin sözleşmeyle eşleşmesi, yayımlanan belge, sağlık yanıtı (yalnız API), üyelik kapsamlı otel sorgusu, diğer otel için 403 ve web ana sayfasındaki gerçek seed adı. |
+| Demo ekranlarının erişimi | Geliştirme modunda ana girişten iki rota ve başlangıç içeriği HTTP kontrolü. HTTP 200 yalnız erişim kanıtıdır. |
+| Misafir akışı ve erişilebilirlik | Dar telefon ve masaüstü tarayıcıda TR/EN, kategori doğrulama, gönderiliyor, hata ve metin korunarak yeniden deneme, tek talep durumu/son güncelleme, iç notun görünmemesi; klavye odağı ve dokunma hedefleri. Görsel/etkileşim kanıtı kaydet. |
+| Vardiya akışı ve erişilebilirlik | Dar telefon ve masaüstü tarayıcıda oda, kategori, geçen süre, sahip; sahipsiz/devir bekleyen iş, klima devri sonrası yeni sahip ve aynı kimlik/açılış zamanı; yükleniyor/boş/hata ve yeniden deneme ayrımı; oda ve ana eylemin kesilmemesi. Görsel/etkileşim kanıtı kaydet. |
+| Ürün sözleşmesi ve saha sınırı | Havlu/klima geçişleri, aktörler, görünür alanlar ve pilot varsayımı belgeden incele; gerçek cihaz gözlemi yapılmadıysa bunu ayrı açık kanıt olarak belirt. |
+
+Otomatik komut veya CI başarılı olsa bile ROADMAP durumları kendiliğinden değişmez. R0-FINAL oturumunda manuel gözlemler tamamlanır, [sonuç kaydı](results/README.md) hazırlanır ve ilgili kabul kararı verilir.
+
 **Saha sırası.** R3.Y2.A2.G1–G3 ve R3.Y3.A2.G1–G3 saha icrası ve karar işleridir. FAST aşamasında plan ve gerekli ürün davranışları hazırlanır. Gerçek kullanım R3-FINAL’ın giriş ve çıkış bölümleri arasında yürür. R4.Y1.A1.G3’ün bağımsız kurulum provası ve R4.Y3.A2’nin yayın kontrolleri R4-FINAL’da icra edilir. Bu yerleşim ikinci bir paket başı test döngüsü yaratmaz.
 
 **Pilotun ölçüm kartı.** Pilot başlamadan önce otel yetkilisiyle gözlem dönemi, kapsanan vardiyalar, yeterli örnek ve beklenen hizmet hedefi yazılır. Örneklem azsa hız veya kalite iddiası üretilmez.

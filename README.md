@@ -72,18 +72,27 @@ API veya PostgreSQL portunu değiştirirseniz diğer dosyadaki ilgili URL'yi de 
 
 Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Otel B'ye üyedir. Örnek API kullanıcısı A'yı sunucuda seçer; istemci yalnız istenen otel kimliğini gönderir. Aktif üyelik koşulu PostgreSQL sorgusunun parçasıdır. Üretimde `NODE_ENV=production`, `LOCAL_DEMO_ENABLED=false` kullanılmalı; normal `pnpm --filter @tellboss/api start` betiği demo argümanı vermez ve otel sorgusu 401 döndürür. Bu örnek gerçek kimlik doğrulama değildir (R1.Y1.A1).
 
-### Sözleşme ve teknik kontroller
+### Komut rehberi (repo kökünden)
 
-Tek kaynak [OpenAPI belgesi](packages/contracts/openapi.json). NestJS belgeyi `/openapi.json` üzerinden yayımlar; API ve web yanıt tiplerini üretilmiş ortak paketten alır. Sözleşme değişikliğinde `pnpm contracts:generate` ile tipleri yeniden üretin ve ikisini birlikte commit edin. `pnpm contracts:check` üretilmiş tiplerin belgeyle eşleşmesini denetler. Prisma şeması değiştiğinde yeni migration ekleyin; var olan migration'ı değiştirmeyin.
+| Amaç | Komut | Gereken ortam |
+|---|---|---|
+| Günlük geliştirme | `pnpm dev` | İlk kurulum, Docker, boş 3000/3001/5432 portları |
+| Güvenli durdurma | `Ctrl+C`, ardından `pnpm dev:stop` | Geliştirme süreçleri / Docker |
+| Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
+| Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
+| Ortak sözleşme FAST kontrolü | `pnpm check:fast -- contracts` | Kilitli kurulum; iki tüketicinin tip kontrolü |
+| Prisma şeması FAST kontrolü | `pnpm check:fast -- schema` | Kilitli kurulum; PostgreSQL çalışmak zorunda değil |
+| Birden çok kapsam / CI | `pnpm check:fast -- docs web contracts schema` / `pnpm check:fast -- all` | Git ve kilitli kurulum |
+| Sözleşme yeniden üretimi | `pnpm contracts:generate` | Kilitli kurulum |
+| Sözleşme eşleşmesi | `pnpm contracts:check` | Kilitli kurulum |
+| Çalışma alanı tip/derleme | `pnpm typecheck`, `pnpm build` | Kilitli kurulum, `pnpm db:generate` |
+| R0-FINAL otomatik kontrolleri (ayrı oturum) | `pnpm check:final:r0` | Temiz commit; Linux/macOS/WSL, Git, pnpm, Docker, ağ erişimi ve boş 3000/3001/5432 portları |
 
-```sh
-pnpm db:validate
-pnpm contracts:check
-pnpm typecheck
-pnpm build
-```
+FAST kapsamları birlikte verilebilir; aynı alt kontrol bir kez çalışır. API ve şema kontrolleri Prisma Client'ı yeniden üretir, ancak migration/seed çalıştırmaz ve PostgreSQL verisine yazmaz. Belge kontrolü yerel Markdown bağlantıları ile Git farkını denetler; CI fark tabanı `FAST_DIFF_BASE` ile verilir (varsayılan HEAD). İçerik doğruluğu insan tarafından değerlendirilir. Bilinmeyen kapsam veya alt komut hatası sıfırdan farklı kodla sonlanır.
 
-Kök betikleri çalışma alanındaki `packages/contracts`, `apps/api` ve `apps/web` paketlerini bağımlılık sırasıyla çalıştırır. Ortak paket sağlık, otel ve kararlı hata yanıt tiplerini sağlar.
+Tek kaynak [OpenAPI belgesi](packages/contracts/openapi.json). NestJS belgeyi `/openapi.json` üzerinden yayımlar; API ve web yanıt tiplerini üretilmiş ortak paketten alır. Sözleşme değişikliğinde belge ve üretilen tipleri birlikte commit edin. Prisma şeması değiştiğinde yeni migration ekleyin; var olan migration'ı değiştirmeyin.
+
+**CI ve R0-FINAL:** `v2` dalına push ve bu dala açılan ilgili PR'larda [FAST](.github/workflows/fast.yml) aynı FAST girişini çağırır. [R0-FINAL](.github/workflows/r0-final.yml) yalnız elle tetiklenir. Yerelde de aynı FINAL komutu doğrulanacak HEAD'i ikinci, geçici checkout'a alır; kilitli kurulum, şema/sözleşme/tip/derleme, ayrı PostgreSQL projesinde migration ve iki kez seed, API–web–DB zinciri ve iki ekranın erişimini kontrol eder. Yalnız kendi geçici Compose projesini ve volume'unu temizler; günlük geliştirme verisine dokunmaz. Tarayıcı/cihaz gözlemleri ve manuel kabul ölçütleri [test standardında](docs/TESTING.md#r0-final-kontrol-ayrımı) bulunur. Başarılı otomatik komut ROADMAP'i değiştirmez.
 
 ## Bir oturum nasıl başlar?
 
