@@ -5,7 +5,12 @@
   "types": "./src/index.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "generate": "openapi-typescript openapi.json -o src/generated.ts",
+    "check": "openapi-typescript openapi.json -o src/generated.ts --check"
   },
-  "devDependencies": { "typescript": "5.9.3" }
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "openapi-typescript": "7.13.0"
+  }
 }

@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  HOTEL_ADMIN
+  SHIFT_SUPERVISOR
+  RECEPTION
+  DEPARTMENT_STAFF
+}
+
+model Hotel {
+  id          String       @id @default(cuid())
+  name        String
+  memberships Membership[]
+}
+
+model User {
+  id          String       @id @default(cuid())
+  displayName String
+  memberships Membership[]
+}
+
+model Membership {
+  userId  String
+  hotelId String
+  role    MembershipRole
+  active  Boolean        @default(true)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  hotel   Hotel          @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+
+  @@id([userId, hotelId])
+  @@index([hotelId, active])
+}

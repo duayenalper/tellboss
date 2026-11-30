@@ -24,10 +24,14 @@ pnpm install --frozen-lockfile
 cp .env.example .env
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
+pnpm db:start
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
-pnpm zaten doğru sürümde kuruluysa global kurulum gerekmez. Örnek değerler yalnız yerel geliştirme içindir. Ortam dosyaları Git'e eklenmez.
+pnpm zaten doğru sürümde kuruluysa global kurulum gerekmez. Örnek değerler yalnız yerel geliştirme içindir. Ortam dosyaları Git'e eklenmez. Mevcut checkout'ta ortam dosyalarını üzerine yazmadan yeni örnek değişkenleri ekleyin ve veritabanı komutlarını çalıştırın. Migration mevcut volume'u silmeden uygulanır; seed yalnız sabit sentetik kimlikleri ekler ve tekrarında kayıtları çoğaltmaz. Şema sıfırlama gerekmez.
 
 ### Günlük başlangıç ve durdurma
 
@@ -41,9 +45,11 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 |---|---|
 | Web | http://localhost:3000 |
 | API | http://127.0.0.1:3001/health |
+| OpenAPI | http://127.0.0.1:3001/openapi.json |
+| Yerel otel örneği | http://127.0.0.1:3001/demo/hotels/demo-hotel-a |
 | PostgreSQL | 127.0.0.1:5432; `docker compose ps` |
 
-Web, sağlık uç noktasını sunucu tarafından çağırır. API yanıt vermiyorsa bunu gösterir. Sağlık yanıtı yalnız API'nin HTTP isteğine cevap verdiğini bildirir; veritabanı bağlantısı henüz test edilmez.
+Web, sağlık uç noktasını sunucu tarafından çağırır. API yanıt vermiyorsa bunu gösterir. Sağlık yanıtı yalnız API'nin HTTP isteğine cevap verdiğini bildirir; sağlık uç noktası veritabanı bağlantısını test etmez. Web ayrıca üyelik kapsamlı ayrı örnek sorgusundan otel adını gösterir; erişim veya bağlantı hatasında otel adı gösterilmez.
 
 Durdurmak için `Ctrl+C` ile web ve API süreçlerini sonlandırın, ardından `pnpm dev:stop` ile PostgreSQL'i durdurun. Bu komut volume'u silmez; günlük kullanımda `docker compose down -v` kullanmayın.
 
@@ -54,19 +60,26 @@ Durdurmak için `Ctrl+C` ile web ve API süreçlerini sonlandırın, ardından `
 | Kök `.env` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Docker Compose / PostgreSQL ilk veri dizini kurulumu |
 | Kök `.env` | `POSTGRES_PORT` | Docker Compose / yalnız yerel makineye yayınlanan port |
 | `apps/api/.env` | `API_PORT` | NestJS / dinleme portu (varsayılan 3001) |
-| `apps/api/.env` | `DATABASE_URL` | Sonraki veri entegrasyonu için API'ye ayrıldı; R0.Y2.A1'de okunup bağlantı kurulmaz |
-| `apps/web/.env.local` | `API_URL` | Next.js sunucusu / sağlık çağrısının hedefi |
+| `apps/api/.env` | `DATABASE_URL` | Prisma / PostgreSQL bağlantısı; API sorgusu, migration ve seed |
+| `apps/api/.env` | `NODE_ENV`, `LOCAL_DEMO_ENABLED` | API / yalnız `development` ve `true` değerleri ile dev betiğinin açık süreç argümanı birlikte sağlanırsa sentetik kullanıcı etkinleşir |
+| `apps/web/.env.local` | `API_URL` | Next.js sunucusu / sağlık ve üyelik kapsamlı otel sorgusu hedefi |
 
 API veya PostgreSQL portunu değiştirirseniz diğer dosyadaki ilgili URL'yi de uyarlayın. Var olan PostgreSQL volume'unda ilk kurulum kullanıcı/parola değerlerini değiştirmek veritabanındaki hesapları otomatik değiştirmez. Veritabanı bilgisi web ortamına veya `NEXT_PUBLIC_*` alanına konmaz.
 
-### Teknik kontroller
+Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Otel B'ye üyedir. Örnek API kullanıcısı A'yı sunucuda seçer; istemci yalnız istenen otel kimliğini gönderir. Aktif üyelik koşulu PostgreSQL sorgusunun parçasıdır. Üretimde `NODE_ENV=production`, `LOCAL_DEMO_ENABLED=false` kullanılmalı; normal `pnpm --filter @tellboss/api start` betiği demo argümanı vermez ve otel sorgusu 401 döndürür. Bu örnek gerçek kimlik doğrulama değildir (R1.Y1.A1).
+
+### Sözleşme ve teknik kontroller
+
+Tek kaynak [OpenAPI belgesi](packages/contracts/openapi.json). NestJS belgeyi `/openapi.json` üzerinden yayımlar; API ve web yanıt tiplerini üretilmiş ortak paketten alır. Sözleşme değişikliğinde `pnpm contracts:generate` ile tipleri yeniden üretin ve ikisini birlikte commit edin. `pnpm contracts:check` üretilmiş tiplerin belgeyle eşleşmesini denetler. Prisma şeması değiştiğinde yeni migration ekleyin; var olan migration'ı değiştirmeyin.
 
 ```sh
+pnpm db:validate
+pnpm contracts:check
 pnpm typecheck
 pnpm build
 ```
 
-Kök betikleri çalışma alanındaki `packages/contracts`, `apps/api` ve `apps/web` paketlerini bağımlılık sırasıyla çalıştırır. Ortak paket bu aşamada yalnız TypeScript sağlık yanıt tipini sağlar.
+Kök betikleri çalışma alanındaki `packages/contracts`, `apps/api` ve `apps/web` paketlerini bağımlılık sırasıyla çalıştırır. Ortak paket sağlık, otel ve kararlı hata yanıt tiplerini sağlar.
 
 ## Bir oturum nasıl başlar?
 

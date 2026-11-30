@@ -3,12 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.25.0",
-  "engines": { "node": ">=24 <25" },
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "node scripts/start-db.mjs && concurrently --kill-others --success all --names api,web \"pnpm --filter @tellboss/api dev\" \"pnpm --filter @tellboss/web dev\"",
     "dev:stop": "docker compose stop",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "db:start": "node scripts/start-db.mjs",
+    "db:generate": "pnpm --filter @tellboss/api db:generate",
+    "db:validate": "pnpm --filter @tellboss/api db:validate",
+    "db:migrate": "pnpm --filter @tellboss/api db:migrate",
+    "db:seed": "pnpm --filter @tellboss/api db:seed",
+    "contracts:generate": "pnpm --filter @tellboss/contracts generate",
+    "contracts:check": "pnpm --filter @tellboss/contracts check"
   },
-  "devDependencies": { "concurrently": "10.0.7", "typescript": "5.9.3" }
+  "devDependencies": {
+    "concurrently": "10.0.7",
+    "typescript": "5.9.3"
+  }
 }

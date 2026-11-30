@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "nodemon --exitcrash --watch src --watch .env --ext ts,json,env --exec \"ts-node src/main.ts\"",
+    "dev": "nodemon --exitcrash --watch src --watch .env --ext ts,json,env --exec \"ts-node src/main.ts --local-demo\"",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
@@ -14,12 +18,14 @@
     "@nestjs/platform-express": "11.2.12",
     "@tellboss/contracts": "workspace:*",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "@prisma/client": "6.19.3"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "5.9.3",
     "nodemon": "3.1.14",
-    "ts-node": "10.9.2"
+    "ts-node": "10.9.2",
+    "prisma": "6.19.3"
   }
 }
