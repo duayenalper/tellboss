@@ -81,3 +81,6 @@ FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsa
 - R2.Y2.A2 kutu liste/okundu işlemi seçili aktif otel üyeliği, alıcı ve ortak talep okuma kapsamıyla SQL düzeyinde filtrelenir. Teslim anında yeni kuyruk/sorumlu ve aktif üyelik yeniden çözümlenir; bildirim yalnız yetkili detay bağlantısı taşır. Yönetici/vardiya sorumlusu kendi otelindeki teslim izlemeyi görür. Misafire bildirim içeriği, personel veya olay ayrıntısı verilmez.
 
 - R2.Y3.A1 oda adına açılış yalnız requests.openReception ve seçili aktif otelde geçerlidir; oda/kategori sunucuda aynı otel ve aktiflik doğrulanır. Kaydı açan personel oturumdan gelir. Takip bağlantısı açık paylaşım işlemiyle yalnız kaydı açan aktif resepsiyon üyesine verilir. Kuyruk filtreleri mevcut server-side otel/departman kapsamındaki satırlardan türetilir.
+
+
+R4.Y1.A1 otel oluşturma bir işletim shell komutudur; otel yöneticisinin API oturumu platform çapında otel oluşturma yetkisi vermez. İlk yönetici daveti hedef e-posta ve yeni otelle sınırlıdır; işletmeci denetim kimliği yeni otel üyeliğine dönüşmez. Davet anahtarı yalnız özel 0600 çıktı dosyasında, repodan ve loglardan ayrı tutulur. Ayrıntılar [otel kurulumunda](HOTEL-SETUP.md).

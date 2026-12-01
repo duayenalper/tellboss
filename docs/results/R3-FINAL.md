@@ -1,6 +1,6 @@
 # R3-FINAL · Pilot giriş ve çıkış
 
-**Karar: DIŞ KANIT BEKLİYOR.** 1 Aralık 2026 UTC. Teknik prova tamamlandı; gerçek pilot giriş/çıkış kararı verilmedi, R4 kapalı.
+**Karar: DIŞ KANIT BEKLİYOR.** 1 Aralık 2026 UTC. Teknik prova tamamlandı; gerçek pilot giriş/çıkış kararı verilmedi. [K07](../DECISIONS.md) yalnız R4 teknik geliştirmesine izin verir; saha ve ticari kabul açık kalır.
 
 ## Aday ve ortam
 
@@ -34,4 +34,9 @@
 
 Gerçek vardiya yürütülmedi; ölçüm kartında gerçek sonuç, hata sınıflaması veya otel yöneticisinin devam/uzat/sonlandır kararı yok. Son karar uydurulmadı. Teknik bulgu (Docker none bağlantısı) R3.Y1.A2.G2 yordamında düzeltildi ve yeniden doğrulandı. Saha gözlemleri geldiğinde her bulgu teknik/yapılandırma/benimseme olarak ayrılacak, görev ve sorumluya bağlanacak; gerekiyorsa aynı seçili vardiyada tekrar gözlem yapılacak.
 
-**Devam koşulu:** yetkili otel yöneticisinin teyitli kat/oda/telefon/shift kapsamı ve destek kişisi; gerçek pilot ortamına yetkili dağıtım, fiziksel QR telefon taraması, gerçek işletim uyarısının ulaştığına dair kanıt. Ardından R3-FINAL PİLOT-GİRİŞ → R3.Y2.A2 gerçek vardiyalar → R3.Y3.A2 pilot değerlendirmesi, yönetici kararı ve ikinci otele taşınabilir kurulum tarifi → PİLOT-ÇIKIŞ. GEÇ olmadan R4.Y1.A1 açılmaz.
+**Devam koşulu:** yetkili otel yöneticisinin teyitli kat/oda/telefon/shift kapsamı ve destek kişisi; gerçek pilot ortamına yetkili dağıtım, fiziksel QR telefon taraması, gerçek işletim uyarısının ulaştığına dair kanıt. Ardından R3-FINAL PİLOT-GİRİŞ → R3.Y2.A2 gerçek vardiyalar → R3.Y3.A2 pilot değerlendirmesi, yönetici kararı ve ikinci otele taşınabilir kurulum tarifi → PİLOT-ÇIKIŞ. Ürün sahibinin [K07](../DECISIONS.md) kararıyla yalnız R4.Y1.A1 teknik geliştirmesi saha kabulünden önce açılmıştır; gerçek saha kabulü hâlâ bekler.
+
+
+### Yazılımla QR çözme + tarayıcı doğrulaması (R4 öncesi)
+
+Mevcut sentetik cihaz ortamı (`bb63bae` çalışan sürüm, `109925a` başlangıç) ve oda 304 PDF'si korundu. PDF sayfası rasterleştirildi ve jsQR ile QR görüntüsünden gerçek HTTPS adresi çözüldü. Adres doğrudan 390×844 mobil Chromium bağlamında açılmaya çalışıldı; izole tarayıcı önizleme erişiminden misafir formuna ulaşamadı. Bu nedenle yerel uygulama kontrolü ayrı yapıldı: aynı çözülen yol ve anahtar fragmenti, yalnız hostu loopback olarak değiştirerek açıldı. Sentetik Otel A · Oda 304, hizmet kategorileri ve Havlu isteği görüldü; form gerçek kayıt onayı verdi, takip bağlantısı Havlu isteği / Açık durumunu gösterdi. Takip anahtarının özetiyle ilgili DB kaydı birebir eşleştirildi: A / 304 / Kat hizmetleri / OPEN. Aktif oda kartı yenilenmedi. R4 yeni otel kurulumundan ve CSV arayüz düzeltmesinden sonra aynı PDF tekrar çözüldü; yerel tarayıcıda yeni havlu talebi, takip ve aynı kayıt kimliğinin A yönetici kuyruğunda 304 / Kat hizmetleri / OPEN olarak listelenmesi yeniden doğrulandı. Fiziksel cihaz, basılı kart, gerçek otel ve vardiya kabulü yapılmadı. Ham QR ve takip bağlantısı bu kayda alınmadı.

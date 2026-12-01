@@ -26,7 +26,8 @@
     "test:notification-worker": "ts-node test/notification-worker.test.ts",
     "test:reception-queue": "ts-node test/reception-queue.test.ts",
     "test:manager": "ts-node test/manager.test.ts",
-    "ops:check": "node dist/ops-check.js"
+    "ops:check": "node dist/ops-check.js",
+    "hotel:setup": "node dist/run-hotel-setup.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

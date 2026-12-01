@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R3-FINAL · PİLOT-GİRİŞ saha teyidi. Teknik prova tamamlandı; fiziksel QR/telefon, gerçek pilot yetkili kapsamı ve dış uyarı alıcısı bekleniyor. [Saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md) → PİLOT-GİRİŞ kalan kanıtlarının onayı → R3.Y2.A2 gerçek vardiya → R3.Y3.A2 pilot değerlendirmesi, yönetici kararı ve ikinci otele taşınabilir kurulum tarifi → PİLOT-ÇIKIŞ kararı. R4.Y1.A1 yalnız GEÇ sonrası açılır.
+**Sıradaki adım** R4.Y1.A2 · Müşteri yönetimi ve ayrılış. [K07](docs/DECISIONS.md): R3 saha kabulünü ürün sahibi en sona erteledi; R4 teknik geliştirmesi devam eder. R3-FINAL DIŞ KANIT BEKLİYOR: fiziksel QR/telefon, gerçek yetkili kapsamı, dış uyarı alıcısı ve vardiya/karar teyidi açık; [saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md).
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -58,7 +58,7 @@
 
 | Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
 |---|---|---|---|---|
-| `R4.Y1.A1` | Yeni oteli bağımsız aç | R3-FINAL | PLANLANDI | — |
+| `R4.Y1.A1` | Yeni oteli bağımsız aç | R3-FINAL veya K07 teknik istisnası | UYGULANDI | [Otel kurulum sözleşmesi](docs/HOTEL-SETUP.md); işletmeci komutu, atomik varsayılanlar ve ilk davet, aynı kimlikte tekrar/yenileme ve kabulden devam; FAST şema/API/web/belge, ayrı cihaz DB migration; gerçek web yönetici daveti, 304 aktarımı 1 sonra 0, bağımsız 304 QR, ilk kart ve QR talep/takip regresyonu geçti. CSV CRLF onay düğmesi düzeltildi. R4-FINAL bağımsız kabul ve saha teyidi bekliyor. |
 | `R4.Y1.A2` | Müşteri yönetimi ve ayrılış | R4.Y1.A1 + R3.Y1.A2 | PLANLANDI | — |
 | `R4.Y2.A1` | İlk ticari teklif | R3-FINAL | PLANLANDI | — |
 | `R4.Y2.A2` | Abonelik ve tahsilat | R4.Y2.A1 + R4.Y1.A1 | PLANLANDI | — |

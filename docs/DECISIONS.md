@@ -24,3 +24,7 @@ Bu kayıt, v2 için seçilen yaklaşım ile yeni bir yola ne zaman geçilebilece
 | X5.Y1.A1 · Metin sınıflandırma | Pilot, kategorisiz isteklerden doğan yönlendirme yükünü ortaya koyar. | Onaylı örneklerle hedefi belirle, personelin düzeltebileceği öneriyi tasarla. | Yeni özellik dalgası |
 
 Yeni karar alındığında tarih, kararın sahibi, dayandığı saha gözlemi veya teknik ölçüm, değişen görev kimlikleri ve yeniden değerlendirme koşulu eklenir. Önceki karar değiştirilirse yeni kayıt eski kimliğe bağlanır. Böylece daha önce üretilen promptların hangi varsayımla yazıldığı izlenebilir.
+
+## K07 · R3 saha kabulünü erteleme, R4 teknik geliştirmesi
+
+1 Aralık 2026 — Ürün sahibi kararı: fiziksel iPhone/basılı kart, gerçek otel kapsamı, uyarı alıcısı ve vardiya teyidi en sona ertelenir. Yazılımla QR çözme ve yerel tarayıcı talep/takip zinciri geçtiğinde R4.Y1.A1 teknik olarak uygulanabilir. Bu karar R3-FINAL saha durumunu değiştirmez; gerçek pilot, ticari kabul ve satışa hazır olma iddiası değildir. R3-FINAL DIŞ KANIT BEKLİYOR olarak kalır; saha kanıtları ürün sahibiyle son kabulde tamamlanır.

@@ -27,6 +27,7 @@ model Hotel {
   departments Department[]
   categories Category[]
   requests Request[]
+  setup HotelSetup?
 }
 
 model User {
@@ -78,6 +79,7 @@ model StaffInvitation {
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   createdBy User @relation("InviteCreator", fields: [createdById], references: [id], onDelete: Restrict)
   acceptedBy User? @relation("InviteAcceptor", fields: [acceptedById], references: [id], onDelete: Restrict)
+  setup HotelSetup?
 
   @@unique([hotelId, email])
   @@index([hotelId, expiresAt])
@@ -392,4 +394,17 @@ model PrivacyDeletion {
   requestedAt DateTime @default(now())
   completedAt DateTime?
   @@unique([hotelId, requestId])
+}
+
+
+model HotelSetup {
+  id String @id
+  hotelId String @unique
+  invitationId String @unique
+  requestedName String
+  adminEmail String
+  operatorUserId String
+  createdAt DateTime @default(now())
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  invitation StaffInvitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
 }

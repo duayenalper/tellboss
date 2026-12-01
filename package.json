@@ -24,7 +24,8 @@
     "staff:bootstrap": "pnpm --filter @tellboss/api staff:bootstrap",
     "room-qr:key": "node scripts/init-room-qr-key.mjs",
     "notifications:run": "pnpm --filter @tellboss/api notifications:run",
-    "ops:check": "pnpm --filter @tellboss/api ops:check"
+    "ops:check": "pnpm --filter @tellboss/api ops:check",
+    "hotel:setup": "pnpm --filter @tellboss/api hotel:setup"
   },
   "devDependencies": {
     "concurrently": "10.0.7",
