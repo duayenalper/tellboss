@@ -16,6 +16,8 @@ export class PrivacyController {
         db.requestEvent.findMany({where,select:{id:true,requestId:true,type:true,occurredAt:true,actorUserId:true,reason:true,guestMessage:true,internalNote:true}}),
         db.privacyDeletion.findMany({where,select:{id:true,requestId:true,requestedAt:true,completedAt:true}}),
       ]);
+      await db.hotel.update({where:{id:scope.hotelId},data:{exportPreparedAt:new Date()}});
+      await db.hotelManagementEvent.create({data:{hotelId:scope.hotelId,actorUserId:scope.userId,kind:"EXPORT_PREPARED",reason:"Yetkili otel veri dışa aktarımı",result:"PREPARED"}});
       return {hotelId:scope.hotelId,rooms,departments,requests,events,deletions};
     }));
   }

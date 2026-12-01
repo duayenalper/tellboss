@@ -29,8 +29,10 @@ import { OperationImportController } from './operation-import.controller';
 
 import { PilotReportController } from './pilot-report.controller';
 
+import { HotelManagementController } from './hotel-management.controller';
+
 @Module({
-  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController, GuestRequestController, RequestTrackingController, RequestQueueController, ClosurePolicyController, TimingPolicyController, NotificationsController, ReceptionController, ManagerController, PrivacyController, OperationImportController, PilotReportController],
+  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController, GuestRequestController, RequestTrackingController, RequestQueueController, ClosurePolicyController, TimingPolicyController, NotificationsController, ReceptionController, ManagerController, PrivacyController, OperationImportController, PilotReportController, HotelManagementController],
   providers: [PrismaService, HotelScopeService, StaffService, OperationsService, RoomQrService, GuestRequestService, RequestTrackingService, RequestQueueService, NotificationWorker],
 })
 export class AppModule {}

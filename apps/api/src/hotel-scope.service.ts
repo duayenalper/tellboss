@@ -23,7 +23,7 @@ export class HotelScopeService {
     try {
       // Aktif üyelik ve istenen otel tek SQL sorgusunun kapsamında.
       hotel = await this.prisma.hotel.findFirst({
-        where: { id: hotelId, memberships: { some: { userId, active: true } } },
+        where: { id: hotelId, accessEndedAt: null, memberships: { some: { userId, active: true } } },
         select: { id: true, name: true },
       });
     } catch {

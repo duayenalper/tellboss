@@ -13,10 +13,11 @@ export async function setupHotel(prisma: PrismaClient, input: SetupInput) {
     try {
       return await prisma.$transaction(async db => {
         // This is an operator-only DB command, not an HTTP permission granted to a hotel administrator.
-        const operator = await db.user.findFirst({ where: { email: operatorEmail, passwordHash: { not: null }, memberships: { some: { active: true, role: 'HOTEL_ADMIN' } } }, select: { id: true } });
+        const operator = await db.user.findFirst({ where: { email: operatorEmail, passwordHash: { not: null }, memberships: { some: { active: true, role: 'HOTEL_ADMIN', hotel: { accessEndedAt: null } } } }, select: { id: true } });
         if (!operator) throw new Error('İşletmeci için mevcut aktif yönetici denetim kimliği gerekiyor.');
-        const existing = await db.hotelSetup.findUnique({ where: { id: input.key }, include: { invitation: true } });
+        const existing = await db.hotelSetup.findUnique({ where: { id: input.key }, include: { invitation: true, hotel: {select:{accessEndedAt:true}} } });
         if (existing) {
+          if(existing.hotel.accessEndedAt)throw new Error('Kapanmış otel yeniden açılamaz.');
           if (existing.requestedName !== name || existing.adminEmail !== adminEmail) throw new Error('Kurulum anahtarı başka girdilere bağlı.');
           if (existing.invitation.acceptedAt) return { hotelId: existing.hotelId, invitationId: existing.invitationId, state: 'ADMIN_ACCEPTED', token: null };
           if (!input.reissue) return { hotelId: existing.hotelId, invitationId: existing.invitationId, state: existing.invitation.expiresAt <= new Date() ? 'INVITE_EXPIRED' : 'INVITE_PENDING', token: null };

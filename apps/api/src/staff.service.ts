@@ -60,7 +60,7 @@ export class StaffService {
       where: { id: userId },
       select: {
         id: true, email: true, displayName: true,
-        memberships: { where: { active: true }, orderBy: { hotelId: 'asc' },
+        memberships: { where: { active: true, hotel: { accessEndedAt: null } }, orderBy: { hotelId: 'asc' },
           select: { hotelId: true, role: true, departmentScope: true, departmentId: true, department: { select: { name: true } }, hotel: { select: { name: true } } } },
       },
     });
@@ -84,9 +84,9 @@ export class StaffService {
     if (expectedHotelId !== undefined && expectedHotelId !== session.selectedHotelId) fail('HOTEL_ACCESS_DENIED', 403);
     const membership = await db.membership.findUnique({
       where: { userId_hotelId: { userId: session.userId, hotelId: session.selectedHotelId } },
-      select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true, departmentId: true },
+      select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true, departmentId: true, hotel: { select: { accessEndedAt: true } } },
     });
-    if (!membership?.active) fail('HOTEL_ACCESS_DENIED', 403);
+    if (!membership?.active || membership.hotel.accessEndedAt) fail('HOTEL_ACCESS_DENIED', 403);
     return membership;
   }
 
@@ -220,6 +220,7 @@ export class StaffService {
         hotelId: scope.hotelId, createdById: scope.userId, email, role, departmentScope: department?.name ?? null, departmentId: department?.id ?? null,
         tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + INVITE_MS),
       } });
+      if(role==='HOTEL_ADMIN')await tx.hotelManagementEvent.create({data:{hotelId:scope.hotelId,actorUserId:scope.userId,kind:'ADMIN_INVITED',reason:'Yönetici daveti',result:'PENDING'}});
       return { invitation: viewInvitation(invite), token };
     });
   }
@@ -258,7 +259,7 @@ export class StaffService {
         displayName: member.user.displayName,
         email: member.user.email!, // filtered by the query
         role: member.role, departmentScope: member.department?.name ?? member.departmentScope, departmentId: member.departmentId, active: member.active,
-        canDeactivate: canDeactivate && member.active && member.userId !== scope.userId,
+        canDeactivate: canDeactivate && member.active && member.userId !== scope.userId && member.role !== 'HOTEL_ADMIN',
       }));
     });
   }
@@ -276,6 +277,12 @@ export class StaffService {
       const existing = await tx.membership.findFirst({ where, select: { active: true } });
       if (!existing) fail('MEMBERSHIP_NOT_FOUND', 404);
       if (existing.active) {
+        const target = await tx.membership.findUniqueOrThrow({where:{userId_hotelId:{userId,hotelId:scope.hotelId}}});
+        if(target.role==='HOTEL_ADMIN'){
+          if(await tx.membership.count({where:{hotelId:scope.hotelId,active:true,role:'HOTEL_ADMIN'}})<2)fail('SELF_DEACTIVATION',409);
+          // Explicit management transfer records the reason; ordinary deactivation cannot remove an admin.
+          fail('ADMIN_REQUIRED',403);
+        }
         await tx.membership.updateMany({ where: { ...where, active: true }, data: { active: false } });
       }
       // Never delete the identity/history or revoke the global session. The next
@@ -294,7 +301,7 @@ export class StaffService {
     const password = input.password;
     return this.transaction(async (tx) => {
       const invite = await tx.staffInvitation.findUnique({ where: { tokenHash: hash } });
-      if (!invite || invite.email !== email) fail('INVITE_INVALID', 404);
+      if (!invite || invite.email !== email || await tx.hotel.findFirst({where:{id:invite.hotelId,accessEndedAt:{not:null}}})) fail('INVITE_INVALID', 404);
       if (invite.acceptedAt) fail('INVITE_USED', 409);
       if (invite.expiresAt <= new Date()) fail('INVITE_EXPIRED', 410);
       // Existing identity must prove its password; an invite never resets that password.
@@ -322,6 +329,7 @@ export class StaffService {
       await tx.membership.create({ data: {
         userId: user.id, hotelId: invite.hotelId, role: invite.role, departmentScope: invite.departmentScope, departmentId: invite.departmentId,
       } });
+      if(invite.role==='HOTEL_ADMIN')await tx.hotelManagementEvent.create({data:{hotelId:invite.hotelId,actorUserId:user.id,kind:'ADMIN_ACCEPTED',reason:'Yönetici daveti kabul edildi',result:'ACTIVE'}});
       return ok;
     });
   }

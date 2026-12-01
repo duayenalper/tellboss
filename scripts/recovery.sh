@@ -48,6 +48,7 @@ INSERT INTO "NotificationJob" (id,"hotelId","requestId","sourceEventId","dedupeK
 SELECT 'recovery-'||e.id,e."hotelId",e."requestId",e.id,'event:'||e.id,e.type::text::"NotificationKind",'CANCELLED','RECOVERY_REVIEW'
 FROM "RequestEvent" e WHERE e.type IN ('OPENED','ROUTED','REASSIGNED','DISPUTED') ON CONFLICT DO NOTHING;
 INSERT INTO "RecoveryFence" (id,"restoredAt") VALUES (1,now()) ON CONFLICT (id) DO UPDATE SET "restoredAt"=excluded."restoredAt";
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='RecoveryFence' AND column_name='accessReconciledAt') THEN UPDATE "RecoveryFence" SET "accessReconciledAt"=NULL WHERE id=1; END IF; END $$;
 DELETE FROM "WorkerHeartbeat";
 COMMIT;
 SQL

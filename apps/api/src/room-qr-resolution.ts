@@ -12,9 +12,9 @@ export async function resolveRoomQr(db: Prisma.TransactionClient, key: unknown):
   const card = await db.roomQr.findUnique({
     where: { keyHash: tokenHash(key) },
     select: { hotelId: true, roomId: true, revokedAt: true,
-      room: { select: { active: true, code: true, hotel: { select: { name: true } } } } },
+      room: { select: { active: true, code: true, hotel: { select: { name: true, accessEndedAt: true } } } } },
   });
   if (!card) return { kind: 'INVALID' };
-  if (card.revokedAt || !card.room.active) return { kind: 'UNAVAILABLE' };
+  if (card.revokedAt || !card.room.active || card.room.hotel.accessEndedAt) return { kind: 'UNAVAILABLE' };
   return { kind: 'OPEN', hotelId: card.hotelId, roomId: card.roomId, hotelName: card.room.hotel.name, roomCode: card.room.code };
 }

@@ -70,12 +70,12 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
   }
 
   async closeExpired(): Promise<number> {
-    const due = await this.prisma.request.findMany({ where: { status: 'RESOLVED', objectionDeadline: { lte: new Date() } },
+    const due = await this.prisma.request.findMany({ where: { hotel: { accessEndedAt: null }, status: 'RESOLVED', objectionDeadline: { lte: new Date() } },
       select: { id: true, hotelId: true }, orderBy: { objectionDeadline: 'asc' }, take: 100 });
     let closed = 0;
     for (const candidate of due) {
       if (await this.transaction(async (db) => {
-        const row = await db.request.findFirst({ where: { id: candidate.id, hotelId: candidate.hotelId }, select: selected });
+        const row = await db.request.findFirst({ where: { id: candidate.id, hotelId: candidate.hotelId, hotel: { accessEndedAt: null } }, select: selected });
         return row ? closeAuto(db, row, new Date()) : false;
       })) closed++;
     }
@@ -86,7 +86,7 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
   private async tracked(db: Db, key: unknown) {
     if (!isToken(key)) fail('TRACKING_UNAVAILABLE', 404);
     const record = await db.requestTracking.findUnique({
-      where: { keyHash: tokenHash(key), revokedAt: null, expiresAt: { gt: new Date() } },
+      where: { keyHash: tokenHash(key), revokedAt: null, request: { hotel: { accessEndedAt: null } }, expiresAt: { gt: new Date() } },
       select: { request: { select: selected } },
     });
     if (!record) fail('TRACKING_UNAVAILABLE', 404);

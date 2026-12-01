@@ -19,6 +19,14 @@ model Hotel {
   name        String
   objectionWindowMinutes Int?
   timeZone String @default("UTC")
+  servicePackage String?
+  closureRequestedAt DateTime?
+  closureRequestedBy String?
+  exportPreparedAt DateTime?
+  deliveryConfirmedAt DateTime?
+  accessEndedAt DateTime?
+  plannedDeletionAt DateTime?
+  managementEvents HotelManagementEvent[]
   escalationDelayMinutes Int?
   memberships Membership[]
   invitations StaffInvitation[]
@@ -384,6 +392,7 @@ model WorkerHeartbeat {
 model RecoveryFence {
   id Int @id
   restoredAt DateTime
+  accessReconciledAt DateTime?
 }
 
 model PrivacyDeletion {
@@ -407,4 +416,16 @@ model HotelSetup {
   createdAt DateTime @default(now())
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   invitation StaffInvitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+}
+
+model HotelManagementEvent {
+  id String @id @default(cuid())
+  hotelId String
+  actorUserId String
+  kind String
+  reason String
+  result String
+  occurredAt DateTime @default(now())
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  @@index([hotelId, occurredAt])
 }

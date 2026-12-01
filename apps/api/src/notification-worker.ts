@@ -99,28 +99,33 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   async materializeEvents() {
-    const events = await this.prisma.requestEvent.findMany({ where: { type: { in: [...triggerTypes] }, notificationJob: null },
+    await this.transaction(async db=>{
+    const events = await db.requestEvent.findMany({ where: { type: { in: [...triggerTypes] }, notificationJob: null, request: { hotel: { accessEndedAt: null } } },
       orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }], take: 200,
       select: { id: true, hotelId: true, requestId: true, type: true, toDepartmentId: true, toResponsibleUserId: true,
         request: { select: { targetDepartmentId: true } } } });
-    if (events.length) await this.prisma.notificationJob.createMany({ skipDuplicates: true, data: events.map((event) => ({
+    if (events.length) await db.notificationJob.createMany({ skipDuplicates: true, data: events.map((event) => ({
       hotelId: event.hotelId, requestId: event.requestId, sourceEventId: event.id, dedupeKey: 'event:' + event.id,
       kind: event.type as NotificationKind, targetDepartmentId: event.toDepartmentId ?? event.request.targetDepartmentId,
       targetUserId: event.type === 'REASSIGNED' || event.type === 'ROUTED' ? event.toResponsibleUserId : null,
     })) });
+    });
   }
 
   async materializeDelays() {
     const fence = await this.prisma.recoveryFence.findUnique({ where: { id: 1 } });
     let cursor: string | undefined;
     for (;;) {
-      const rows = await this.prisma.request.findMany({
-        where: { status: { in: ['OPEN', 'IN_PROGRESS', 'WAITING'] }, OR: [{ claimTargetMinutes: { not: null } }, { resolutionTargetMinutes: { not: null } }] },
+      const rows = await this.transaction(async db=>{
+      const page = await db.request.findMany({
+        where: { hotel: { accessEndedAt: null }, status: { in: ['OPEN', 'IN_PROGRESS', 'WAITING'] }, OR: [{ claimTargetMinutes: { not: null } }, { resolutionTargetMinutes: { not: null } }] },
         orderBy: { id: 'asc' }, take: 100, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}), select: notificationRequestSelect,
       });
       const now = new Date();
-      const jobs = rows.flatMap((row) => delayCandidates(row, now).filter(job => !fence || row.openedAt > fence.restoredAt || (job.kind === 'RESOLUTION_LATE' && row.events.some(e => e.type === 'DISPUTED' && e.occurredAt > fence.restoredAt))));
-      if (jobs.length) await this.prisma.notificationJob.createMany({ data: jobs, skipDuplicates: true });
+      const jobs = page.flatMap((row) => delayCandidates(row, now).filter(job => !fence || row.openedAt > fence.restoredAt || (job.kind === 'RESOLUTION_LATE' && row.events.some(e => e.type === 'DISPUTED' && e.occurredAt > fence.restoredAt))));
+      if (jobs.length) await db.notificationJob.createMany({ data: jobs, skipDuplicates: true });
+      return page;
+      });
       if (rows.length < 100) break;
       cursor = rows.at(-1)!.id;
     }
@@ -133,7 +138,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         const now = new Date();
         if (!job || job.state !== 'PENDING' || job.nextAttemptAt > now) return;
         const where = { id: job.id, state: 'PENDING' as const, attempts: job.attempts };
-        if (!relevant(job, job.request, now)) {
+        if (await db.hotel.findFirst({where:{id:job.hotelId,accessEndedAt:{not:null}}}) || !relevant(job, job.request, now)) {
           await db.notificationJob.updateMany({ where, data: { state: 'CANCELLED', lastError: 'NO_LONGER_RELEVANT' } });
           return;
         }
@@ -161,6 +166,8 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   async runOnce() {
+    const fence=await this.prisma.recoveryFence.findUnique({where:{id:1}});
+    if(fence&&!fence.accessReconciledAt)return;
     await this.materializeEvents();
     await this.materializeDelays();
     const jobs = await this.prisma.notificationJob.findMany({ where: { state: 'PENDING', nextAttemptAt: { lte: new Date() } },
