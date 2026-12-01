@@ -32,6 +32,18 @@ export class RequestQueueController {
   }
 
   @Header('Cache-Control', 'no-store')
+  @Post(':requestId/wait') @HttpCode(200)
+  wait(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Body() input: unknown) {
+    return execute(() => this.queue.changeWait(auth, requestId, 'wait', input));
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post(':requestId/resume') @HttpCode(200)
+  resume(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Body() input: unknown) {
+    return execute(() => this.queue.changeWait(auth, requestId, 'resume', input));
+  }
+
+  @Header('Cache-Control', 'no-store')
   @Post(':requestId/route') @HttpCode(200)
   route(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Body() input: unknown) {
     return execute(() => this.queue.handover(auth, requestId, 'route', input));

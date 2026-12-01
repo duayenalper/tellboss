@@ -17,6 +17,7 @@ enum MembershipRole {
 model Hotel {
   id          String       @id @default(cuid())
   name        String
+  objectionWindowMinutes Int?
   memberships Membership[]
   invitations StaffInvitation[]
   sessions    StaffSession[]
@@ -156,11 +157,14 @@ model RoomQr {
 enum RequestStatus {
   OPEN
   IN_PROGRESS
+  WAITING
   RESOLVED
+  CLOSED
 }
 
 enum RequestChannel {
   QR
+  TRACKING
 }
 
 enum RequestLanguage {
@@ -174,7 +178,12 @@ enum RequestEventType {
   RECLAIMED
   ROUTED
   REASSIGNED
+  WAIT_STARTED
+  WAIT_ENDED
   RESOLVED
+  DISPUTED
+  CLOSED_APPROVED
+  CLOSED_AUTO
 }
 
 model Request {
@@ -193,6 +202,14 @@ model Request {
   guestMessage String?
   internalNote String?
   resolvedAt DateTime?
+  objectionDeadline DateTime?
+  closedAt DateTime?
+  waitingSince DateTime?
+  waitingReason String?
+  resolutionCycle Int @default(0)
+  previousRequestId String?
+  previousRequest Request? @relation("Followup", fields: [hotelId, previousRequestId], references: [hotelId, id], onDelete: Restrict)
+  followup Request? @relation("Followup")
   responsibleUserId String?
   firstClaimedAt DateTime?
   version Int @default(0)
@@ -206,6 +223,8 @@ model Request {
 
   @@unique([hotelId, id])
   @@unique([hotelId, roomId, requestKeyHash])
+  @@unique([hotelId, previousRequestId])
+  @@index([status, objectionDeadline])
   @@index([hotelId, targetDepartmentId, status, openedAt])
 }
 
@@ -219,6 +238,10 @@ model RequestEvent {
   operationKey String?
   decisionVersion Int?
   reason String?
+  guestMessage String?
+  internalNote String?
+  resolutionCycle Int @default(0)
+  objectionDeadline DateTime?
   fromDepartmentId String?
   toDepartmentId String?
   fromDepartmentName String?

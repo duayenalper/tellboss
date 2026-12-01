@@ -128,6 +128,14 @@ Personel otel seçtikten sonra **İş kuyruğunu aç** ile gerçek PostgreSQL ta
 
 Vardiya sorumlusu **Talep detayını aç** ekranında açık/işlemde talebi aynı otelin aktif departmanına yönlendirebilir veya aynı aktif departmanda işi yetkili yeni görevliye devredebilir. Hedef ve sahiplik sonucu onaydan önce görünür; gerekçe zorunludur (en fazla 500 karakter). `POST /staff/requests/{requestId}/route` ve `POST /staff/requests/{requestId}/reassign` aynı otel üyeliği ile çalışır. İstek hedef, gerekçe, ekrandaki expectedVersion ve rastgele operationKey içerir; tekrar aynı kararı ikinci kez yazmaz, eski sürüm kararı güncel talebi döndürür. Yeni kuyrukta yeniden üstlenme ilk açılış/üstlenme zamanını değiştirmez. Detaydaki sahiplik geçmişi yalnız personele açıktır; takip anahtarı aynı kalır.
 
+### Bekleme, itiraz ve kapanış
+
+Yetkili departman görevlisi kendi işinde **Beklemeye al** ve **İşe devam et** eylemlerini kullanır. İç bekleme gerekçesi ile misafire açık mesaj ayrı ve zorunludur. Sahip korunur; bekleme başlangıç/bitiş olayları süre hesabına hazırdır. Vardiya sorumlusu bekleyen işi aynı yetkiyle devredebilir; uygun sahip yoksa yönlendirme beklemeyi bitirir.
+
+Otel yöneticisi `/staff/operations` ekranındaki kapanış ayarında itiraz penceresini dakika olarak belirler veya boş bırakır. Ayar yoksa otomatik kapanış yoktur; geçerli takip bağlantısıyla misafir onayı ve itirazı mümkündür. Çözüldüğünde son tarih sabitlenir; sonraki ayar değişikliği önceki son tarihi değiştirmez. API süreci başlangıçta ve her 30 saniyede süresi dolmuş talepleri en çok 100 kayıtlık turda kapatır; misafir sayfası gerekli değildir. Bu teknik aralık hizmet hedefi değildir. API durduğunda işlem bir sonraki başlangıç/turda devam eder.
+
+`/guest/track` üzerinden onay KAPALI, süre içindeki itiraz aynı kaydı AÇIK yapar; ilk açılış ve ilk üstlenme korunur, önceki çözüm olayı geçmiştedir. Süre dışında açık **Bağlantılı yeni talep aç** eylemi bir önceki kayıt başına en fazla bir bağlı talep ve ayrı takip oluşturur; geçersiz/eski takip erişimi resepsiyon yoluna gider. API: `POST /staff/requests/{requestId}/wait`, `/resume`, `POST /guest/tracking/action`, `GET/POST /staff/closure-policy`. Güncel karar sürümü yarışlarda önceki işlemi ezmez. Pilot süre kararı saha teyidi bekler.
+
 ### Ortam değerleri
 
 | Dosya | Değişken | Okuyan / anlamı |
@@ -155,6 +163,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Talep yaşam döngüsü birim kontrolü | `pnpm --filter @tellboss/api test:request-lifecycle` | Kilitli kurulum; DB gerekmez |
 | Devir birim kontrolü | `pnpm --filter @tellboss/api test:request-handover` | Kilitli kurulum; DB gerekmez |
 | Çözüm birim kontrolü | `pnpm --filter @tellboss/api test:request-resolution` | Kilitli kurulum; DB gerekmez |
 | İş kuyruğu birim kontrolü | `pnpm --filter @tellboss/api test:request-queue` | Kilitli kurulum; DB gerekmez |

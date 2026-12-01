@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import type { OperationCategory } from '@tellboss/contracts';
+import type { OperationCategory, HotelClosurePolicy } from '@tellboss/contracts';
 import { Feedback } from '../../demo/components';
-import { staffContext, staffOperations } from '../api';
+import { staffContext, staffOperations, staffApi } from '../api';
 import { errorMessage } from '../messages';
 import { OperationForm } from './forms';
+import ClosurePolicy from './closure-policy';
 
 export const dynamic = 'force-dynamic';
 function target(category: OperationCategory) {
@@ -26,6 +27,7 @@ export default async function OperationsPage() {
   if (!result.ok && result.status === 403) redirect('/staff');
   if (!result.ok) return <main className="demo-shell home-shell"><h1>Operasyon tanımları</h1><Feedback kind="error">{errorMessage(result.code)}</Feedback><Link href="/staff">Personel alanı</Link></main>;
   const { rooms, departments, categories, receptionFallback } = result.value;
+  const closure = await staffApi<HotelClosurePolicy>('closure-policy?hotelId=' + encodeURIComponent(hotel.hotelId));
   return <main className="demo-shell home-shell" key={hotel.hotelId}>
     <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link>
     <h1>Operasyon tanımları</h1>
@@ -33,6 +35,7 @@ export default async function OperationsPage() {
     {receptionFallback
       ? <Feedback kind="success">Aktif resepsiyon yedeği: {receptionFallback.name}</Feedback>
       : <Feedback kind="error">Aktif resepsiyon yedeği yok. Departmanlar bölümünde bir aktif departmanı resepsiyon yedeği olarak işaretleyip kaydedin.</Feedback>}
+    {closure.ok ? <ClosurePolicy hotelId={hotel.hotelId} initial={closure.value.objectionWindowMinutes} /> : <Feedback kind="error">Kapanış ayarı okunamadı.</Feedback>}
     <section className="panel" aria-labelledby="rooms-heading">
       <h2 id="rooms-heading">Odalar</h2>
       <p className="muted">Kod aynı otelde benzersizdir. Pasif oda yeni işlemlerde seçilmez.</p>

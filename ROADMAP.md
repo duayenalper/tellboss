@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R2.Y1.A2 · Bekleme, itiraz ve kapanış. R2.Y1.A1 yönlendirme ve yeniden atama paketi tamamlandı; R2-FINAL kabulü bekliyor. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
+**Sıradaki adım** R2.Y2.A1 · Hedef süre hesabı. R2.Y1.A2 bekleme, itiraz ve kapanış paketi tamamlandı; R2-FINAL kabulü bekliyor. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -37,7 +37,7 @@
 | Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
 |---|---|---|---|---|
 | `R2.Y1.A1` | Yönlendirme ve yeniden atama | R1-FINAL | UYGULANDI | [Devir akışı](README.md#yönlendirme-ve-yeniden-atama); FAST Prisma, OpenAPI, tip ve 10 birim testi geçti; migration mevcut veriyi korudu. Ayrı DB ile API kısa kontrolü: yanlış kuyruktan yönlendirme, eski sahip bırakıldı, yeniden üstlenme ilk zamanı korudu, devir tekrarı tek olay, eski sürüm güncel durumu döndürdü, tek talep ve 4 sıralı sahiplik olayı, takip aynı. R2-FINAL: klima kat hizmetlerinden teknik servise yönlendirilir, teknik görevli üstlenir, vardiya sonunda meslektaşına devreder; aynı kimlik/takip, yeni sorumlu, ilk açılış ve sıralı geçmiş doğrulanır. Tarayıcı ve eşzamanlı kararlar FINAL’da; devir yetkisi saha teyidi açık. R2.Y1.A2, R2.Y2.A2, R2.Y3.A1–A2 için girdi. |
-| `R2.Y1.A2` | Bekleme, itiraz ve kapanış | R2.Y1.A1 | PLANLANDI | — |
+| `R2.Y1.A2` | Bekleme, itiraz ve kapanış | R2.Y1.A1 | UYGULANDI | [Yaşam döngüsü](README.md#bekleme-itiraz-ve-kapanış); FAST Prisma, OpenAPI, tip ve 13 birim testi geçti; migration veriyi korudu. Ayrı DB API kısa kontrolü: bekle/sürdür, ayarsız itiraz, aynı kayıtta iki çözüm ve onayla kapanış; ayar değişimi kayıtlı son tarihi korudu, test DB son tarihi geçmişe alınca bağımsız işçi tek kapanış, açık eylem ve tekrarda tek bağlı yeni talep. R2-FINAL yol 1: klima beklemede → sürdür → çöz → süre içi itiraz → aynı talep yeniden üstlen/çöz → onayla kapanır. Yol 2: yapılandırılmış süre dolar, bağımsız kapanış; geç itirazda misafir açıkça devam ederek önceki kayda bağlı tek yeni talep açar. Eşzamanlı karar/tarayıcı ve R1 takip regresyonu FINAL’da; itiraz süresi saha teyidi açık. R2.Y2.A1–A2, R2.Y3.A1–A2 için girdi. |
 | `R2.Y2.A1` | Hedef süre hesabı | R1-FINAL | PLANLANDI | — |
 | `R2.Y2.A2` | Teslim ve gecikme | R2.Y2.A1 + R2.Y1.A1 | PLANLANDI | — |
 | `R2.Y3.A1` | Personelin günlük iş ekranı | R2.Y1.A2 + R2.Y2.A1 | PLANLANDI | — |

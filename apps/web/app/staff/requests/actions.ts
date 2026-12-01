@@ -1,6 +1,6 @@
 'use server';
 
-import type { StaffClaimResult, StaffResolveInput, StaffResolveResult, StaffHandoverInput, StaffHandoverResult } from '@tellboss/contracts';
+import type { StaffClaimResult, StaffResolveInput, StaffResolveResult, StaffHandoverInput, StaffHandoverResult, StaffWaitInput, StaffWaitResult } from '@tellboss/contracts';
 import { staffApi, staffRequests } from '../api';
 
 export async function readQueue(hotelId: string) {
@@ -23,7 +23,8 @@ export async function resolveRequest(form: FormData) {
       !guestMessage.trim() || guestMessage.length > 1000 || (internalNote !== null && typeof internalNote !== 'string')) {
     return { ok: false as const, status: 400, code: 'INVALID_INPUT' };
   }
-  const body: StaffResolveInput = { hotelId, guestMessage, internalNote };
+  const rawVersion = form.get('expectedVersion');
+  const body: StaffResolveInput = { hotelId, guestMessage, internalNote, ...(typeof rawVersion === 'string' && /^\d+$/.test(rawVersion) ? { expectedVersion: Number(rawVersion) } : {}) };
   return staffApi<StaffResolveResult>('requests/' + encodeURIComponent(requestId) + '/resolve', { method: 'POST', body });
 }
 
@@ -42,4 +43,13 @@ export async function changeOwnership(form: FormData) {
   }
   const body: StaffHandoverInput = { hotelId, targetId, reason, operationKey, expectedVersion: Number(rawVersion) };
   return staffApi<StaffHandoverResult>('requests/' + encodeURIComponent(requestId) + '/' + action, { method: 'POST', body });
+}
+
+export async function changeWait(form: FormData) {
+  const hotelId = form.get('hotelId'), requestId = form.get('requestId'), expected = form.get('expectedVersion'), action = form.get('action');
+  const reason = form.get('reason'), guestMessage = form.get('guestMessage');
+  if (typeof hotelId !== 'string' || typeof requestId !== 'string' || typeof expected !== 'string' || !/^\d+$/.test(expected) ||
+      (action !== 'wait' && action !== 'resume')) return { ok: false as const, status: 400, code: 'INVALID_INPUT' };
+  const body: StaffWaitInput = { hotelId, expectedVersion: Number(expected), ...(typeof reason === 'string' ? { reason } : {}), ...(typeof guestMessage === 'string' ? { guestMessage } : {}) };
+  return staffApi<StaffWaitResult>('requests/' + encodeURIComponent(requestId) + '/' + action, { method: 'POST', body });
 }

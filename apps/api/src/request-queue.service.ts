@@ -1,19 +1,19 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import type { StaffRequestRow, StaffClaimResult, StaffRequestDetail, StaffResolveResult, StaffHandoverResult, StaffHandoverEvent } from '@tellboss/contracts';
+import type { StaffRequestRow, StaffClaimResult, StaffRequestDetail, StaffResolveResult, StaffHandoverResult, StaffHandoverEvent, StaffWaitResult } from '@tellboss/contracts';
 import { StaffService } from './staff.service';
 import { scopeFor, type PolicyScope, type PolicyMembership } from './staff-policy';
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
 
 const select = {
-  id: true, status: true, openedAt: true, firstClaimedAt: true, responsibleUserId: true, resolvedAt: true, version: true,
+  id: true, status: true, openedAt: true, firstClaimedAt: true, responsibleUserId: true, resolvedAt: true, version: true, resolutionCycle: true,
   targetDepartmentId: true, room: { select: { code: true } }, category: { select: { name: true } },
   targetDepartment: { select: { name: true, isReception: true } },
   responsible: { select: { user: { select: { displayName: true } } } },
 } as const satisfies Prisma.RequestSelect;
 type QueueRow = Prisma.RequestGetPayload<{ select: typeof select }>;
-const detailSelect = { ...select, note: true, language: true, guestMessage: true, internalNote: true, updatedAt: true } as const satisfies Prisma.RequestSelect;
+const detailSelect = { ...select, note: true, language: true, guestMessage: true, internalNote: true, updatedAt: true, waitingSince: true, waitingReason: true, closedAt: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
 type DetailRow = Prisma.RequestGetPayload<{ select: typeof detailSelect }>;
 
 export function parseResolution(value: unknown) {
@@ -23,7 +23,8 @@ export function parseResolution(value: unknown) {
       typeof input.guestMessage !== 'string' || !input.guestMessage.trim() || input.guestMessage.length > 1000 ||
       input.guestMessage.includes('\u0000') ||
       (input.internalNote != null && (typeof input.internalNote !== 'string' || input.internalNote.length > 1000 || input.internalNote.includes('\u0000')))) fail('INVALID_INPUT', 400);
-  return { hotelId: input.hotelId, guestMessage: input.guestMessage.trim(), internalNote: typeof input.internalNote === 'string' ? input.internalNote.trim() || null : null };
+  if (input.expectedVersion !== undefined && (!Number.isSafeInteger(input.expectedVersion) || Number(input.expectedVersion) < 0)) fail('INVALID_INPUT', 400);
+  return { hotelId: input.hotelId, ...(input.expectedVersion === undefined ? {} : { expectedVersion: Number(input.expectedVersion) }), guestMessage: input.guestMessage.trim(), internalNote: typeof input.internalNote === 'string' ? input.internalNote.trim() || null : null };
 }
 
 
@@ -75,10 +76,10 @@ const memberSelect = { userId: true, hotelId: true, active: true, role: true, de
   user: { select: { displayName: true } } } as const;
 
 async function detail(db: Db, hotelId: string, row: DetailRow, claim: PolicyScope | null, resolve: PolicyScope | null,
-  route: PolicyScope | null = null, reassign: PolicyScope | null = null): Promise<StaffRequestDetail> {
+  route: PolicyScope | null = null, reassign: PolicyScope | null = null, wait: PolicyScope | null = null, resume: PolicyScope | null = null): Promise<StaffRequestDetail> {
   const canResolve = resolve !== null && row.status === 'IN_PROGRESS' && row.responsibleUserId === resolve.responsibleUserId &&
     (!resolve.departmentId || row.targetDepartmentId === resolve.departmentId) && (!resolve.queueKind || row.targetDepartment.isReception);
-  const open = row.status === 'OPEN' || row.status === 'IN_PROGRESS';
+  const open = row.status === 'OPEN' || row.status === 'IN_PROGRESS' || row.status === 'WAITING';
   const departments = open && (route || reassign) ? await db.department.findMany({
     where: { hotelId, active: true }, select: departmentSelect, orderBy: { nameKey: 'asc' },
   }) : [];
@@ -97,7 +98,20 @@ async function detail(db: Db, hotelId: string, row: DetailRow, claim: PolicyScop
   const history: StaffHandoverEvent[] = events.map(({ actor, type, occurredAt, ...fields }) => ({
     ...fields, type: type as StaffHandoverEvent['type'], occurredAt: occurredAt.toISOString(), actorName: actor?.user.displayName ?? null,
   }));
-  return { ...view(row, claim), version: row.version, targetDepartmentId: row.targetDepartmentId,
+  const own = (scope: PolicyScope | null) => scope !== null && row.responsibleUserId === scope.responsibleUserId &&
+    (!scope.departmentId || row.targetDepartmentId === scope.departmentId) && (!scope.queueKind || row.targetDepartment.isReception);
+  const lifecycle = await db.requestEvent.findMany({
+    where: { hotelId, requestId: row.id, type: { in: ['WAIT_STARTED','WAIT_ENDED','RESOLVED','DISPUTED','CLOSED_APPROVED','CLOSED_AUTO'] } },
+    orderBy: [{ decisionVersion: { sort: 'asc', nulls: 'first' } }, { occurredAt: 'asc' }, { id: 'asc' }],
+    select: { type: true, occurredAt: true, actor: { select: { user: { select: { displayName: true } } } }, reason: true, guestMessage: true, internalNote: true, objectionDeadline: true },
+  });
+  return { ...view(row, claim), waitingSince: row.waitingSince?.toISOString() ?? null, waitingReason: row.waitingReason,
+    closedAt: row.closedAt?.toISOString() ?? null, objectionDeadline: row.objectionDeadline?.toISOString() ?? null,
+    canWait: row.status === 'IN_PROGRESS' && own(wait), canResume: row.status === 'WAITING' && own(resume),
+    lifecycleHistory: lifecycle.map(({ actor, type, occurredAt, objectionDeadline, ...fields }) => ({
+      ...fields, type: type as StaffRequestDetail['lifecycleHistory'][number]['type'], actorName: actor?.user.displayName ?? null,
+      occurredAt: occurredAt.toISOString(), objectionDeadline: objectionDeadline?.toISOString() ?? null,
+    })), version: row.version, targetDepartmentId: row.targetDepartmentId,
     routeTargets: open && route ? departments.filter((d) => d.id !== row.targetDepartmentId).map((d) => ({ id: d.id, name: d.name, keepsOwner: !!owner && eligibleForDepartment(owner, d) })) : [],
     reassignTargets: open && reassign && currentDepartment ? members.filter((m) => m.userId !== row.responsibleUserId && eligibleForDepartment(m, currentDepartment)).map((m) => ({ id: m.userId, name: m.user.displayName })).sort((a, b) => a.name.localeCompare(b.name, 'tr')) : [],
     handoverHistory: history, note: row.note, language: row.language === 'TR' ? 'tr' : 'en',
@@ -120,10 +134,10 @@ export class RequestQueueService {
 
   async detail(auth: string | undefined, hotelId: string | undefined, requestId: string): Promise<StaffRequestDetail> {
     if (!hotelId || hotelId.length > 128 || !requestId || requestId.length > 128) fail('INVALID_INPUT', 400);
-    return this.staff.withRequestScopes(auth, hotelId, async (db, read, claim, resolve, route, reassign) => {
+    return this.staff.withRequestScopes(auth, hotelId, async (db, read, claim, resolve, route, reassign, wait, resume) => {
       const row = await db.request.findFirst({ where: { ...requestBoundary(read), id: requestId }, select: detailSelect });
       if (!row) fail('REQUEST_NOT_FOUND', 404);
-      return detail(db, hotelId, row, claim, resolve, route, reassign);
+      return detail(db, hotelId, row, claim, resolve, route, reassign, wait, resume);
     });
   }
 
@@ -134,19 +148,54 @@ export class RequestQueueService {
       // The own-work policy is enforced in both the write predicate and retry read.
       if (scope.responsibleUserId !== scope.userId) fail('REQUEST_NOT_FOUND', 404);
       const where = { ...requestBoundary(scope), id: requestId, responsibleUserId: scope.userId };
+      const before = await db.request.findFirst({ where, select: detailSelect });
+      if (!before) fail('REQUEST_NOT_FOUND', 404);
       const now = new Date();
-      const changed = await db.request.updateMany({
-        where: { ...where, status: 'IN_PROGRESS', resolvedAt: null },
-        data: { status: 'RESOLVED', resolvedAt: now, updatedAt: now, version: { increment: 1 }, guestMessage: input.guestMessage, internalNote: input.internalNote },
-      });
+      const hotel = await db.hotel.findUniqueOrThrow({ where: { id: scope.hotelId }, select: { objectionWindowMinutes: true } });
+      const deadline = hotel.objectionWindowMinutes === null ? null : new Date(now.getTime() + hotel.objectionWindowMinutes * 60000);
+      // R1 callers without a version are compatible only in the original resolution cycle.
+      const matches = input.expectedVersion === undefined ? before.resolutionCycle === 0 : input.expectedVersion === before.version;
+      const changed = matches ? await db.request.updateMany({
+        where: { ...where, version: before.version, status: 'IN_PROGRESS', resolvedAt: null },
+        data: { status: 'RESOLVED', resolvedAt: now, objectionDeadline: deadline, updatedAt: now, version: { increment: 1 }, guestMessage: input.guestMessage, internalNote: input.internalNote },
+      }) : { count: 0 };
       if (changed.count === 1) {
-        await db.requestEvent.create({ data: { hotelId: scope.hotelId, requestId, type: 'RESOLVED', actorUserId: scope.userId, occurredAt: now } });
+        await db.requestEvent.create({ data: { hotelId: scope.hotelId, requestId, type: 'RESOLVED', actorUserId: scope.userId, occurredAt: now,
+          resolutionCycle: before.resolutionCycle, decisionVersion: before.version, guestMessage: input.guestMessage, internalNote: input.internalNote, objectionDeadline: deadline } });
       }
       const row = await db.request.findFirst({ where, select: detailSelect });
       if (!row) fail('REQUEST_NOT_FOUND', 404);
-      if (row.status !== 'RESOLVED' || !row.resolvedAt) fail('REQUEST_NOT_IN_PROGRESS', 409);
+      if (row.status !== 'RESOLVED' || !row.resolvedAt || (!matches && input.expectedVersion !== row.version - 1)) fail('REQUEST_NOT_IN_PROGRESS', 409);
       if (row.guestMessage !== input.guestMessage || row.internalNote !== input.internalNote) fail('RESOLUTION_CONFLICT', 409);
       return { outcome: changed.count === 1 ? 'RESOLVED' : 'ALREADY_RESOLVED', request: await detail(db, scope.hotelId, row, null, scope) };
+    });
+  }
+
+  async changeWait(auth: string | undefined, requestId: string, action: 'wait' | 'resume', value: unknown): Promise<StaffWaitResult> {
+    if (!requestId || requestId.length > 128 || !value || typeof value !== 'object' || Array.isArray(value)) fail('INVALID_INPUT', 400);
+    const input = value as Record<string, unknown>;
+    const hotelId = input.hotelId;
+    const expected = input.expectedVersion;
+    const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+    const message = typeof input.guestMessage === 'string' ? input.guestMessage.trim() : '';
+    if (typeof hotelId !== 'string' || !hotelId || hotelId.length > 128 || typeof expected !== 'number' || !Number.isSafeInteger(expected) || expected < 0 ||
+      (action === 'wait' && (!reason || !message || reason.length > 500 || message.length > 500 || reason.includes('\u0000') || message.includes('\u0000')))) fail('INVALID_INPUT', 400);
+    return this.staff.withScope(auth, action === 'wait' ? 'requests.wait' : 'requests.resume', hotelId, async (db, scope) => {
+      const where = { ...requestBoundary(scope), id: requestId, responsibleUserId: scope.userId };
+      const row = await db.request.findFirst({ where, select: detailSelect });
+      if (!row) fail('REQUEST_NOT_FOUND', 404);
+      const now = new Date();
+      const changed = await db.request.updateMany({
+        where: { ...where, version: expected, status: action === 'wait' ? 'IN_PROGRESS' : 'WAITING' },
+        data: { status: action === 'wait' ? 'WAITING' : 'IN_PROGRESS', waitingSince: action === 'wait' ? now : null,
+          waitingReason: action === 'wait' ? reason : null, guestMessage: action === 'wait' ? message : null,
+          updatedAt: now, version: { increment: 1 } },
+      });
+      if (changed.count === 1) await db.requestEvent.create({ data: { hotelId, requestId, type: action === 'wait' ? 'WAIT_STARTED' : 'WAIT_ENDED',
+        actorUserId: scope.userId, occurredAt: now, decisionVersion: expected, reason: action === 'wait' ? reason : null, guestMessage: action === 'wait' ? message : null } });
+      const current = await db.request.findFirstOrThrow({ where, select: detailSelect });
+      // Both wait and resume grants are the same own-work scope in the matrix.
+      return { outcome: changed.count === 1 ? 'APPLIED' : 'STALE', request: await detail(db, hotelId, current, null, scope, null, null, scope, scope) };
     });
   }
 
@@ -169,7 +218,7 @@ export class RequestQueueService {
         return { outcome: 'ALREADY_APPLIED', request: await detail(db, hotelId, row, null, null, scope, scope) };
       }
       if (row.version !== input.expectedVersion) return { outcome: 'STALE', request: await detail(db, hotelId, row, null, null, scope, scope) };
-      if (row.status !== 'OPEN' && row.status !== 'IN_PROGRESS') fail('HANDOVER_NOT_ALLOWED', 409);
+      if (row.status !== 'OPEN' && row.status !== 'IN_PROGRESS' && row.status !== 'WAITING') fail('HANDOVER_NOT_ALLOWED', 409);
       const department = await db.department.findFirst({ where: { hotelId, id: action === 'route' ? input.targetId : row.targetDepartmentId, active: true }, select: departmentSelect });
       if (!department) fail('TARGET_UNAVAILABLE', 409);
       if ((action === 'route' && department.id === row.targetDepartmentId) ||
@@ -180,14 +229,15 @@ export class RequestQueueService {
       if (action === 'reassign' && !owner) fail('TARGET_UNAVAILABLE', 409);
       const now = new Date();
       const changed = await db.request.updateMany({
-        where: { ...where, version: input.expectedVersion, status: { in: ['OPEN', 'IN_PROGRESS'] } },
+        where: { ...where, version: input.expectedVersion, status: { in: ['OPEN', 'IN_PROGRESS', 'WAITING'] } },
         data: { targetDepartmentId: department.id, responsibleUserId: owner?.userId ?? null,
-          status: owner ? 'IN_PROGRESS' : 'OPEN', firstClaimedAt: row.firstClaimedAt ?? (owner ? now : null), updatedAt: now, version: { increment: 1 } },
+          status: owner ? (row.status === 'WAITING' ? 'WAITING' : 'IN_PROGRESS') : 'OPEN', ...(!owner && row.status === 'WAITING' ? { waitingSince: null, waitingReason: null, guestMessage: null } : {}), firstClaimedAt: row.firstClaimedAt ?? (owner ? now : null), updatedAt: now, version: { increment: 1 } },
       });
       if (changed.count !== 1) {
         const latest = await db.request.findFirstOrThrow({ where, select: detailSelect });
         return { outcome: 'STALE', request: await detail(db, hotelId, latest, null, null, scope, scope) };
       }
+      if (row.status === 'WAITING' && !owner) await db.requestEvent.create({ data: { hotelId, requestId, type: 'WAIT_ENDED', actorUserId: scope.userId, occurredAt: now, decisionVersion: input.expectedVersion, reason: 'Yönlendirmeyle bekleme sona erdi' } });
       await db.requestEvent.create({ data: {
         hotelId, requestId, type, actorUserId: scope.userId, occurredAt: now, operationKey: input.operationKey, decisionVersion: input.expectedVersion,
         reason: input.reason, fromDepartmentId: row.targetDepartmentId, fromDepartmentName: row.targetDepartment.name,

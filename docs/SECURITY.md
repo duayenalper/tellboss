@@ -71,3 +71,7 @@ FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsa
 ### Yönlendirme ve yeniden atama (R2.Y1.A1)
 
 - Yalnız aktif vardiya sorumlusu, seçili otelde ve açık/işlemde talepte route/reassign yapabilir. Yeni departman etkin olmalı; hedef üye aynı otelde aktif, hedef kuyrukta mevcut iş çözme yetkisine sahip olmalı. Yöneticiye veya başka role yeni operasyon yetkisi verilmez. Olay ve sahiplik tek transaction, sürüm ve işlem anahtarıyla korunur. Gerekçe ve personel geçmişi yalnız yetki kapsamındaki personel detayında bulunur; misafir API projeksiyonu değişmez. Saha devir yetkisi ve vardiya saatleri teyidi bekler.
+
+### Bekleme ve misafir kararı (R2.Y1.A2)
+
+- Bekleme/sürdürme mevcut own-work izinleriyle ve güncel sürümle çalışır; sahiplik aktarılmaz. Yönetici kapanış ayarını yalnız kendi aktif otelinde yapar. Misafir eylemi her istekte geçerli, iptal edilmemiş takip anahtarından tek talebi çözer, karar sürümü/durum/son tarihi denetler. Sadece açık durum ve mesaj, karar sürümü/izinli eylemler ve son tarih public; iç gerekçe, not ve personel kimlikleri gizlidir. Yeni bağlı takip yalnız açık yeni kayıt eyleminde döner. Otomatik kapanış sunucu zamanı ve koşullu transaction ile aynı yarış sınırındadır.

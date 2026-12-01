@@ -50,3 +50,10 @@ export type StaffResolveResult = components['schemas']['StaffResolveResult'];
 export type StaffHandoverInput = components['schemas']['StaffHandoverInput'];
 export type StaffHandoverResult = components['schemas']['StaffHandoverResult'];
 export type StaffHandoverEvent = components['schemas']['StaffHandoverEvent'];
+
+export type StaffWaitInput = components['schemas']['StaffWaitInput'];
+export type StaffWaitResult = components['schemas']['StaffWaitResult'];
+export type GuestTrackingActionInput = components['schemas']['GuestTrackingActionInput'];
+export type GuestTrackingActionResult = components['schemas']['GuestTrackingActionResult'];
+export type HotelClosurePolicy = components['schemas']['HotelClosurePolicy'];
+export type HotelClosurePolicyInput = components['schemas']['HotelClosurePolicyInput'];

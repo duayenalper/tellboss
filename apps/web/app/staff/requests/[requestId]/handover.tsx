@@ -79,7 +79,7 @@ export default function Handover({ hotelId, row, onChanged, onLost }: {
         </select>
       </Field>
       {routeTarget && action === 'route' && <p>Yeni kuyruk: <strong>{routeTarget.name}</strong>. {routeTarget.keepsOwner ? 'Mevcut sorumlu devam eder.' : 'Mevcut sahiplik kaldırılır; açık ve üstlenilebilir olur.'}</p>}
-      {reassignTarget && action === 'reassign' && <p>{row.responsible ?? 'Sahipsiz'} → <strong>{reassignTarget.name}</strong>. Durum işlemde olacak.</p>}
+      {reassignTarget && action === 'reassign' && <p>{row.responsible ?? 'Sahipsiz'} → <strong>{reassignTarget.name}</strong>. {row.status === 'WAITING' ? 'Beklemede durumu korunacak.' : 'Durum işlemde olacak.'}</p>}
       <Field id="handover-reason" label="Gerekçe" hint="Zorunlu, yalnız personel görür (en fazla 500 karakter).">
         <textarea required id="handover-reason" maxLength={500} value={reason} disabled={locked} onChange={(e) => setReason(e.target.value)} />
       </Field>

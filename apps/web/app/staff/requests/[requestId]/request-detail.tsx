@@ -7,6 +7,7 @@ import type { StaffRequestDetail } from '@tellboss/contracts';
 import { Action, Feedback, Field, StatusBadge } from '../../../demo/components';
 import { resolveRequest } from '../actions';
 import Handover, { HandoverHistory } from './handover';
+import Waiting, { LifecycleHistory } from './waiting';
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString('tr-TR', { timeZone: 'UTC', timeZoneName: 'short' }) : '—';
 
@@ -33,6 +34,7 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
     const form = new FormData();
     form.set('hotelId', hotelId);
     form.set('requestId', row.id);
+    form.set('expectedVersion', String(row.version));
     form.set('guestMessage', guestMessage);
     form.set('internalNote', internalNote);
     const result = await resolveRequest(form).catch(() => ({ ok: false as const, status: 503, code: 'DATABASE_UNAVAILABLE' }));
@@ -65,7 +67,7 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
     <h1>Talep detayı</h1><p>Seçili otel: <strong>{hotelName}</strong></p>
     <section className="panel" aria-busy={phase === 'sending'}>
       <h2>Oda {row.room} · {row.category}</h2>
-      <StatusBadge status={row.status === 'OPEN' ? 'open' : row.status === 'IN_PROGRESS' ? 'inProgress' : 'resolved'} />
+      <StatusBadge status={row.status === 'OPEN' ? 'open' : row.status === 'IN_PROGRESS' ? 'inProgress' : row.status === 'WAITING' ? 'waiting' : row.status === 'CLOSED' ? 'closed' : 'resolved'} />
       <dl>
         <dt>Departman</dt><dd>{row.department}</dd>
         <dt>Sorumlu</dt><dd>{row.responsible ?? 'Sahipsiz'}</dd>
@@ -74,9 +76,12 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
         <dt>Açılış</dt><dd>{date(row.openedAt)}</dd>
         <dt>İlk üstlenme</dt><dd>{date(row.firstClaimedAt)}</dd>
         <dt>Çözüm zamanı</dt><dd>{date(row.resolvedAt)}</dd>
+        <dt>İtiraz son tarihi</dt><dd>{date(row.objectionDeadline)}</dd>
+        <dt>Kapanış zamanı</dt><dd>{date(row.closedAt)}</dd>
+        {row.waitingSince && <><dt>Bekleme başlangıcı</dt><dd>{date(row.waitingSince)}</dd><dt>Sonraki sorumlu</dt><dd>{row.responsible ?? 'Sahipsiz'}</dd><dt>İç bekleme gerekçesi</dt><dd>{row.waitingReason}</dd><dt>Misafire açık açıklama</dt><dd>{row.guestMessage}</dd></>}
       </dl>
       {phase === 'success' && <Feedback kind="success">Talep çözüldü. Misafir mesajı takip ekranına kaydedildi.</Feedback>}
-      {row.status === 'RESOLVED' && <dl>
+      {(row.status === 'RESOLVED' || row.status === 'CLOSED') && <dl>
         <dt>Misafire gösterilecek çözüm mesajı</dt><dd>{row.guestMessage ?? '—'}</dd>
         <dt>Yalnız personelin göreceği iç not</dt><dd>{row.internalNote ?? '—'}</dd>
       </dl>}
@@ -96,6 +101,10 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
     <Handover hotelId={hotelId} row={row} onChanged={setConfirmed} onLost={(status) => {
       setPhase('lost'); router.replace(status === 401 ? '/staff/login' : status === 403 ? '/staff' : '/staff/requests');
     }} />
+    <Waiting key={row.id + ':' + row.version} hotelId={hotelId} row={row} onChanged={setConfirmed} onLost={(status) => {
+      setPhase('lost'); router.replace(status === 401 ? '/staff/login' : status === 403 ? '/staff' : '/staff/requests');
+    }} />
     <HandoverHistory row={row} />
+    <LifecycleHistory row={row} />
   </main>;
 }
