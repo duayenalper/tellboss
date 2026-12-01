@@ -4241,6 +4241,294 @@
           }
         }
       }
+    },
+    "/staff/timing-policy": {
+      "get": {
+        "operationId": "getHotelTimingPolicy",
+        "summary": "Otel kategori/öncelik hedefleri",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ayarlar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HotelTimingSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "OPERATION_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveHotelTimingPolicy",
+        "summary": "Saat dilimi veya kategori ve önceliğe ait hedefleri kaydet",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotelTimingInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ayarlar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HotelTimingSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "OPERATION_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5085,6 +5373,9 @@
                 "newRequest"
               ]
             }
+          },
+          "timeZone": {
+            "type": "string"
           }
         },
         "required": [
@@ -5094,7 +5385,8 @@
           "guestMessage",
           "decisionVersion",
           "objectionDeadline",
-          "actions"
+          "actions",
+          "timeZone"
         ],
         "additionalProperties": false
       },
@@ -5147,6 +5439,9 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "timing": {
+            "$ref": "#/components/schemas/RequestTiming"
           }
         },
         "required": [
@@ -5160,7 +5455,8 @@
           "responsible",
           "canClaim",
           "responsibleUserId",
-          "resolvedAt"
+          "resolvedAt",
+          "timing"
         ],
         "additionalProperties": false
       },
@@ -5312,6 +5608,9 @@
             "items": {
               "$ref": "#/components/schemas/StaffLifecycleEvent"
             }
+          },
+          "timing": {
+            "$ref": "#/components/schemas/RequestTiming"
           }
         },
         "required": [
@@ -5343,7 +5642,8 @@
           "objectionDeadline",
           "canWait",
           "canResume",
-          "lifecycleHistory"
+          "lifecycleHistory",
+          "timing"
         ],
         "additionalProperties": false
       },
@@ -5760,6 +6060,273 @@
         "required": [
           "hotelId",
           "objectionWindowMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "TimingPriority": {
+        "type": "string",
+        "enum": [
+          "NORMAL",
+          "HIGH"
+        ]
+      },
+      "CategoryTimingRule": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "HIGH"
+            ]
+          },
+          "claimTargetMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600,
+            "nullable": true
+          },
+          "resolutionTargetMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600,
+            "nullable": true
+          },
+          "excludeWaiting": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "priority",
+          "claimTargetMinutes",
+          "resolutionTargetMinutes",
+          "excludeWaiting"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryTimingSettings": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "HIGH"
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTimingRule"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active",
+          "priority",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "HotelTimingSettings": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTimingSettings"
+            }
+          }
+        },
+        "required": [
+          "timeZone",
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "HotelTimingInput": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "HIGH"
+            ]
+          },
+          "claimTargetMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600,
+            "nullable": true
+          },
+          "resolutionTargetMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600,
+            "nullable": true
+          },
+          "excludeWaiting": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hotelId"
+        ],
+        "additionalProperties": false
+      },
+      "TimingMetric": {
+        "type": "object",
+        "properties": {
+          "elapsedMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "targetMs": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "RUNNING",
+              "PAUSED",
+              "FINISHED"
+            ]
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "NO_TARGET",
+              "WITHIN_TARGET",
+              "EXCEEDED"
+            ]
+          }
+        },
+        "required": [
+          "elapsedMs",
+          "targetMs",
+          "state",
+          "result"
+        ],
+        "additionalProperties": false
+      },
+      "TimingCycle": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waitingMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "countedMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "startedAt",
+          "resolvedAt",
+          "elapsedMs",
+          "waitingMs",
+          "countedMs"
+        ],
+        "additionalProperties": false
+      },
+      "RequestTiming": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "HIGH"
+            ],
+            "nullable": true
+          },
+          "excludeWaiting": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "totalElapsedMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeElapsedMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waitingMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "firstClaim": {
+            "$ref": "#/components/schemas/TimingMetric"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/TimingMetric"
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimingCycle"
+            }
+          }
+        },
+        "required": [
+          "timeZone",
+          "evaluatedAt",
+          "priority",
+          "excludeWaiting",
+          "totalElapsedMs",
+          "activeElapsedMs",
+          "waitingMs",
+          "firstClaim",
+          "resolution",
+          "cycles"
         ],
         "additionalProperties": false
       }

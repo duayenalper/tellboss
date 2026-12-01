@@ -71,10 +71,10 @@ export default function Tracking() {
           <dl>
             <dt>{t.category}</dt><dd>{result.view.category}</dd>
             <dt>{t.status}</dt><dd><StatusBadge status={result.view.status === 'OPEN' ? 'open' : result.view.status === 'IN_PROGRESS' ? 'inProgress' : result.view.status === 'WAITING' ? 'waiting' : result.view.status === 'CLOSED' ? 'closed' : 'resolved'} language={language} /></dd>
-            <dt>{t.updated}</dt><dd><time dateTime={result.view.updatedAt}>{new Date(result.view.updatedAt).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB')}</time></dd>
+            <dt>{t.updated}</dt><dd><time dateTime={result.view.updatedAt}>{new Date(result.view.updatedAt).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: result.view.timeZone, timeZoneName: 'short' })}</time></dd>
             {result.view.guestMessage && <><dt>{t.message}</dt><dd>{result.view.guestMessage}</dd></>}
           </dl>
-          {result.view.objectionDeadline && <p>{t.deadline}: <time dateTime={result.view.objectionDeadline}>{new Date(result.view.objectionDeadline).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB')}</time></p>}
+          {result.view.objectionDeadline && <p>{t.deadline}: <time dateTime={result.view.objectionDeadline}>{new Date(result.view.objectionDeadline).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: result.view.timeZone, timeZoneName: 'short' })}</time></p>}
           {result.view.actions.includes('newRequest') && !newKey && <p>{t.closed}</p>}
           {result.view.actions.some((a) => a !== 'approve') && !newKey && <Field id="tracking-reason" label={t.reason}>
             <textarea id="tracking-reason" maxLength={500} value={reason} disabled={pending} onChange={(e) => setReason(e.target.value)} />

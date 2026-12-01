@@ -57,3 +57,11 @@ export type GuestTrackingActionInput = components['schemas']['GuestTrackingActio
 export type GuestTrackingActionResult = components['schemas']['GuestTrackingActionResult'];
 export type HotelClosurePolicy = components['schemas']['HotelClosurePolicy'];
 export type HotelClosurePolicyInput = components['schemas']['HotelClosurePolicyInput'];
+
+export type RequestTiming = components['schemas']['RequestTiming'];
+export type TimingMetric = components['schemas']['TimingMetric'];
+export type TimingCycle = components['schemas']['TimingCycle'];
+export type TimingPriority = components['schemas']['TimingPriority'];
+export type HotelTimingSettings = components['schemas']['HotelTimingSettings'];
+export type HotelTimingInput = components['schemas']['HotelTimingInput'];
+export type CategoryTimingRule = components['schemas']['CategoryTimingRule'];

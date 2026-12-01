@@ -75,3 +75,5 @@ FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsa
 ### Bekleme ve misafir kararı (R2.Y1.A2)
 
 - Bekleme/sürdürme mevcut own-work izinleriyle ve güncel sürümle çalışır; sahiplik aktarılmaz. Yönetici kapanış ayarını yalnız kendi aktif otelinde yapar. Misafir eylemi her istekte geçerli, iptal edilmemiş takip anahtarından tek talebi çözer, karar sürümü/durum/son tarihi denetler. Sadece açık durum ve mesaj, karar sürümü/izinli eylemler ve son tarih public; iç gerekçe, not ve personel kimlikleri gizlidir. Yeni bağlı takip yalnız açık yeni kayıt eyleminde döner. Otomatik kapanış sunucu zamanı ve koşullu transaction ile aynı yarış sınırındadır.
+
+- R2.Y2.A1 hedef/saat dilimi ayarı yalnız operations.manage ile seçili aktif otel yöneticisine açık. Kategori ilişkisi otel bileşik anahtarına bağlı; yeni talep hedefi misafir girdisinden değil sunucu politikasıyla sabitlenir. Süre bilgisi mevcut yetkili personel kuyruk/detay kapsamı içinde, misafir takipte yalnız otel saat dilimi eklenir.

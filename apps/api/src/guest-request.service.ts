@@ -5,6 +5,7 @@ import { PrismaService } from './prisma.service';
 import { resolveRoomQr } from './room-qr-resolution';
 import { resolveCategoryTarget } from './operation-routing';
 import { createTracking, trackingReceipt } from './request-tracking';
+import { snapshotTiming } from './request-timing';
 import { tokenHash } from './staff-credentials';
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
@@ -68,10 +69,11 @@ export class GuestRequestService {
           const target = await resolveCategoryTarget(tx, hotelId, category.id);
           if ((target.kind !== 'PRIMARY' && target.kind !== 'FALLBACK') || !target.departmentId) fail('TARGET_UNAVAILABLE', 409);
 
+          const timing = await snapshotTiming(tx, hotelId, category.id);
           const openedAt = new Date();
           const request = await tx.request.create({
             data: {
-              hotelId, roomId, categoryId: category.id, targetDepartmentId: target.departmentId,
+              hotelId, roomId, categoryId: category.id, targetDepartmentId: target.departmentId, ...timing,
               requestKeyHash: intent.requestKeyHash, channel: 'QR', language: intent.language,
               note: intent.note, status: 'OPEN', openedAt, updatedAt: openedAt,
             },

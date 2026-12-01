@@ -12,7 +12,7 @@ export function HandoverHistory({ row }: { row: StaffRequestDetail }) {
   if (!row.handoverHistory.length) return null;
   return <section className="panel"><h2>Sahiplik geçmişi</h2>
     <ol>{row.handoverHistory.map((event, index) => <li key={index}>
-      <strong>{labels[event.type]}</strong> · <time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString('tr-TR', { timeZone: 'UTC', timeZoneName: 'short' })}</time>
+      <strong>{labels[event.type]}</strong> · <time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString('tr-TR', { timeZone: row.timing.timeZone, timeZoneName: 'short' })}</time>
       <p>İşlemi yapan: {event.actorName ?? '—'}</p>
       {event.fromDepartmentName && <p>Departman: {event.fromDepartmentName} → {event.toDepartmentName}</p>}
       <p>Sorumlu: {event.fromResponsibleName ?? 'Sahipsiz'} → {event.toResponsibleName ?? (event.type === 'CLAIMED' ? event.actorName ?? '—' : 'Sahipsiz')}</p>

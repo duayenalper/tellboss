@@ -6,11 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { StaffRequestRow } from '@tellboss/contracts';
 import { Action, Feedback, StatusBadge } from '../../demo/components';
 import { readQueue, claimRequest } from './actions';
-
-function elapsed(openedAt: string, now: number) {
-  const minutes = Math.max(0, Math.floor((now - Date.parse(openedAt)) / 60000));
-  return minutes < 60 ? minutes + ' dk' : Math.floor(minutes / 60) + ' sa ' + minutes % 60 + ' dk';
-}
+import { TimingSummary } from './timing';
 
 export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelName: string }) {
   const router = useRouter();
@@ -19,7 +15,6 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now());
   const busy = useRef(false);
   const generation = useRef(0);
   const mounted = useRef(false);
@@ -31,25 +26,23 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
     return true;
   }
 
-  async function load() {
+  async function load(quiet = false) {
     if (busy.current) return;
     const seq = ++generation.current;
-    setLoading(true);
-    setRows(null);
+    if (!quiet) { setLoading(true); setRows(null); }
     setError('');
     const response = await readQueue(hotelId).catch(() => ({ ok: false as const, status: 503, code: 'DATABASE_UNAVAILABLE' }));
     if (!mounted.current || generation.current !== seq) return;
     setLoading(false);
     if (response.ok) {
       setRows(response.value);
-      setNow(Date.now());
-    } else if (!accessLost(response.status)) setError('Kuyruk yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.');
+    } else if (!accessLost(response.status)) { setRows(null); setError('Kuyruk yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'); }
   }
 
   useEffect(() => {
     mounted.current = true;
     void load();
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(true); }, 30000);
     const onVisible = () => { if (document.visibilityState === 'visible') void load(); };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onVisible);
@@ -101,7 +94,7 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
         {rows.map((row) => <article className="panel" key={row.id}>
           <h2>Oda {row.room}</h2>
           <p><strong>{row.category}</strong> · {row.department}</p>
-          <p>Açılıştan beri: {elapsed(row.openedAt, now)}</p>
+          <TimingSummary timing={row.timing} />
           <StatusBadge status={row.status === 'OPEN' ? 'open' : row.status === 'IN_PROGRESS' ? 'inProgress' : row.status === 'WAITING' ? 'waiting' : row.status === 'CLOSED' ? 'closed' : 'resolved'} />
           <p>Sorumlu: <strong>{row.responsible ?? 'Sahipsiz'}</strong></p>
           <p><Link prefetch={false} href={'/staff/requests/' + encodeURIComponent(row.id)}>Talep detayını aç</Link></p>

@@ -500,6 +500,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/timing-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Otel kategori/öncelik hedefleri */
+        get: operations["getHotelTimingPolicy"];
+        put?: never;
+        /** Saat dilimi veya kategori ve önceliğe ait hedefleri kaydet */
+        post: operations["saveHotelTimingPolicy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -708,6 +726,7 @@ export interface components {
             /** Format: date-time */
             objectionDeadline: string | null;
             actions: ("approve" | "dispute" | "newRequest")[];
+            timeZone: string;
         };
         StaffRequestRow: {
             id: string;
@@ -725,6 +744,7 @@ export interface components {
             responsibleUserId: string | null;
             /** Format: date-time */
             resolvedAt: string | null;
+            timing: components["schemas"]["RequestTiming"];
         };
         StaffClaimResult: {
             /** @enum {string} */
@@ -769,6 +789,7 @@ export interface components {
             canWait: boolean;
             canResume: boolean;
             lifecycleHistory: components["schemas"]["StaffLifecycleEvent"][];
+            timing: components["schemas"]["RequestTiming"];
         };
         StaffResolveInput: {
             hotelId: string;
@@ -865,6 +886,68 @@ export interface components {
         HotelClosurePolicyInput: {
             hotelId: string;
             objectionWindowMinutes: number | null;
+        };
+        /** @enum {string} */
+        TimingPriority: "NORMAL" | "HIGH";
+        CategoryTimingRule: {
+            /** @enum {string} */
+            priority: "NORMAL" | "HIGH";
+            claimTargetMinutes: number | null;
+            resolutionTargetMinutes: number | null;
+            excludeWaiting: boolean;
+        };
+        CategoryTimingSettings: {
+            id: string;
+            name: string;
+            active: boolean;
+            /** @enum {string} */
+            priority: "NORMAL" | "HIGH";
+            rules: components["schemas"]["CategoryTimingRule"][];
+        };
+        HotelTimingSettings: {
+            timeZone: string;
+            categories: components["schemas"]["CategoryTimingSettings"][];
+        };
+        HotelTimingInput: {
+            hotelId: string;
+            timeZone?: string;
+            categoryId?: string;
+            /** @enum {string} */
+            priority?: "NORMAL" | "HIGH";
+            claimTargetMinutes?: number | null;
+            resolutionTargetMinutes?: number | null;
+            excludeWaiting?: boolean;
+        };
+        TimingMetric: {
+            elapsedMs: number;
+            targetMs: number | null;
+            /** @enum {string} */
+            state: "RUNNING" | "PAUSED" | "FINISHED";
+            /** @enum {string} */
+            result: "NO_TARGET" | "WITHIN_TARGET" | "EXCEEDED";
+        };
+        TimingCycle: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            elapsedMs: number;
+            waitingMs: number;
+            countedMs: number;
+        };
+        RequestTiming: {
+            timeZone: string;
+            /** Format: date-time */
+            evaluatedAt: string;
+            /** @enum {string|null} */
+            priority: "NORMAL" | "HIGH" | null;
+            excludeWaiting: boolean | null;
+            totalElapsedMs: number;
+            activeElapsedMs: number;
+            waitingMs: number;
+            firstClaim: components["schemas"]["TimingMetric"];
+            resolution: components["schemas"]["TimingMetric"];
+            cycles: components["schemas"]["TimingCycle"][];
         };
     };
     responses: never;
@@ -3275,6 +3358,172 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         code: "REQUEST_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    getHotelTimingPolicy: {
+        parameters: {
+            query: {
+                hotelId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ayarlar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HotelTimingSettings"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "OPERATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    saveHotelTimingPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotelTimingInput"];
+            };
+        };
+        responses: {
+            /** @description Ayarlar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HotelTimingSettings"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "OPERATION_NOT_FOUND";
                     };
                 };
             };

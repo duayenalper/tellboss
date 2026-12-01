@@ -9,7 +9,7 @@ const labels = { WAIT_STARTED: 'Bekleme başladı', WAIT_ENDED: 'Bekleme sona er
 export function LifecycleHistory({ row }: { row: StaffRequestDetail }) {
   if (!row.lifecycleHistory.length) return null;
   return <section className="panel"><h2>Durum geçmişi</h2><ol>{row.lifecycleHistory.map((event, index) => <li key={index}>
-    <strong>{labels[event.type]}</strong> · <time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString('tr-TR', { timeZone: 'UTC', timeZoneName: 'short' })}</time>
+    <strong>{labels[event.type]}</strong> · <time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString('tr-TR', { timeZone: row.timing.timeZone, timeZoneName: 'short' })}</time>
     {event.actorName && <p>İşlemi yapan: {event.actorName}</p>}
     {event.reason && <p>Gerekçe: {event.reason}</p>}
     {event.guestMessage && <p>Misafire açık mesaj: {event.guestMessage}</p>}

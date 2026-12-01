@@ -20,7 +20,8 @@
     "test:request-queue": "ts-node test/request-queue.test.ts",
     "test:request-resolution": "ts-node test/request-resolution.test.ts",
     "test:request-handover": "ts-node test/request-handover.test.ts",
-    "test:request-lifecycle": "ts-node test/request-lifecycle.test.ts"
+    "test:request-lifecycle": "ts-node test/request-lifecycle.test.ts",
+    "test:request-timing": "ts-node test/request-timing.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

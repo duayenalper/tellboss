@@ -136,6 +136,12 @@ Otel yöneticisi `/staff/operations` ekranındaki kapanış ayarında itiraz pen
 
 `/guest/track` üzerinden onay KAPALI, süre içindeki itiraz aynı kaydı AÇIK yapar; ilk açılış ve ilk üstlenme korunur, önceki çözüm olayı geçmiştedir. Süre dışında açık **Bağlantılı yeni talep aç** eylemi bir önceki kayıt başına en fazla bir bağlı talep ve ayrı takip oluşturur; geçersiz/eski takip erişimi resepsiyon yoluna gider. API: `POST /staff/requests/{requestId}/wait`, `/resume`, `POST /guest/tracking/action`, `GET/POST /staff/closure-policy`. Güncel karar sürümü yarışlarda önceki işlemi ezmez. Pilot süre kararı saha teyidi bekler.
 
+### Hedef süre hesabı
+
+Yönetici `/staff/operations` içinde kategori için uygulanacak Normal/Yüksek önceliği, ilgili önceliğin isteğe bağlı ilk üstlenme/çözüm hedeflerini (dakika) ve beklemeyi çözüm saatinden çıkarma kuralını belirler. Her iki önceliğin ayarı ayrı saklanır; kategori seçili önceliğini yeni açılışta sunucu uygular. Misafir öncelik belirlemez. Otel saat dilimi IANA adıyla ayarlanır; UTC teknik varsayılandır, otel adına yerel saat veya hizmet hedefi varsayılmaz. `GET/POST /staff/timing-policy` yalnız otel yönetici kapsamındadır; itiraz penceresi ayrıdır.
+
+Yeni QR veya bağlı talep açılışında hedefler ve bekleme kuralı sabitlenir. Eski kayıtlar yeni hedef almaz; hedef yoksa gerçekleşen süre ve **Hedef tanımlı değil** gösterilir. Kuyruk ve detayın timing alanı sunucudaki aynı olay hesabından gelir. İlk claim süresi bir kez durur; çözümde toplam geçen süre (ilk açılıştan son çözüm veya hesap anına), çalışma aralıklarının toplamı ve hedefe sayılan süre ayrıdır. Çözüldü ile itiraz arası misafir yanıtı beklenmesi çalışma süresine eklenmez; yeniden açılan talep yeni çalışma aralığı açar ama toplam hedef sayacı sıfırlanmaz. Bekleme aralıkları yalnız bir kez düşülür; beklemeyi sayan politikada düşülmez. Tam eşitlik hedef içindedir, hesap milisaniye bazındadır. Tarihler otelin saat diliminde gösterilir. Bildirim teslimi R2.Y2.A2 kapsamındadır.
+
 ### Ortam değerleri
 
 | Dosya | Değişken | Okuyan / anlamı |
@@ -163,6 +169,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Hedef süre birim kontrolü | `pnpm --filter @tellboss/api test:request-timing` | Kilitli kurulum; DB gerekmez |
 | Talep yaşam döngüsü birim kontrolü | `pnpm --filter @tellboss/api test:request-lifecycle` | Kilitli kurulum; DB gerekmez |
 | Devir birim kontrolü | `pnpm --filter @tellboss/api test:request-handover` | Kilitli kurulum; DB gerekmez |
 | Çözüm birim kontrolü | `pnpm --filter @tellboss/api test:request-resolution` | Kilitli kurulum; DB gerekmez |

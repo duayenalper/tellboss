@@ -4,13 +4,14 @@ import { PrismaService } from './prisma.service';
 import { StaffService } from './staff.service';
 import { Prisma } from '@prisma/client';
 import { createTracking, trackingReceipt } from './request-tracking';
+import { snapshotTiming } from './request-timing';
 import { resolveCategoryTarget } from './operation-routing';
 import { isToken, tokenHash } from './staff-credentials';
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
 
 const selected = { id: true, hotelId: true, roomId: true, categoryId: true, targetDepartmentId: true, language: true, version: true, resolutionCycle: true,
-  category: { select: { name: true } }, status: true, updatedAt: true, guestMessage: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
+  category: { select: { name: true } }, hotel: { select: { timeZone: true } }, status: true, updatedAt: true, guestMessage: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
 type Tracked = Prisma.RequestGetPayload<{ select: typeof selected }>;
 type Db = Prisma.TransactionClient;
 type GuestAction = GuestTrackingView['actions'][number];
@@ -21,7 +22,7 @@ export function guestActions(status: Tracked['status'], deadline: Date | null, n
   return status === 'CLOSED' && overdue ? ['newRequest'] : [];
 }
 function view(row: Tracked, now = new Date()): GuestTrackingView {
-  return { category: row.category.name, status: row.status, updatedAt: row.updatedAt.toISOString(), guestMessage: row.guestMessage,
+  return { category: row.category.name, timeZone: row.hotel.timeZone, status: row.status, updatedAt: row.updatedAt.toISOString(), guestMessage: row.guestMessage,
     decisionVersion: row.version, objectionDeadline: row.objectionDeadline?.toISOString() ?? null,
     actions: guestActions(row.status, row.objectionDeadline, now) };
 }
@@ -131,8 +132,9 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
         if (!category) fail('CATEGORY_UNAVAILABLE', 409);
         const target = await resolveCategoryTarget(db, row.hotelId, row.categoryId);
         if (!target.departmentId || (target.kind !== 'PRIMARY' && target.kind !== 'FALLBACK')) fail('TARGET_UNAVAILABLE', 409);
+        const timing = await snapshotTiming(db, row.hotelId, row.categoryId);
         const child = await db.request.create({ data: { hotelId: row.hotelId, roomId: row.roomId, categoryId: row.categoryId, targetDepartmentId: target.departmentId,
-          previousRequestId: row.id, requestKeyHash: tokenHash('followup:' + row.id), channel: 'TRACKING', language: row.language,
+          previousRequestId: row.id, ...timing, requestKeyHash: tokenHash('followup:' + row.id), channel: 'TRACKING', language: row.language,
           note: reason, status: 'OPEN', openedAt: now, updatedAt: now }, select: { id: true } });
         await db.requestEvent.create({ data: { hotelId: row.hotelId, requestId: child.id, type: 'OPENED', occurredAt: now } });
         const tracking = createTracking(row.hotelId, child.id, now);

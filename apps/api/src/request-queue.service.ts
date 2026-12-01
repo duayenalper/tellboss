@@ -1,6 +1,7 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { StaffRequestRow, StaffClaimResult, StaffRequestDetail, StaffResolveResult, StaffHandoverResult, StaffHandoverEvent, StaffWaitResult } from '@tellboss/contracts';
+import { calculateRequestTiming } from './request-timing';
 import { StaffService } from './staff.service';
 import { scopeFor, type PolicyScope, type PolicyMembership } from './staff-policy';
 
@@ -8,6 +9,10 @@ function fail(code: string, status: number): never { throw new HttpException({ c
 
 const select = {
   id: true, status: true, openedAt: true, firstClaimedAt: true, responsibleUserId: true, resolvedAt: true, version: true, resolutionCycle: true,
+  priority: true, claimTargetMinutes: true, resolutionTargetMinutes: true, excludeWaiting: true,
+  hotel: { select: { timeZone: true } },
+  events: { where: { type: { in: ['WAIT_STARTED','WAIT_ENDED','RESOLVED','DISPUTED'] } }, select: { type: true, occurredAt: true },
+    orderBy: [{ occurredAt: 'asc' }, { decisionVersion: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }] },
   targetDepartmentId: true, room: { select: { code: true } }, category: { select: { name: true } },
   targetDepartment: { select: { name: true, isReception: true } },
   responsible: { select: { user: { select: { displayName: true } } } },
@@ -37,12 +42,12 @@ export function requestBoundary(scope: PolicyScope): Prisma.RequestWhereInput {
   };
 }
 
-function view(row: QueueRow, scope: PolicyScope | null): StaffRequestRow {
+function view(row: QueueRow, scope: PolicyScope | null, now = new Date()): StaffRequestRow {
   const inClaimQueue = scope !== null &&
     (!scope.departmentId || row.targetDepartmentId === scope.departmentId) &&
     (!scope.queueKind || row.targetDepartment.isReception);
   return {
-    id: row.id, room: row.room.code, category: row.category.name, department: row.targetDepartment.name,
+    timing: calculateRequestTiming(row, now), id: row.id, room: row.room.code, category: row.category.name, department: row.targetDepartment.name,
     status: row.status, openedAt: row.openedAt.toISOString(), firstClaimedAt: row.firstClaimedAt?.toISOString() ?? null,
     responsible: row.responsible?.user.displayName ?? null, responsibleUserId: row.responsibleUserId,
     resolvedAt: row.resolvedAt?.toISOString() ?? null,
@@ -128,7 +133,8 @@ export class RequestQueueService {
       const rows = await db.request.findMany({
         where: requestBoundary(read), select, orderBy: [{ status: 'asc' }, { openedAt: 'asc' }, { id: 'asc' }],
       });
-      return rows.map((row) => view(row, claim));
+      const now = new Date();
+      return rows.map((row) => view(row, claim, now));
     });
   }
 

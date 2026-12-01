@@ -18,6 +18,7 @@ model Hotel {
   id          String       @id @default(cuid())
   name        String
   objectionWindowMinutes Int?
+  timeZone String @default("UTC")
   memberships Membership[]
   invitations StaffInvitation[]
   sessions    StaffSession[]
@@ -132,6 +133,8 @@ model Category {
   nameKey String
   active Boolean @default(true)
   primaryDepartmentId String?
+  priority RequestPriority @default(NORMAL)
+  timingPolicies CategoryTimingPolicy[]
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   primaryDepartment Department? @relation(fields: [hotelId, primaryDepartmentId], references: [hotelId, id], onDelete: Restrict)
   requests Request[]
@@ -152,6 +155,23 @@ model RoomQr {
   room Room @relation(fields: [hotelId, roomId], references: [hotelId, id], onDelete: Restrict)
 
   @@index([hotelId, roomId, revokedAt])
+}
+
+enum RequestPriority {
+  NORMAL
+  HIGH
+}
+
+model CategoryTimingPolicy {
+  hotelId String
+  categoryId String
+  priority RequestPriority
+  claimTargetMinutes Int?
+  resolutionTargetMinutes Int?
+  excludeWaiting Boolean @default(false)
+  category Category @relation(fields: [hotelId, categoryId], references: [hotelId, id], onDelete: Restrict)
+
+  @@id([hotelId, categoryId, priority])
 }
 
 enum RequestStatus {
@@ -193,6 +213,10 @@ model Request {
   categoryId String
   targetDepartmentId String
   requestKeyHash String
+  priority RequestPriority?
+  claimTargetMinutes Int?
+  resolutionTargetMinutes Int?
+  excludeWaiting Boolean?
   channel RequestChannel @default(QR)
   language RequestLanguage
   note String?

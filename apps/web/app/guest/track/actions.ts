@@ -8,13 +8,13 @@ export type TrackingActionResult = { kind: 'RESULT'; result: GuestTrackingAction
 function project(value: unknown): GuestTrackingView | null {
   if (!value || typeof value !== 'object') return null;
   const data = value as Record<string, unknown>;
-  if (typeof data.category !== 'string' || !['OPEN','IN_PROGRESS','WAITING','RESOLVED','CLOSED'].includes(String(data.status)) ||
+  if (typeof data.category !== 'string' || typeof data.timeZone !== 'string' || !['OPEN','IN_PROGRESS','WAITING','RESOLVED','CLOSED'].includes(String(data.status)) ||
     typeof data.updatedAt !== 'string' || !Number.isFinite(Date.parse(data.updatedAt)) ||
     (data.guestMessage !== null && typeof data.guestMessage !== 'string') ||
     typeof data.decisionVersion !== 'number' || !Number.isSafeInteger(data.decisionVersion) ||
     (data.objectionDeadline !== null && (typeof data.objectionDeadline !== 'string' || !Number.isFinite(Date.parse(data.objectionDeadline)))) ||
     !Array.isArray(data.actions) || !data.actions.every((action) => ['approve','dispute','newRequest'].includes(action))) return null;
-  return { category: data.category, status: data.status as GuestTrackingView['status'], updatedAt: data.updatedAt, guestMessage: data.guestMessage,
+  return { category: data.category, timeZone: data.timeZone, status: data.status as GuestTrackingView['status'], updatedAt: data.updatedAt, guestMessage: data.guestMessage,
     decisionVersion: data.decisionVersion, objectionDeadline: data.objectionDeadline, actions: data.actions };
 }
 

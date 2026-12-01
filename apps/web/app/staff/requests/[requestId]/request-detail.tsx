@@ -8,8 +8,7 @@ import { Action, Feedback, Field, StatusBadge } from '../../../demo/components';
 import { resolveRequest } from '../actions';
 import Handover, { HandoverHistory } from './handover';
 import Waiting, { LifecycleHistory } from './waiting';
-
-const date = (value: string | null) => value ? new Date(value).toLocaleString('tr-TR', { timeZone: 'UTC', timeZoneName: 'short' }) : '—';
+import { hotelDate, TimingSummary } from '../timing';
 
 export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId: string; hotelName: string; initial: StaffRequestDetail }) {
   const router = useRouter();
@@ -20,6 +19,7 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
   const [error, setError] = useState('');
   const busy = useRef(false);
   const row = confirmed ?? initial;
+  const date = (value: string | null) => hotelDate(value, row.timing.timeZone);
   const locked = phase === 'sending' || phase === 'retry' || phase === 'conflict';
 
   async function resolve(event: FormEvent<HTMLFormElement>) {
@@ -80,6 +80,7 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
         <dt>Kapanış zamanı</dt><dd>{date(row.closedAt)}</dd>
         {row.waitingSince && <><dt>Bekleme başlangıcı</dt><dd>{date(row.waitingSince)}</dd><dt>Sonraki sorumlu</dt><dd>{row.responsible ?? 'Sahipsiz'}</dd><dt>İç bekleme gerekçesi</dt><dd>{row.waitingReason}</dd><dt>Misafire açık açıklama</dt><dd>{row.guestMessage}</dd></>}
       </dl>
+      <section aria-label="Hedef süre hesabı"><h3>Hedef süre hesabı</h3><TimingSummary timing={row.timing} detailed /><Action secondary disabled={locked} onClick={() => window.location.reload()}>Süreleri güncelle</Action></section>
       {phase === 'success' && <Feedback kind="success">Talep çözüldü. Misafir mesajı takip ekranına kaydedildi.</Feedback>}
       {(row.status === 'RESOLVED' || row.status === 'CLOSED') && <dl>
         <dt>Misafire gösterilecek çözüm mesajı</dt><dd>{row.guestMessage ?? '—'}</dd>
