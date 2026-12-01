@@ -1,0 +1,29 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { Feedback } from '../demo/components';
+import { staffContext } from './api';
+import { errorMessage, roleLabels } from './messages';
+import { HotelSelection, LogoutForm } from './forms';
+
+export const dynamic = 'force-dynamic';
+export default async function StaffPage() {
+  const result = await staffContext();
+  if (!result.ok && result.status === 401) redirect('/staff/login');
+  if (!result.ok) return <main className="demo-shell guest-shell"><h1>Personel alanı</h1><Feedback kind="error">{errorMessage(result.code)}</Feedback><Link href="/staff">Yeniden dene</Link></main>;
+  const context = result.value;
+  return <main className="demo-shell guest-shell">
+    <Link className="back-link" href="/">Tellboss ana sayfası</Link>
+    <h1>Personel alanı</h1>
+    <p>Merhaba, {context.user.displayName}.</p>
+    <section className="panel">
+      {context.selected ? <>
+        <h2>{context.selected.hotelName}</h2>
+        <p>Rol: <strong>{roleLabels[context.selected.role]}</strong></p>
+        {context.selected.departmentScope && <p>Departman kapsamı: {context.selected.departmentScope}</p>}
+        {context.selected.role === 'HOTEL_ADMIN' && <p><Link href="/staff/invitations">Personel davetlerini yönet</Link></p>}
+      </> : context.memberships.length > 0 ? <h2>Önce otel seçin</h2> : null}
+      <HotelSelection context={context} />
+    </section>
+    <LogoutForm />
+  </main>;
+}

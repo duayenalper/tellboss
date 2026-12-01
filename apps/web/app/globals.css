@@ -39,7 +39,7 @@ button:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opaci
 .panel { padding: clamp(1rem, 4vw, 1.75rem); margin-bottom: 1rem; box-shadow: 0 5px 20px #17302a08; }
 .field { display: grid; gap: .4rem; margin: 1rem 0; }
 .field label { font-weight: 650; }
-.field select, .field textarea { width: 100%; min-width: 0; min-height: 48px; padding: .65rem .8rem; border: 1px solid #879b93; border-radius: .55rem; color: var(--ink); background: #fff; }
+.field select, .field textarea, .field input:not([type="checkbox"]) { width: 100%; min-width: 0; min-height: 48px; padding: .65rem .8rem; border: 1px solid #879b93; border-radius: .55rem; color: var(--ink); background: #fff; }
 .field textarea { resize: vertical; }
 .field [aria-invalid="true"] { border: 2px solid #a42828; }
 .field-error { color: #a42828; font-weight: 650; font-size: .9rem; margin: 0; }
@@ -100,3 +100,7 @@ button:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opaci
   .queue-row { padding: .75rem; }
   .queue-summary > div { padding: .65rem; }
 }
+
+.staff-invite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.staff-invite-row { border: 1px solid var(--line); border-radius: .7rem; padding: .9rem; }
+.staff-invite-row p { margin: .45rem 0; }

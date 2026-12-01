@@ -1,0 +1,33 @@
+import 'server-only';
+import { cookies } from 'next/headers';
+import type { StaffContext, StaffInvitation } from '@tellboss/contracts';
+
+export const sessionCookie = 'tellboss_staff';
+export type ApiResult<T> = { ok: true; value: T } | { ok: false; status: number; code: string };
+export async function staffApi<T>(path: string, options: { method?: 'GET' | 'POST'; body?: unknown; authenticated?: boolean } = {}): Promise<ApiResult<T>> {
+  const headers: Record<string, string> = {};
+  if (options.authenticated !== false) {
+    const token = (await cookies()).get(sessionCookie)?.value;
+    if (!token) return { ok: false, status: 401, code: 'SESSION_REQUIRED' };
+    headers.Authorization = 'Bearer ' + token;
+  }
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  try {
+    const response = await fetch(new URL('/staff/' + path, process.env.API_URL ?? 'http://127.0.0.1:3001'), {
+      method: options.method ?? 'GET', headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      cache: 'no-store', signal: AbortSignal.timeout(10000),
+    });
+    const json: unknown = await response.json();
+    if (!response.ok) {
+      const code = json && typeof json === 'object' && 'code' in json && typeof json.code === 'string'
+        ? json.code : 'DATABASE_UNAVAILABLE';
+      return { ok: false, status: response.status, code };
+    }
+    return { ok: true, value: json as T };
+  } catch {
+    return { ok: false, status: 503, code: 'DATABASE_UNAVAILABLE' };
+  }
+}
+export const staffContext = () => staffApi<StaffContext>('session');
+export const staffInvitations = (hotelId: string) => staffApi<StaffInvitation[]>('invitations?hotelId=' + encodeURIComponent(hotelId));

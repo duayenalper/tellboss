@@ -14,6 +14,13 @@ Bu belge otellerin, personelin ve misafirlerin erişim sınırları için planla
 
 Liste, tek kayıt, yazma, rapor, dışa aktarım ve arka plan işi aynı otel sınırını uygular. Otel, oda, talep, kuyruk ve personel arasındaki ilişkiyi sunucu ile veri katmanı birlikte korur. Takip görünümü, iç not ve personel detaylarından bağımsız bir yanıt sözleşmesi kullanır.
 
+## Personel kimliği ve oturumu (R1.Y1.A1)
+
+- Hesap benzersiz normalize edilmiş e-postaya bağlıdır; parola yalnız ayrı rastgele salt ile scrypt özeti olarak saklanır. R0 sentetik demo kimlikleri giriş hesabı değildir.
+- Web sunucusu süreli, rastgele oturum anahtarını HttpOnly, SameSite=Lax cookie'de taşır (üretimde Secure/HTTPS). API Bearer olarak alır, yalnız anahtar özetini saklar, her korunan çağrıda iptal ve süreyi denetler. Çıkış sunucuda iptal eder.
+- Seçili otel kimliği erişim yetkisi değildir; aktif üyelik ve rol sunucuda çözülür. Davet oluşturma/yenileme yalnız seçili otelde aktif yönetici üyeliğine bağlıdır. Davet hedef e-posta, otel ve rolü taşır; mevcut hesapta parola doğrulanır. Anahtar özeti, süre ve tek kullanım ile kullanıcı/üyelik oluşturma aynı seri hale getirilebilir işlemde korunur.
+- Davet bağlantısı yalnız yetkili oluşturma/yenileme yanıtında paylaşılır; fragment URL sunucuya gitmez. Anahtar ve parola loglanmaz. Harici teslim sağlayıcısı yok; ilk yerel yönetici yolu [README](../README.md#ilk-yerel-personel-yöneticisi) içinde. Ayrıntılı operasyon yetkisi R1.Y1.A2'ye aittir.
+
 ## Pilot ve ticari kullanım
 
 R3.Y1.A1 pilot ve staging ortamlarının gizli değerlerini ve dağıtım kimliğini ayırır. R3.Y1.A2 olay kayıtlarından hassas içeriği ayıklamayı, otel verisinin dışa aktarım/silme yolunu, yedekleme ve geri yükleme sorumluluğunu kapsar. Gerçek saklama süreleri, kurtarma hedefi ve yetkili kişiler pilot otel ile işletme kararına bağlanır. Otel kapanışında veri teslimi, erişimin kapatılması ve silme takvimi R4.Y1.A2'de izlenir.

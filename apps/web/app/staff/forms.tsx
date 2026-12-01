@@ -1,0 +1,140 @@
+'use client';
+
+import Link from 'next/link';
+import { useActionState, useEffect, useRef, useState } from 'react';
+import type { StaffContext, StaffInvitation } from '@tellboss/contracts';
+import { Action, Feedback, Field } from '../demo/components';
+import { loginAction, selectHotelAction, logoutAction, createInvitationAction, renewInvitationAction, acceptInvitationAction } from './actions';
+import { roleLabels, type ActionState } from './messages';
+
+const initial: ActionState = {};
+const date = (value: string) => new Intl.DateTimeFormat('tr-TR', {
+  dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Istanbul',
+}).format(new Date(value));
+
+function Message({ state }: { state: ActionState }) {
+  return state.message ? <Feedback kind="error">{state.message}</Feedback> : null;
+}
+
+export function LoginForm() {
+  const [state, action, pending] = useActionState(loginAction, initial);
+  return <form action={action} aria-busy={pending}>
+    <Field id="login-email" label="E-posta">
+      <input id="login-email" name="email" type="email" required maxLength={254} autoComplete="username" />
+    </Field>
+    <Field id="login-password" label="Parola">
+      <input id="login-password" name="password" type="password" required minLength={12} maxLength={128} autoComplete="current-password" />
+    </Field>
+    <Message state={state} />
+    <Action type="submit" disabled={pending}>{pending ? 'Giriş yapılıyor…' : 'Giriş yap'}</Action>
+  </form>;
+}
+
+export function HotelSelection({ context }: { context: StaffContext }) {
+  const [state, action, pending] = useActionState(selectHotelAction, initial);
+  if (!context.memberships.length) return <Feedback kind="empty">Aktif otel üyeliğiniz yok. Yöneticinizle görüşün.</Feedback>;
+  return <form action={action} aria-busy={pending}>
+    <Field id="staff-hotel" label={context.selected ? 'Otel değiştir' : 'Çalışacağınız oteli seçin'}>
+      <select id="staff-hotel" name="hotelId" required defaultValue={context.selected?.hotelId ?? ''} key={context.selected?.hotelId ?? 'none'}>
+        <option value="" disabled>Otel seçin</option>
+        {context.memberships.map((m) => <option key={m.hotelId} value={m.hotelId}>{m.hotelName} · {roleLabels[m.role]}</option>)}
+      </select>
+    </Field>
+    <Message state={state} />
+    <Action type="submit" disabled={pending}>{pending ? 'Seçiliyor…' : 'Oteli seç'}</Action>
+  </form>;
+}
+
+export function LogoutForm() {
+  const [state, action, pending] = useActionState(logoutAction, initial);
+  return <form action={action}>
+    <Message state={state} />
+    <Action secondary type="submit" disabled={pending}>{pending ? 'Çıkış yapılıyor…' : 'Çıkış yap'}</Action>
+  </form>;
+}
+
+function InvitationResult({ state }: { state: ActionState }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { setCopied(false); }, [state.link]);
+  return <>
+    <Message state={state} />
+    {state.link && <Feedback kind="success">
+      <p>Davet bağlantısı hazır. Yalnız hedef personele güvenli bir kanaldan iletin; bağlantı yeniden gösterilmez, gerekirse yenileyin.</p>
+      <p><a href={state.link} target="_blank" rel="noreferrer">Davet bağlantısını aç</a></p>
+      <Action secondary onClick={async () => {
+        try { await navigator.clipboard.writeText(new URL(state.link!, window.location.origin).href); setCopied(true); }
+        catch { setCopied(false); }
+      }}>{copied ? 'Bağlantı kopyalandı' : 'Davet bağlantısını kopyala'}</Action>
+      <p className="hint">Kopyalama çalışmazsa bağlantıya sağ tıklayıp adresini kopyalayın.</p>
+    </Feedback>}
+  </>;
+}
+
+export function CreateInvitationForm({ hotelId }: { hotelId: string }) {
+  const [state, action, pending] = useActionState(createInvitationAction, initial);
+  const [role, setRole] = useState<keyof typeof roleLabels>('RECEPTION');
+  return <form action={action} aria-busy={pending}>
+    <input type="hidden" name="hotelId" value={hotelId} />
+    <Field id="invite-email" label="Personelin e-postası">
+      <input id="invite-email" name="email" type="email" required maxLength={254} autoComplete="off" />
+    </Field>
+    <Field id="invite-role" label="Bu oteldeki rol">
+      <select id="invite-role" name="role" value={role} onChange={(event) => setRole(event.target.value as keyof typeof roleLabels)}>
+        {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+    </Field>
+    {role === 'DEPARTMENT_STAFF' && <Field id="department-scope" label="Departman kapsamı (isteğe bağlı)" hint="Departman tanımları sonraki adımda yetkilendirmeye bağlanacak.">
+      <input id="department-scope" name="departmentScope" maxLength={100} aria-describedby="department-scope-hint" />
+    </Field>}
+    <Action type="submit" disabled={pending}>{pending ? 'Davet oluşturuluyor…' : 'Davet oluştur'}</Action>
+    <InvitationResult state={state} />
+  </form>;
+}
+
+const invitationStatus = { PENDING: 'Bekliyor', EXPIRED: 'Süresi doldu', ACCEPTED: 'Kabul edildi' };
+export function InvitationRow({ invite }: { invite: StaffInvitation }) {
+  const [state, action, pending] = useActionState(renewInvitationAction, initial);
+  return <li className="staff-invite-row">
+    <strong>{invite.email}</strong>
+    <p>{roleLabels[invite.role]}{invite.departmentScope ? ' · ' + invite.departmentScope : ''}</p>
+    <p>Durum: <strong>{invitationStatus[invite.status]}</strong> · Son geçerlilik: {date(invite.expiresAt)} (TR)</p>
+    {invite.status !== 'ACCEPTED' && <form action={action}>
+      <input type="hidden" name="id" value={invite.id} />
+      <Action secondary type="submit" disabled={pending}>{pending ? 'Yenileniyor…' : 'Daveti yenile (eski bağlantıyı iptal et)'}</Action>
+      <InvitationResult state={state} />
+    </form>}
+  </li>;
+}
+
+export function AcceptInvitationForm() {
+  const [token, setToken] = useState<string | null>(null);
+  const captured = useRef(false);
+  const [state, action, pending] = useActionState(acceptInvitationAction, initial);
+  useEffect(() => {
+    if (captured.current) return;
+    captured.current = true;
+    const raw = window.location.hash.slice(1);
+    if (raw) {
+      setToken(raw);
+      // Fragments never reach the web server or referral headers; remove from history.
+      window.history.replaceState(null, '', window.location.pathname);
+    } else setToken('');
+  }, []);
+  if (state.accepted) return <Feedback kind="success">Davet kabul edildi. Aynı hesabınızla <Link href="/staff/login">giriş yapın</Link>.</Feedback>;
+  if (token === null) return <Feedback kind="loading">Davet bağlantısı okunuyor…</Feedback>;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return <Feedback kind="error">Davet bağlantısı eksik veya geçersiz. Yöneticinizin paylaştığı bağlantıyı yeniden açın.</Feedback>;
+  return <form action={action} aria-busy={pending}>
+    <input type="hidden" name="token" value={token} />
+    <Field id="accept-email" label="Davet edilen e-posta">
+      <input id="accept-email" name="email" type="email" required maxLength={254} autoComplete="username" />
+    </Field>
+    <Field id="accept-name" label="Adınız (yalnız yeni hesap için)" hint="Mevcut hesapta adınızı ve parolanızı değiştirmeyiz.">
+      <input id="accept-name" name="displayName" maxLength={100} autoComplete="name" aria-describedby="accept-name-hint" />
+    </Field>
+    <Field id="accept-password" label="Parola" hint="Mevcut hesabınız varsa onun parolasını girin. Yeni hesapta 12–128 karakter seçin.">
+      <input id="accept-password" name="password" type="password" required minLength={12} maxLength={128} aria-describedby="accept-password-hint" autoComplete="current-password" />
+    </Field>
+    <Message state={state} />
+    <Action type="submit" disabled={pending}>{pending ? 'Davet kabul ediliyor…' : 'Daveti kabul et'}</Action>
+  </form>;
+}

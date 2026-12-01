@@ -20,7 +20,8 @@
     "contracts:check": "pnpm --filter @tellboss/contracts check",
     "check:docs": "node scripts/check-docs.mjs",
     "check:fast": "node scripts/check-fast.mjs",
-    "check:final:r0": "node scripts/check-final-r0.mjs"
+    "check:final:r0": "node scripts/check-final-r0.mjs",
+    "staff:bootstrap": "pnpm --filter @tellboss/api staff:bootstrap"
   },
   "devDependencies": {
     "concurrently": "10.0.7",

@@ -56,6 +56,7 @@ export default async function Home() {
     <main className="demo-shell home-shell">
       <h1>Tellboss 2.0</h1>
       <p>Geliştirme ortamı</p>
+      <p><Link href="/staff">Personel girişi ve otel seçimi</Link></p>
       <p>API: {health ? 'Yanıt veriyor' : 'Ulaşılamıyor veya geçersiz yanıt'}</p>
       <p>PostgreSQL: Sağlık uç noktası bağlantıyı kontrol etmiyor.</p>
       <section className="panel" aria-label="Yerel otel örneği">

@@ -10,7 +10,8 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "ts-node prisma/seed.ts"
+    "db:seed": "ts-node prisma/seed.ts",
+    "staff:bootstrap": "ts-node prisma/bootstrap-staff.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

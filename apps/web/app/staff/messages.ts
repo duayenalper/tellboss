@@ -1,0 +1,22 @@
+import type { StaffRole } from '@tellboss/contracts';
+
+export const roleLabels: Record<StaffRole, string> = {
+  HOTEL_ADMIN: 'Otel yöneticisi', SHIFT_SUPERVISOR: 'Vardiya sorumlusu',
+  RECEPTION: 'Resepsiyon', DEPARTMENT_STAFF: 'Departman personeli',
+};
+const messages: Record<string, string> = {
+  INVALID_INPUT: 'Alanları kontrol edin. Parola en az 12, en fazla 128 karakter olmalı; yeni hesapta ad zorunludur.',
+  INVALID_CREDENTIALS: 'Hesap veya parola doğru değil. Mevcut hesabınız varsa onun parolasını kullanın.',
+  SESSION_REQUIRED: 'Oturum sona erdi. Yeniden giriş yapın.',
+  HOTEL_ACCESS_DENIED: 'Bu otelde aktif üyeliğiniz yok.',
+  HOTEL_NOT_SELECTED: 'Önce otel seçin.',
+  ADMIN_REQUIRED: 'Bu otelde yönetici yetkisi gerekiyor.',
+  INVITE_EXISTS: 'Bu adres için davet zaten var. Davet listesinden yenileyin.',
+  INVITE_INVALID: 'Davet bağlantısı geçerli değil veya e-posta eşleşmiyor. Yöneticiden yeni bağlantı isteyin.',
+  INVITE_EXPIRED: 'Davetin süresi doldu. Yöneticiden daveti yenilemesini isteyin.',
+  INVITE_USED: 'Bu davet daha önce kullanılmış. Mevcut hesabınızla giriş yapın.',
+  MEMBERSHIP_EXISTS: 'Bu hesap zaten otelde kayıtlı. Yöneticinizle görüşün.',
+  DATABASE_UNAVAILABLE: 'İşlem şu anda gerçekleştirilemedi. Bağlantınızı kontrol edip yeniden deneyin.',
+};
+export const errorMessage = (code: string) => messages[code] ?? messages.DATABASE_UNAVAILABLE;
+export type ActionState = { message?: string; link?: string; accepted?: boolean };

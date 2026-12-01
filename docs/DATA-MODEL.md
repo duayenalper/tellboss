@@ -5,6 +5,7 @@ Bu kavramsal sözleşme R0.Y2.A2 için girdi sağlar. Alanların SQL türleri, P
 | Kayıt | İlişki ve korunacak anlam | Sahibi |
 |---|---|---|
 | Hotel, User, Membership | Kullanıcı kimliği ile oteldeki görevi ayrı kayıtlardır. Aynı kullanıcı iki otelde farklı rol ve bölüm kapsamına sahip olabilir. | R1.Y1.A1 |
+| StaffInvitation, StaffSession | Davet otel, normalize e-posta, rol ve isteğe bağlı departman kapsamına bağlıdır; tek kullanımlı anahtar özeti, süre, kabul eden kullanıcı tutulur. Oturum kullanıcıya ve varsa seçili otele bağlıdır; anahtar özeti, süre, iptal tutulur. E-posta ve parola özeti User üzerinde, rol ve kapsam Membership üzerindedir. | R1.Y1.A1 |
 | Room, Department, Category | Oda, bölüm ve kategori bir otele aittir. Kategori için aktif birincil departman ve resepsiyon yedeği bulunur. Pasifleştirme açık işlerin geçmişini korur. | R1.Y2.A1 |
 | Oda QR anahtarı | Otel ve oda bağlamına çözülür. Yenilenebilir ve iptal edilebilir. | R1.Y2.A2 |
 | Request, takip anahtarı | Talebin oteli, odası, açılış kanalı, kategorisi, hedef kuyruğu, varsa sorumlusu ve güncel durumu tutulur. Süreli takip anahtarı yalnız bir talebe bağlanır. | R1.Y3.A1–A2, R2.Y3.A1 |

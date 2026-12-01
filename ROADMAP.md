@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R1.Y1.A1 · Personelin otele giriş yapması. R0-FINAL GEÇ; [kapanış kaydı](docs/results/R0-FINAL.md). İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
+**Sıradaki adım** R1.Y1.A2 · Roller ve görünürlük. R1.Y1.A1 personel giriş paketi tamamlandı; R1-FINAL kabulü bekliyor. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -23,7 +23,7 @@
 
 | Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
 |---|---|---|---|---|
-| `R1.Y1.A1` | Personelin otele giriş yapması | R0-FINAL | PLANLANDI | — |
+| `R1.Y1.A1` | Personelin otele giriş yapması | R0-FINAL | UYGULANDI | [Personel akışı](README.md#ilk-yerel-personel-yöneticisi); şema/migration, seed 2/2/2 korunumu, OpenAPI ve FAST tipleri geçti. Kısa yerel web kontrolünde aynı kişi iki otelde farklı rol/kapsam gördü, eski oturum 401. R1-FINAL: aynı kişi iki otelde farklı rol, otel değişimi, çıkış sonrası veri erişimi yok; süresi dolmuş, yenilenen ve tekrar kullanılan davetler. R1.Y1.A2 ve R1.Y2.A1 için girdi. |
 | `R1.Y1.A2` | Roller ve görünürlük | R1.Y1.A1 | PLANLANDI | — |
 | `R1.Y2.A1` | Operasyon tanımları | R1.Y1.A2 | PLANLANDI | — |
 | `R1.Y2.A2` | Odaya özel QR yaşam döngüsü | R1.Y2.A1 | PLANLANDI | — |

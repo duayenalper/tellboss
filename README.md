@@ -46,6 +46,10 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Web | http://localhost:3000 |
 | Misafir QR / takip örneği | http://localhost:3000/demo/guest |
 | Vardiya kuyruğu / devir örneği | http://localhost:3000/demo/shift |
+| Personel girişi | http://localhost:3000/staff/login |
+| Personel alanı / otel seçimi | http://localhost:3000/staff |
+| Yönetici davetleri | http://localhost:3000/staff/invitations |
+| Davet kabulü | http://localhost:3000/staff/invite (yöneticinin paylaştığı fragment ile) |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
 | Yerel otel örneği | http://127.0.0.1:3001/demo/hotels/demo-hotel-a |
@@ -56,6 +60,32 @@ Web, sağlık uç noktasını sunucu tarafından çağırır. API yanıt vermiyo
 İki ekran örneğine ana geliştirme ekranından da ulaşılır. Yalnız geliştirme modunda erişilebilirler; ayrıca gerçek otel sorgusundan bağımsız sentetik ekran verisi kullanırlar. Gönderme, takip, gündelik kuyruk ve devir eylemleri yerel ekran durumuyla çalışır; yeniden yüklemede örnekler başa döner. Her ekrandaki “Örnek senaryolar” / “Örnek kuyruk durumları” bölümü hata, yeniden deneme, yüklenme ve boş durumları göstermek içindir. Gerçek QR, kalıcı kayıt ve personel erişimi sonraki paketlere aittir.
 
 Durdurmak için `Ctrl+C` ile web ve API süreçlerini sonlandırın, ardından `pnpm dev:stop` ile PostgreSQL'i durdurun. Bu komut volume'u silmez; günlük kullanımda `docker compose down -v` kullanmayın.
+
+### İlk yerel personel yöneticisi
+
+Personel girişinden önce mevcut checkout'ta aşağıdaki ek kurulum adımlarını tamamlayın. Migration mevcut PostgreSQL verisini korur; R0 sentetik demo kullanıcıları personel hesabı değildir. İlk gerçek oturum örneği için **yalnız yerel geliştirme ortamında** iki sentetik otelde yönetici üyeliği olan ayrı bir hesap oluşturun:
+
+```sh
+pnpm db:start
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+# Bash: parola terminalde görünmez, komut geçmişine veya .env'ye yazılmaz.
+read -rs -p 'Yerel yönetici parolası (12–128 karakter): ' STAFF_BOOTSTRAP_PASSWORD
+printf '\n'
+STAFF_BOOTSTRAP_PASSWORD="$STAFF_BOOTSTRAP_PASSWORD" pnpm staff:bootstrap
+unset STAFF_BOOTSTRAP_PASSWORD
+pnpm dev
+```
+
+`staff:bootstrap` yalnız localhost PostgreSQL, `NODE_ENV=development` ve `LOCAL_DEMO_ENABLED=true` ile çalışır. `local-admin@example.invalid` adresini ve seçtiğiniz parolayı kullanarak [personel girişini](http://localhost:3000/staff/login) açın. Var olan yerel yöneticinin parolası ve üyelikleri yeniden çalıştırmada değiştirilmez; R0 seed'i de ayrı kalır. Bu işlem üretim hesabı oluşturma yolu değildir.
+
+1. Otel seçin; **Personel davetlerini yönet** ekranından adres ve rol seçerek davet oluşturun.
+2. Harici e-posta servisi yoktur. Yalnız oluşturma/yenileme yanıtında görünen **Davet bağlantısını kopyala** veya bağlantı adresini kopyalama işlemiyle hedef personele güvenli kanaldan iletin. Davet 48 saat geçerli ve tek kullanımlıktır. Yenileme eski anahtarı iptal eder; kullanılmış davetin yenilenmesi engellenir.
+3. Personel bağlantıyı açar, davet edilen e-postayı ve hesabının parolasını girer. Yeni kullanıcı ad ve parola belirler; mevcut kullanıcı aynı parolayla ikinci otel üyeliğini kabul eder. Sonra personel girişinden oturum açar.
+4. Tek aktif üyelik otomatik seçilir; birden fazla ise otel seçim ekranı açılır. Seçili otelin adı, rolü ve varsa departman kapsamı üyelikten gelir. Aktif üyeliği olmayan hesabın otel verisi gösterilmez. Çıkış oturumu sunucuda iptal eder.
+
+Davet anahtarı bağlantının fragment kısmındadır; sunucu URL'sine gönderilmez ve repoya/loglara yazılmaz. Web sunucusu personel oturumunu HttpOnly cookie ile taşır; üretimde HTTPS gerekir. Departman kapsamı bu adımda üyelikteki isteğe bağlı metin olarak tutulur; gerçek departman tanımı ve işlem yetkileri R1.Y1.A2/R1.Y2.A1'e aittir.
 
 ### Ortam değerleri
 
@@ -83,6 +113,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Ortak sözleşme FAST kontrolü | `pnpm check:fast -- contracts` | Kilitli kurulum; iki tüketicinin tip kontrolü |
 | Prisma şeması FAST kontrolü | `pnpm check:fast -- schema` | Kilitli kurulum; PostgreSQL çalışmak zorunda değil |
 | Birden çok kapsam / CI | `pnpm check:fast -- docs web contracts schema` / `pnpm check:fast -- all` | Git ve kilitli kurulum |
+| Yerel ilk personel yöneticisi | `pnpm staff:bootstrap` | Yerel migration/seed tamamlanmış, ilk oluşturma için terminalden parola |
 | Sözleşme yeniden üretimi | `pnpm contracts:generate` | Kilitli kurulum |
 | Sözleşme eşleşmesi | `pnpm contracts:check` | Kilitli kurulum |
 | Çalışma alanı tip/derleme | `pnpm typecheck`, `pnpm build` | Kilitli kurulum, `pnpm db:generate` |
