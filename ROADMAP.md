@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R3.Y2.A2 · Sınırlı kullanım hazırlığı.
+**Sıradaki adım** R3-FINAL · PİLOT-GİRİŞ; teknik prova ve saha teyidi.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -50,7 +50,7 @@
 | `R3.Y1.A1` | Pilot ortamı | R2-FINAL | UYGULANDI | [Dağıtım ve işletim](docs/DEPLOYMENT.md); staging/pilot ayrı Compose projesi ve sırları; sürüm imajı, migration ve uyumlu geri dönüş. FAST tüm kapsamlar, derleme, 7 işleyici/yaşam döngüsü testi ve iki ortam config doğrulaması geçti. İzole yerel staging Compose: kilitli imaj build, boş DB migration, web/API aynı test build kimliği `b1922bfa90b7e897060f642050631c2a0ff02f98`, /ready, demo 401 ve seed reddi (0 otel), ops sağlıklı; API durdurma + sentetik kuyruk/kalıcı hata ile dört uyarı türü stdout ve file teslimi, yeniden başlatma geçti. Kurumsal CA secret mount ve non-root dosya sahipliği düzeltildi. Pilot sağlayıcısı, TLS, gerçek altyapı sorumlusu/harici teslim ve yayın gözlemi açık; günlük DB korunmuş. R3.Y1.A2 ve R3-FINAL pilot girişine girdi. |
 | `R3.Y1.A2` | Veri kurtarma ve gizlilik | R3.Y1.A1 | UYGULANDI | [Kurtarma ve gizlilik](docs/RECOVERY.md); ayrı kaynak/hedef, dump bütünlük ve karantina, eski erişim ve teslim iptali, otel kapsamlı JSON ve silme talebi; FAST şema/OpenAPI/tip/belge geçti. Pilot RPO/RTO, saklama ve yetkili teyidi açık; bütünleşik restore R3-FINAL. |
 | `R3.Y2.A1` | Pilot oteli yapılandır | R2-FINAL | UYGULANDI | [Kurulum kartı](docs/pilot/kurulum.md); /staff/operations/import önizleme, idempotans ve resepsiyon koruması, QR eşleştirme ve tek vardiya yönergesi. FAST OpenAPI/tip/belge geçti. Gerçek oda/kat, vardiya, yetkili, fiziksel telefon ve destek teyidi bekliyor. |
-| `R3.Y2.A2` | Sınırlı kullanımı yürüt | R3.Y2.A1 + R3.Y1.A2 | PLANLANDI | — |
+| `R3.Y2.A2` | Sınırlı kullanımı yürüt | R3.Y2.A1 + R3.Y1.A2 | BLOKE | [Sınırlı kullanım hazırlığı](docs/pilot/sinirli-kullanim.md) tamamlandı; G1 giriş kanıtı, G2 gerçek vardiya ve tekrar kayıt gözlemi, G3 sahada yedek işleyiş teyidi açık. |
 | `R3.Y3.A1` | Pilotu ölç | R3.Y2.A1 | UYGULANDI | [Ölçüm kartı](docs/pilot/olcum.md); /staff/manager/pilot oda/kanal/dönem/vardiya kırılımı ve ortak süre hesabı, paydalar/eksik veri; FAST OpenAPI/tip/belge. Otel başlangıç verisi, dönem ve hedef teyidi açık. Sentetik rapor R3-FINAL. |
 | `R3.Y3.A2` | Pilot sonucunu karara çevir | R3.Y2.A2 + R3.Y3.A1 | PLANLANDI | — |
 
