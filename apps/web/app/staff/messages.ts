@@ -15,8 +15,10 @@ const messages: Record<string, string> = {
   INVITE_INVALID: 'Davet bağlantısı geçerli değil veya e-posta eşleşmiyor. Yöneticiden yeni bağlantı isteyin.',
   INVITE_EXPIRED: 'Davetin süresi doldu. Yöneticiden daveti yenilemesini isteyin.',
   INVITE_USED: 'Bu davet daha önce kullanılmış. Mevcut hesabınızla giriş yapın.',
+  MEMBERSHIP_NOT_FOUND: 'Bu oteldeki personel üyeliği bulunamadı.',
+  SELF_DEACTIVATION: 'Kendi yönetici üyeliğinizi pasifleştiremezsiniz.',
   MEMBERSHIP_EXISTS: 'Bu hesap zaten otelde kayıtlı. Yöneticinizle görüşün.',
   DATABASE_UNAVAILABLE: 'İşlem şu anda gerçekleştirilemedi. Bağlantınızı kontrol edip yeniden deneyin.',
 };
 export const errorMessage = (code: string) => messages[code] ?? messages.DATABASE_UNAVAILABLE;
-export type ActionState = { message?: string; link?: string; accepted?: boolean };
+export type ActionState = { message?: string; link?: string; accepted?: boolean; deactivated?: boolean };

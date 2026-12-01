@@ -19,3 +19,6 @@ export type StaffInvitation = components['schemas']['StaffInvitation'];
 export type StaffInvitationLink = components['schemas']['StaffInvitationLink'];
 export type StaffAcceptInput = components['schemas']['StaffAcceptInput'];
 export type StaffSuccess = components['schemas']['StaffSuccess'];
+export type StaffPermission = components['schemas']['StaffPermission'];
+export type StaffMember = components['schemas']['StaffMember'];
+export type StaffDeactivateInput = components['schemas']['StaffDeactivateInput'];

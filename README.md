@@ -49,6 +49,7 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Personel girişi | http://localhost:3000/staff/login |
 | Personel alanı / otel seçimi | http://localhost:3000/staff |
 | Yönetici davetleri | http://localhost:3000/staff/invitations |
+| Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
 | Davet kabulü | http://localhost:3000/staff/invite (yöneticinin paylaştığı fragment ile) |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
@@ -83,7 +84,7 @@ pnpm dev
 1. Otel seçin; **Personel davetlerini yönet** ekranından adres ve rol seçerek davet oluşturun.
 2. Harici e-posta servisi yoktur. Yalnız oluşturma/yenileme yanıtında görünen **Davet bağlantısını kopyala** veya bağlantı adresini kopyalama işlemiyle hedef personele güvenli kanaldan iletin. Davet 48 saat geçerli ve tek kullanımlıktır. Yenileme eski anahtarı iptal eder; kullanılmış davetin yenilenmesi engellenir.
 3. Personel bağlantıyı açar, davet edilen e-postayı ve hesabının parolasını girer. Yeni kullanıcı ad ve parola belirler; mevcut kullanıcı aynı parolayla ikinci otel üyeliğini kabul eder. Sonra personel girişinden oturum açar.
-4. Tek aktif üyelik otomatik seçilir; birden fazla ise otel seçim ekranı açılır. Seçili otelin adı, rolü ve varsa departman kapsamı üyelikten gelir. Aktif üyeliği olmayan hesabın otel verisi gösterilmez. Çıkış oturumu sunucuda iptal eder.
+4. Tek aktif üyelik otomatik seçilir; birden fazla ise otel seçim ekranı açılır. Seçili otelin adı, rolü ve varsa departman kapsamı üyelikten gelir. Aktif üyeliği olmayan hesabın otel verisi gösterilmez. Çıkış oturumu sunucuda iptal eder. Otel yöneticisi seçili oteldeki diğer personeli **Personel üyeliklerini yönet** ekranından pasifleştirebilir. Pasifleştirme hesabı veya diğer otel üyeliklerini silmez; kişinin sonraki korunan isteğinde eski otel erişimi kesilir. İzinler sunucuda seçili üyelikten hesaplanır.
 
 Davet anahtarı bağlantının fragment kısmındadır; sunucu URL'sine gönderilmez ve repoya/loglara yazılmaz. Web sunucusu personel oturumunu HttpOnly cookie ile taşır; üretimde HTTPS gerekir. Departman kapsamı bu adımda üyelikteki isteğe bağlı metin olarak tutulur; gerçek departman tanımı ve işlem yetkileri R1.Y1.A2/R1.Y2.A1'e aittir.
 
@@ -110,6 +111,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Güvenli durdurma | `Ctrl+C`, ardından `pnpm dev:stop` | Geliştirme süreçleri / Docker |
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
+| Personel izin politikası birim kontrolü | `pnpm --filter @tellboss/api test:policy` | Kilitli kurulum; DB gerekmez |
 | Ortak sözleşme FAST kontrolü | `pnpm check:fast -- contracts` | Kilitli kurulum; iki tüketicinin tip kontrolü |
 | Prisma şeması FAST kontrolü | `pnpm check:fast -- schema` | Kilitli kurulum; PostgreSQL çalışmak zorunda değil |
 | Birden çok kapsam / CI | `pnpm check:fast -- docs web contracts schema` / `pnpm check:fast -- all` | Git ve kilitli kurulum |

@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import type { StaffContext, StaffInvitation } from '@tellboss/contracts';
+import type { StaffContext, StaffInvitation, StaffMember } from '@tellboss/contracts';
 import { Action, Feedback, Field } from '../demo/components';
-import { loginAction, selectHotelAction, logoutAction, createInvitationAction, renewInvitationAction, acceptInvitationAction } from './actions';
+import { loginAction, selectHotelAction, logoutAction, createInvitationAction, renewInvitationAction, acceptInvitationAction, deactivateMembershipAction } from './actions';
 import { roleLabels, type ActionState } from './messages';
 
 const initial: ActionState = {};
@@ -92,13 +92,13 @@ export function CreateInvitationForm({ hotelId }: { hotelId: string }) {
 }
 
 const invitationStatus = { PENDING: 'Bekliyor', EXPIRED: 'Süresi doldu', ACCEPTED: 'Kabul edildi' };
-export function InvitationRow({ invite }: { invite: StaffInvitation }) {
+export function InvitationRow({ invite, canRenew }: { invite: StaffInvitation; canRenew: boolean }) {
   const [state, action, pending] = useActionState(renewInvitationAction, initial);
   return <li className="staff-invite-row">
     <strong>{invite.email}</strong>
     <p>{roleLabels[invite.role]}{invite.departmentScope ? ' · ' + invite.departmentScope : ''}</p>
     <p>Durum: <strong>{invitationStatus[invite.status]}</strong> · Son geçerlilik: {date(invite.expiresAt)} (TR)</p>
-    {invite.status !== 'ACCEPTED' && <form action={action}>
+    {canRenew && invite.status !== 'ACCEPTED' && <form action={action}>
       <input type="hidden" name="id" value={invite.id} />
       <Action secondary type="submit" disabled={pending}>{pending ? 'Yenileniyor…' : 'Daveti yenile (eski bağlantıyı iptal et)'}</Action>
       <InvitationResult state={state} />
@@ -137,4 +137,26 @@ export function AcceptInvitationForm() {
     <Message state={state} />
     <Action type="submit" disabled={pending}>{pending ? 'Davet kabul ediliyor…' : 'Daveti kabul et'}</Action>
   </form>;
+}
+
+export function MembershipRow({ member, hotelId }: { member: StaffMember; hotelId: string }) {
+  const [state, action, pending] = useActionState(deactivateMembershipAction, initial);
+  const [confirming, setConfirming] = useState(false);
+  return <li className="staff-invite-row">
+    <strong>{member.displayName}</strong>
+    <p>{member.email}</p>
+    <p>{roleLabels[member.role]}{member.departmentScope ? ' · ' + member.departmentScope : ''}</p>
+    <p>Durum: <strong>{member.active ? 'Aktif' : 'Pasif'}</strong></p>
+    {member.canDeactivate && member.active && !state.deactivated && (
+      confirming ? <form action={action}>
+        <input type="hidden" name="userId" value={member.userId} />
+        <input type="hidden" name="hotelId" value={hotelId} />
+        <p>Bu kişinin yalnız bu oteldeki erişimi kaldırılacak. Diğer otel üyelikleri korunur.</p>
+        <Action type="submit" disabled={pending}>{pending ? 'Uygulanıyor…' : 'Erişimi kaldır'}</Action>
+        <Action secondary disabled={pending} onClick={() => setConfirming(false)}>Vazgeç</Action>
+      </form> : <Action secondary onClick={() => setConfirming(true)}>Üyeliği pasifleştir</Action>
+    )}
+    <Message state={state} />
+    {state.deactivated && <Feedback kind="success">Üyelik pasifleştirildi.</Feedback>}
+  </li>;
 }

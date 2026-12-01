@@ -49,6 +49,18 @@ export class StaffController {
   }
 
   @Header('Cache-Control', 'no-store')
+  @Get('memberships')
+  memberships(@Headers('authorization') auth: string | undefined, @Query('hotelId') hotelId?: string) {
+    return execute(() => this.staff.memberships(auth, hotelId));
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post('memberships/:userId/deactivate') @HttpCode(200)
+  deactivate(@Headers('authorization') auth: string | undefined, @Param('userId') userId: string, @Body() input: unknown) {
+    return execute(() => this.staff.deactivateMembership(auth, userId, input));
+  }
+
+  @Header('Cache-Control', 'no-store')
   @Post('invitations/accept') @HttpCode(200)
   accept(@Body() input: unknown) { return execute(() => this.staff.acceptInvitation(input)); }
 }

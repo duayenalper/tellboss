@@ -3,12 +3,25 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess } from '@tellboss/contracts';
+import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess, StaffDeactivateInput } from '@tellboss/contracts';
 import { staffApi, sessionCookie } from './api';
 import { errorMessage, type ActionState } from './messages';
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? '');
 const error = (code: string): ActionState => ({ message: errorMessage(code) });
+
+function refreshStaff() {
+  for (const path of ['/staff', '/staff/invitations', '/staff/memberships']) revalidatePath(path);
+}
+
+function managementError(code: string): ActionState {
+  if (code === 'SESSION_REQUIRED') redirect('/staff/login');
+  if (['HOTEL_ACCESS_DENIED', 'HOTEL_NOT_SELECTED', 'ADMIN_REQUIRED'].includes(code)) {
+    refreshStaff();
+    redirect('/staff');
+  }
+  return error(code);
+}
 
 export async function loginAction(_: ActionState, form: FormData): Promise<ActionState> {
   const input: StaffLoginInput = { email: text(form, 'email'), password: text(form, 'password') };
@@ -27,8 +40,12 @@ export async function loginAction(_: ActionState, form: FormData): Promise<Actio
 export async function selectHotelAction(_: ActionState, form: FormData): Promise<ActionState> {
   const input: StaffSelectInput = { hotelId: text(form, 'hotelId') };
   const result = await staffApi<StaffContext>('select-hotel', { method: 'POST', body: input });
-  if (!result.ok) return error(result.code);
-  revalidatePath('/staff');
+  if (!result.ok) {
+    if (result.code === 'SESSION_REQUIRED') redirect('/staff/login');
+    refreshStaff();
+    return error(result.code);
+  }
+  refreshStaff();
   redirect('/staff');
 }
 
@@ -36,6 +53,7 @@ export async function logoutAction(_: ActionState): Promise<ActionState> {
   const result = await staffApi<StaffSuccess>('logout', { method: 'POST' });
   if (!result.ok && result.status !== 401) return error(result.code);
   (await cookies()).delete(sessionCookie);
+  refreshStaff();
   redirect('/staff/login');
 }
 
@@ -45,7 +63,7 @@ export async function createInvitationAction(_: ActionState, form: FormData): Pr
     departmentScope: text(form, 'departmentScope').trim() || null,
   };
   const result = await staffApi<StaffInvitationLink>('invitations', { method: 'POST', body: input });
-  if (!result.ok) return error(result.code);
+  if (!result.ok) return managementError(result.code);
   revalidatePath('/staff/invitations');
   return { link: '/staff/invite#' + result.value.token };
 }
@@ -54,7 +72,7 @@ export async function renewInvitationAction(_: ActionState, form: FormData): Pro
   const id = text(form, 'id');
   if (!id || id.length > 128) return error('INVALID_INPUT');
   const result = await staffApi<StaffInvitationLink>('invitations/' + encodeURIComponent(id) + '/renew', { method: 'POST' });
-  if (!result.ok) return error(result.code);
+  if (!result.ok) return managementError(result.code);
   revalidatePath('/staff/invitations');
   return { link: '/staff/invite#' + result.value.token };
 }
@@ -67,4 +85,16 @@ export async function acceptInvitationAction(_: ActionState, form: FormData): Pr
   const result = await staffApi<StaffSuccess>('invitations/accept', { method: 'POST', body: input, authenticated: false });
   if (!result.ok) return error(result.code);
   return { accepted: true };
+}
+
+export async function deactivateMembershipAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const userId = text(form, 'userId');
+  if (!userId || userId.length > 128) return error('INVALID_INPUT');
+  const input: StaffDeactivateInput = { hotelId: text(form, 'hotelId') };
+  const result = await staffApi<StaffSuccess>('memberships/' + encodeURIComponent(userId) + '/deactivate', {
+    method: 'POST', body: input,
+  });
+  if (!result.ok) return managementError(result.code);
+  refreshStaff();
+  return { deactivated: true };
 }

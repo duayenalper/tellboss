@@ -2,9 +2,10 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { Prisma, type StaffInvitation as DbInvitation } from '@prisma/client';
 import type {
   StaffContext, StaffInvitation, StaffInvitationLink, StaffLoginResponse, StaffMembership,
-  StaffRole, StaffSuccess,
+  StaffRole, StaffSuccess, StaffMember,
 } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
+import { permissionsFor, scopeFor, type PolicyAction } from './staff-policy';
 import { hashPassword, isToken, newToken, normalizedEmail, tokenHash, validPassword, verifyPassword } from './staff-credentials';
 
 const SESSION_MS = 8 * 60 * 60 * 1000;
@@ -14,7 +15,8 @@ type Db = Prisma.TransactionClient;
 type StaffError =
   | 'INVALID_INPUT' | 'INVALID_CREDENTIALS' | 'SESSION_REQUIRED' | 'HOTEL_ACCESS_DENIED'
   | 'HOTEL_NOT_SELECTED' | 'ADMIN_REQUIRED' | 'INVITE_EXISTS' | 'INVITE_INVALID'
-  | 'INVITE_EXPIRED' | 'INVITE_USED' | 'MEMBERSHIP_EXISTS' | 'DATABASE_UNAVAILABLE';
+  | 'INVITE_EXPIRED' | 'INVITE_USED' | 'MEMBERSHIP_EXISTS' | 'DATABASE_UNAVAILABLE'
+  | 'MEMBERSHIP_NOT_FOUND' | 'SELF_DEACTIVATION';
 const ok: StaffSuccess = { ok: true };
 
 function fail(code: StaffError, status: number): never {
@@ -29,7 +31,8 @@ function bearer(value: string | undefined): string {
   if (!token) fail('SESSION_REQUIRED', 401);
   return tokenHash(token);
 }
-function viewInvitation(invite: DbInvitation): StaffInvitation {
+const invitationView = { id: true, email: true, role: true, departmentScope: true, expiresAt: true, acceptedAt: true } as const;
+function viewInvitation(invite: Pick<DbInvitation, keyof typeof invitationView>): StaffInvitation {
   return {
     id: invite.id, email: invite.email, role: invite.role, departmentScope: invite.departmentScope,
     expiresAt: invite.expiresAt.toISOString(),
@@ -64,21 +67,28 @@ export class StaffService {
     const memberships: StaffMembership[] = user.memberships.map((m) => ({
       hotelId: m.hotelId, hotelName: m.hotel.name, role: m.role, departmentScope: m.departmentScope,
     }));
+    const selected = memberships.find((m) => m.hotelId === selectedHotelId) ?? null;
     return {
       user: { id: user.id, email: user.email, displayName: user.displayName },
-      memberships, selected: memberships.find((m) => m.hotelId === selectedHotelId) ?? null,
+      memberships, selected,
+      permissions: permissionsFor(selected ? { ...selected, userId, active: true } : null),
+      accessLost: selectedHotelId !== null && selected === null,
     };
   }
 
-  private async admin(db: Db, authorization: string | undefined) {
+  // Always resolve the selected membership inside the same transaction as its query.
+  private async authorize(db: Db, authorization: string | undefined, action: PolicyAction, expectedHotelId?: string) {
     const session = await this.session(db, authorization);
     if (!session.selectedHotelId) fail('HOTEL_NOT_SELECTED', 403);
+    if (expectedHotelId !== undefined && expectedHotelId !== session.selectedHotelId) fail('HOTEL_ACCESS_DENIED', 403);
     const membership = await db.membership.findUnique({
       where: { userId_hotelId: { userId: session.userId, hotelId: session.selectedHotelId } },
-      select: { active: true, role: true },
+      select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true },
     });
-    if (!membership?.active || membership.role !== 'HOTEL_ADMIN') fail('ADMIN_REQUIRED', 403);
-    return { userId: session.userId, hotelId: session.selectedHotelId };
+    if (!membership?.active) fail('HOTEL_ACCESS_DENIED', 403);
+    const scope = scopeFor(membership, action);
+    if (!scope) fail('ADMIN_REQUIRED', 403);
+    return scope;
   }
 
   private async transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
@@ -108,7 +118,8 @@ export class StaffService {
       await tx.staffSession.create({ data: {
         tokenHash: tokenHash(token), userId: user.id, selectedHotelId: selected?.hotelId ?? null, expiresAt,
       } });
-      return { sessionToken: token, expiresAt: expiresAt.toISOString(), context: { ...initial, selected } };
+      return { sessionToken: token, expiresAt: expiresAt.toISOString(), context: { ...initial, selected,
+        permissions: permissionsFor(selected ? { ...selected, userId: user.id, active: true } : null) } };
     });
   }
 
@@ -126,7 +137,7 @@ export class StaffService {
     return this.transaction(async (tx) => {
       const session = await this.session(tx, authorization);
       const context = await this.context(tx, session.userId, hotelId);
-      if (!context.selected) fail('HOTEL_ACCESS_DENIED', 403);
+      if (!context.selected || !scopeFor({ ...context.selected, userId: session.userId, active: true }, 'hotel.enter')) fail('HOTEL_ACCESS_DENIED', 403);
       await tx.staffSession.update({ where: { id: session.id }, data: { selectedHotelId: hotelId } });
       return context;
     });
@@ -143,9 +154,9 @@ export class StaffService {
 
   async invitations(authorization: string | undefined, expectedHotelId: string | undefined): Promise<StaffInvitation[]> {
     return this.transaction(async (tx) => {
-      const scope = await this.admin(tx, authorization);
+      const scope = await this.authorize(tx, authorization, 'invitations.read');
       if (expectedHotelId !== scope.hotelId) fail('HOTEL_ACCESS_DENIED', 403);
-      return (await tx.staffInvitation.findMany({ where: { hotelId: scope.hotelId }, orderBy: { createdAt: 'desc' } }))
+      return (await tx.staffInvitation.findMany({ where: { hotelId: scope.hotelId }, orderBy: { createdAt: 'desc' }, select: invitationView }))
         .map(viewInvitation);
     });
   }
@@ -162,7 +173,7 @@ export class StaffService {
     if (departmentScope && role !== 'DEPARTMENT_STAFF') fail('INVALID_INPUT', 400);
     const token = newToken();
     return this.transaction(async (tx) => {
-      const scope = await this.admin(tx, authorization);
+      const scope = await this.authorize(tx, authorization, 'invitations.create');
       if (input.hotelId !== scope.hotelId) fail('HOTEL_ACCESS_DENIED', 403);
       const existingMembership = await tx.membership.findFirst({
         where: { hotelId: scope.hotelId, user: { email } }, select: { userId: true },
@@ -183,14 +194,60 @@ export class StaffService {
   async renewInvitation(authorization: string | undefined, id: string): Promise<StaffInvitationLink> {
     const token = newToken();
     return this.transaction(async (tx) => {
-      const scope = await this.admin(tx, authorization);
+      const scope = await this.authorize(tx, authorization, 'invitations.renew');
       const invite = await tx.staffInvitation.findFirst({ where: { id, hotelId: scope.hotelId } });
       if (!invite) fail('INVITE_INVALID', 404);
       if (invite.acceptedAt) fail('INVITE_USED', 409);
       const updated = await tx.staffInvitation.update({
-        where: { id: invite.id }, data: { tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + INVITE_MS) },
+        where: { id: invite.id, hotelId: scope.hotelId }, data: { tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + INVITE_MS) },
       });
       return { invitation: viewInvitation(updated), token };
+    });
+  }
+
+  async memberships(authorization: string | undefined, expectedHotelId: string | undefined): Promise<StaffMember[]> {
+    return this.transaction(async (tx) => {
+      const scope = await this.authorize(tx, authorization, 'memberships.read');
+      if (expectedHotelId !== scope.hotelId) fail('HOTEL_ACCESS_DENIED', 403);
+      const members = await tx.membership.findMany({
+        where: { hotelId: scope.hotelId, user: { email: { not: null }, passwordHash: { not: null } } },
+        select: { userId: true, active: true, role: true, departmentScope: true,
+          user: { select: { displayName: true, email: true } } },
+        orderBy: [{ active: 'desc' }, { userId: 'asc' }],
+      });
+      const actor = await tx.membership.findUnique({
+        where: { userId_hotelId: { userId: scope.userId, hotelId: scope.hotelId } },
+        select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true },
+      });
+      const canDeactivate = scopeFor(actor, 'memberships.deactivate') !== null;
+      return members.map((member) => ({
+        userId: member.userId,
+        displayName: member.user.displayName,
+        email: member.user.email!, // filtered by the query
+        role: member.role, departmentScope: member.departmentScope, active: member.active,
+        canDeactivate: canDeactivate && member.active && member.userId !== scope.userId,
+      }));
+    });
+  }
+
+  async deactivateMembership(authorization: string | undefined, userId: string, value: unknown): Promise<StaffSuccess> {
+    const input = body(value);
+    if (typeof input.hotelId !== 'string' || !input.hotelId || input.hotelId.length > 128 || !userId || userId.length > 128) {
+      fail('INVALID_INPUT', 400);
+    }
+    return this.transaction(async (tx) => {
+      const scope = await this.authorize(tx, authorization, 'memberships.deactivate');
+      if (input.hotelId !== scope.hotelId) fail('HOTEL_ACCESS_DENIED', 403);
+      if (userId === scope.userId) fail('SELF_DEACTIVATION', 409);
+      const where = { hotelId: scope.hotelId, userId, user: { email: { not: null }, passwordHash: { not: null } } };
+      const existing = await tx.membership.findFirst({ where, select: { active: true } });
+      if (!existing) fail('MEMBERSHIP_NOT_FOUND', 404);
+      if (existing.active) {
+        await tx.membership.updateMany({ where: { ...where, active: true }, data: { active: false } });
+      }
+      // Never delete the identity/history or revoke the global session. The next
+      // scoped request checks active membership, and another hotel remains selectable.
+      return ok;
     });
   }
 

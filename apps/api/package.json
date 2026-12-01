@@ -11,7 +11,8 @@
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "ts-node prisma/seed.ts",
-    "staff:bootstrap": "ts-node prisma/bootstrap-staff.ts"
+    "staff:bootstrap": "ts-node prisma/bootstrap-staff.ts",
+    "test:policy": "ts-node test/staff-policy.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

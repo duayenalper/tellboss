@@ -1,6 +1,6 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import type { StaffContext, StaffInvitation } from '@tellboss/contracts';
+import type { StaffContext, StaffInvitation, StaffMember } from '@tellboss/contracts';
 
 export const sessionCookie = 'tellboss_staff';
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; status: number; code: string };
@@ -31,3 +31,5 @@ export async function staffApi<T>(path: string, options: { method?: 'GET' | 'POS
 }
 export const staffContext = () => staffApi<StaffContext>('session');
 export const staffInvitations = (hotelId: string) => staffApi<StaffInvitation[]>('invitations?hotelId=' + encodeURIComponent(hotelId));
+
+export const staffMemberships = (hotelId: string) => staffApi<StaffMember[]>('memberships?hotelId=' + encodeURIComponent(hotelId));

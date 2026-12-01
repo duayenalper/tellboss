@@ -10,17 +10,19 @@ export default async function InvitationsPage() {
   const context = await staffContext();
   if (!context.ok && context.status === 401) redirect('/staff/login');
   if (!context.ok) return <main className="demo-shell guest-shell"><h1>Personel davetleri</h1><Feedback kind="error">{errorMessage(context.code)}</Feedback><Link href="/staff">Personel alanı</Link></main>;
-  if (context.value.selected?.role !== 'HOTEL_ADMIN') return <main className="demo-shell guest-shell"><h1>Personel davetleri</h1><Feedback kind="error">Seçili otelde yönetici yetkisi gerekiyor.</Feedback><Link href="/staff">Personel alanı</Link></main>;
+  if (!context.value.selected) redirect('/staff');
+  if (!context.value.permissions.includes('invitations.read')) return <main className="demo-shell guest-shell"><h1>Personel davetleri</h1><Feedback kind="error">Seçili otelde yönetici yetkisi gerekiyor.</Feedback><Link href="/staff">Personel alanı</Link></main>;
   const result = await staffInvitations(context.value.selected.hotelId);
   if (!result.ok && result.status === 401) redirect('/staff/login');
+  if (!result.ok && result.status === 403) redirect('/staff');
   return <main className="demo-shell guest-shell">
-    <Link className="back-link" href="/staff">Personel alanına dön</Link>
+    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link>
     <h1>Personel davetleri</h1>
     <p>Seçili otel: <strong>{context.value.selected.hotelName}</strong></p>
     {result.ok ? <>
-      <section className="panel"><h2>Yeni davet</h2><p className="muted">Bağlantı 48 saat geçerli, tek kullanımlıktır.</p><CreateInvitationForm hotelId={context.value.selected.hotelId} key={context.value.selected.hotelId} /></section>
+      {context.value.permissions.includes('invitations.create') && <section className="panel"><h2>Yeni davet</h2><p className="muted">Bağlantı 48 saat geçerli, tek kullanımlıktır.</p><CreateInvitationForm hotelId={context.value.selected.hotelId} key={context.value.selected.hotelId} /></section>}
       <section className="panel"><h2>Davet listesi</h2>
-        {result.value.length ? <ul className="staff-invite-list">{result.value.map((invite) => <InvitationRow key={invite.id} invite={invite} />)}</ul> : <Feedback kind="empty">Henüz davet yok.</Feedback>}
+        {result.value.length ? <ul className="staff-invite-list">{result.value.map((invite) => <InvitationRow key={invite.id} invite={invite} canRenew={context.value.permissions.includes('invitations.renew')} />)}</ul> : <Feedback kind="empty">Henüz davet yok.</Feedback>}
       </section>
     </> : <Feedback kind="error">{errorMessage(result.code)}</Feedback>}
   </main>;

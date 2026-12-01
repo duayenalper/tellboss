@@ -16,11 +16,15 @@ export default async function StaffPage() {
     <h1>Personel alanı</h1>
     <p>Merhaba, {context.user.displayName}.</p>
     <section className="panel">
+      {context.accessLost && <Feedback kind="error">
+        Önceki seçili otel üyeliğiniz artık aktif değil. {context.memberships.length ? 'Çalışmaya devam etmek için başka aktif otelinizi seçin.' : 'Aktif otel üyeliğiniz kalmadı. Otel yöneticinizle görüşün.'}
+      </Feedback>}
       {context.selected ? <>
         <h2>{context.selected.hotelName}</h2>
         <p>Rol: <strong>{roleLabels[context.selected.role]}</strong></p>
         {context.selected.departmentScope && <p>Departman kapsamı: {context.selected.departmentScope}</p>}
-        {context.selected.role === 'HOTEL_ADMIN' && <p><Link href="/staff/invitations">Personel davetlerini yönet</Link></p>}
+        {context.permissions.includes('invitations.read') && <p><Link prefetch={false} href="/staff/invitations">Personel davetlerini yönet</Link></p>}
+        {context.permissions.includes('memberships.read') && <p><Link prefetch={false} href="/staff/memberships">Personel üyeliklerini yönet</Link></p>}
       </> : context.memberships.length > 0 ? <h2>Önce otel seçin</h2> : null}
       <HotelSelection context={context} />
     </section>
