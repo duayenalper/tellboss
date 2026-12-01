@@ -179,6 +179,9 @@ model Request {
   note String?
   status RequestStatus @default(OPEN)
   openedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guestMessage String?
+  tracking RequestTracking?
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   room Room @relation(fields: [hotelId, roomId], references: [hotelId, id], onDelete: Restrict)
   category Category @relation(fields: [hotelId, categoryId], references: [hotelId, id], onDelete: Restrict)
@@ -199,4 +202,16 @@ model RequestEvent {
   request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
 
   @@index([hotelId, requestId, occurredAt])
+}
+
+model RequestTracking {
+  hotelId String
+  requestId String
+  keyHash String @unique
+  encryptedKey String
+  expiresAt DateTime
+  revokedAt DateTime?
+  request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
+
+  @@id([hotelId, requestId])
 }

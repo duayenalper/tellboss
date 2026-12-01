@@ -295,6 +295,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/guest/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tek geçerli takip anahtarından misafire açık görünümü oku */
+        post: operations["readGuestTracking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/requests/{requestId}/tracking/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aktif otel yöneticisi tek talebin takip erişimini iptal eder */
+        post: operations["revokeGuestTracking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -486,6 +520,19 @@ export interface components {
             accepted: true;
             /** Format: date-time */
             openedAt: string;
+            tracking: {
+                key: string;
+                /** Format: date-time */
+                expiresAt: string;
+            } | null;
+        };
+        GuestTrackingView: {
+            category: string;
+            /** @enum {string} */
+            status: "OPEN";
+            /** Format: date-time */
+            updatedAt: string;
+            guestMessage: string | null;
         };
     };
     responses: never;
@@ -1758,7 +1805,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Kalıcı kayıt onayı (aynı içerik ve anahtarın tekrarı da aynı onayı verir) */
+            /** @description Kalıcı kayıt onayı; aynı içerik ve anahtar tekrarında geçerli takip erişimi aynıdır, iptal/süre sonu veya eski kayıtta null döner. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1816,6 +1863,144 @@ export interface operations {
                 };
             };
             /** @description Talep oluşturulamadı */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    readGuestTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Misafire açık talep durumu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestTrackingView"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "TRACKING_UNAVAILABLE";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    revokeGuestTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hotelId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Takip erişimi iptal edildi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSuccess"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "ADMIN_REQUIRED" | "HOTEL_ACCESS_DENIED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "TRACKING_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
             503: {
                 headers: {
                     [name: string]: unknown;

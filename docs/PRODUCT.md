@@ -47,7 +47,7 @@ Kategoriler ve departman eşleşmeleri otel bazında yönetilir. Aktif birincil 
 | Misafir itirazı | Çözümün neden yeterli olmadığını belirtmek | Misafir; R2 | İtirazda gerekçe | P; M'ye kendi itirazının alındığı bilgisi |
 | Takip anahtarı | Tek talebe süreli erişim | Sistem | Açılış | M'ye bağlantı; P'ye yalnız yetkili paylaşım işlemi, liste ve olaylarda anahtar yok |
 
-**Talep açılışı (R1.Y3.A1).** Oda QR bağlamı ile aynı otelin aktif kategorileri getirilir; kategori adları yönetici tarafından tanımlandığı biçimde gösterilir, form metinleri TR/EN sunulur. Gönderim niyeti için istemci rastgele anahtar üretir. Belirsiz bağlantı hatasında aynı ekranda kategori, dil ve not korunur ve aynı anahtar yeniden kullanılır; başarıdan sonra bilinçli yeni talep yeni anahtar alır. Sunucu aktif QR'ı ve odayı her gönderimde yeniden doğrular. Aynı oda/anahtar ve aynı açılış içeriği önceki onayı döndürür, farklı içerik hata verir. Geçerli kategori/hedef yoksa başarı gösterilmez; resepsiyon yolu sunulur. Kalıcı talep ve açılış olayı birlikte oluşur. Onay iç kimlik, geçmiş, personel veya takip bağlantısı taşımaz; takip R1.Y3.A2'de bağlanır.
+**Talep açılışı (R1.Y3.A1).** Oda QR bağlamı ile aynı otelin aktif kategorileri getirilir; kategori adları yönetici tarafından tanımlandığı biçimde gösterilir, form metinleri TR/EN sunulur. Gönderim niyeti için istemci rastgele anahtar üretir. Belirsiz bağlantı hatasında aynı ekranda kategori, dil ve not korunur ve aynı anahtar yeniden kullanılır; başarıdan sonra bilinçli yeni talep yeni anahtar alır. Sunucu aktif QR'ı ve odayı her gönderimde yeniden doğrular. Aynı oda/anahtar ve aynı açılış içeriği önceki onayı döndürür, farklı içerik hata verir. Geçerli kategori/hedef yoksa başarı gösterilmez; resepsiyon yolu sunulur. Kalıcı talep ve açılış olayı birlikte oluşur. Onay iç kimlik, geçmiş veya personel taşımaz; R1.Y3.A2 ile yalnız geçerli tek-talep takip bağlantısı eklenir.
 
 **Yetki matrisi.** Açma, görme, üstlenme, yönlendirme, çözme ve yönetme yetkileri ayrı denetlenir. “—” yetki verilmediğini ifade eder. Personel için aktif otel üyeliği ve bölüm yetkisi her işlemde doğrulanır; başka otelin kaydı hiçbir rolün olağan erişiminde bulunmaz. Üstlenme yalnız sahipsiz AÇIK işte, çözme yalnız güncel sorumluda mümkündür.
 
@@ -106,7 +106,7 @@ Misafir üyeliği, rezervasyon ve muhasebe ilk satış kapsamı dışındadır. 
 | Acil isteklerde hangi doğrudan numara/iletişim yolu kullanılmalı; iptal kim tarafından hangi gerekçeyle yapılmalı? | Otel müdürü ve vardiya sorumlusu | Acil iletişim metni, gerekirse ayrı kategori ve iptal yetkisi |
 | Misafirler hangi dilleri tercih ediyor ve çözüm açıklamalarını kim hazırlıyor? | Resepsiyon ve departman sorumluları | TR/EN içerik kapsamının doğrulanması ve ek dil ihtiyacı |
 
-Hizmet hedefleri, itiraz penceresi ve takip süreleri ölçüm ve otel onayı olmadan sayısallaştırılmaz. Pilot gözlem dönemi, örnek sayısı ve karşılaştırma yöntemi [ihtiyaç kaydında](pilot/ilk-otel.md) tanımlanır.
+Hizmet hedefleri, itiraz penceresi ve pilot takip süresi ölçüm ve otel onayı olmadan sayısallaştırılmaz. R1.Y3.A2 uygulamasının yapılandırılabilir teknik takip varsayılanı pilot süresi kararı değildir. Pilot gözlem dönemi, örnek sayısı ve karşılaştırma yöntemi [ihtiyaç kaydında](pilot/ilk-otel.md) tanımlanır.
 
 ### İki vaka ile sözleşme kontrolü
 

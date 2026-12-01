@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { GuestRequestInput, GuestRequestLanguage } from '@tellboss/contracts';
+import type { GuestRequestInput, GuestRequestLanguage, GuestRequestReceipt } from '@tellboss/contracts';
 import { Action, Feedback, Field } from '../../demo/components';
 import { getGuestRoomContext, submitGuestRequest, type GuestRoomResult, type GuestRequestError } from './actions';
 
@@ -16,6 +16,7 @@ const copy = {
     note: 'Açıklama (isteğe bağlı)', noteHint: 'En fazla 500 karakter. Kişisel veya hassas bilgi paylaşmayın.',
     send: 'Talebi gönder', sending: 'Gönderiliyor…',
     saved: 'Talebiniz kaydedildi.', savedHint: 'Talebiniz otelin ilgili kuyruğuna alındı.',
+    track: 'Talebimi takip et', keepTrack: 'Takip bağlantınızı saklayın; bağlantıyı bilen herkes bu talebin açık durumunu görebilir.', trackingUnavailable: 'Takip bağlantısı artık kullanılamıyor.',
     another: 'Yeni bir talep aç', uncertain: 'Kayıt onayı alınamadı. Kategori ve açıklama korundu. Aynı gönderimi yeniden deneyin.',
     refresh: 'Kategorileri yenile',
     errors: {
@@ -36,6 +37,7 @@ const copy = {
     note: 'Description (optional)', noteHint: 'Up to 500 characters. Do not share personal or sensitive information.',
     send: 'Send request', sending: 'Sending…',
     saved: 'Your request has been recorded.', savedHint: 'Your request has been added to the appropriate hotel queue.',
+    track: 'Track my request', keepTrack: 'Keep your tracking link; anyone with the link can see this request’s public status.', trackingUnavailable: 'The tracking link is no longer available.',
     another: 'Create another request', uncertain: 'Confirmation was not received. Your category and description have been kept. Retry the same submission.',
     refresh: 'Refresh categories',
     errors: {
@@ -57,6 +59,7 @@ function newRequestKey(): string {
 }
 
 export default function RoomOpening() {
+  const [tracking, setTracking] = useState<GuestRequestReceipt['tracking']>(null);
   const [language, setLanguage] = useState<GuestRequestLanguage>('tr');
   const [result, setResult] = useState<GuestRoomResult | null>(null);
   const [reload, setReload] = useState(0);
@@ -89,6 +92,7 @@ export default function RoomOpening() {
         inFlight.current = null;
         setCategoryId('');
         setNote('');
+        setTracking(null);
         setCategoryError(false);
         setError(null);
         setGenerationError(false);
@@ -151,6 +155,7 @@ export default function RoomOpening() {
     inFlight.current = null;
     if (response.kind === 'ACCEPTED') {
       intentRef.current = null;
+      setTracking(response.receipt.tracking);
       setNote('');
       changePhase('success');
       return;
@@ -169,6 +174,7 @@ export default function RoomOpening() {
   }
 
   function another() {
+    setTracking(null);
     intentRef.current = null;
     setNote('');
     setError(null);
@@ -195,7 +201,9 @@ export default function RoomOpening() {
           <div className="context-card"><strong>{opened.hotelName}</strong><span>{t.room} {opened.roomCode}</span></div>
           {phase === 'success' ? <>
             <Feedback kind="success"><strong>{t.saved}</strong><p>{t.savedHint}</p></Feedback>
-            <Action onClick={another}>{t.another}</Action>
+            {tracking ? <><p>{t.keepTrack}</p><a className="action" href={'/guest/track?lang=' + language + '#' + tracking.key} target="_blank" rel="noopener noreferrer">{t.track}</a></>
+              : <p>{t.trackingUnavailable} {t.reception}</p>}
+            <Action secondary onClick={another}>{t.another}</Action>
           </> : opened.categories.length === 0 ? <>
             <Feedback kind="empty">{t.empty}</Feedback>
             <p>{t.reception}</p>

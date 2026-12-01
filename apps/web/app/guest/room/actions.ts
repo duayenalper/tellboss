@@ -80,7 +80,13 @@ export async function submitGuestRequest(form: FormData): Promise<GuestRequestRe
     }
     if (data && typeof data === 'object' && 'accepted' in data && data.accepted === true &&
         'openedAt' in data && typeof data.openedAt === 'string' && Number.isFinite(Date.parse(data.openedAt))) {
-      return { kind: 'ACCEPTED', receipt: { accepted: true, openedAt: data.openedAt } };
+      const tracking = 'tracking' in data ? data.tracking : undefined;
+      if (tracking === null) return { kind: 'ACCEPTED', receipt: { accepted: true, openedAt: data.openedAt, tracking: null } };
+      if (tracking && typeof tracking === 'object' && 'key' in tracking && typeof tracking.key === 'string' &&
+          /^[A-Za-z0-9_-]{43}$/.test(tracking.key) && 'expiresAt' in tracking && typeof tracking.expiresAt === 'string' &&
+          Number.isFinite(Date.parse(tracking.expiresAt))) {
+        return { kind: 'ACCEPTED', receipt: { accepted: true, openedAt: data.openedAt, tracking: { key: tracking.key, expiresAt: tracking.expiresAt } } };
+      }
     }
     return { kind: 'ERROR' };
   } catch { return { kind: 'ERROR' }; }

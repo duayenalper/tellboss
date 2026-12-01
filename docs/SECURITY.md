@@ -24,7 +24,7 @@ Liste, tek kayıt, yazma, rapor, dışa aktarım ve arka plan işi aynı otel s�
 ## Üyeliksiz talep gönderimi (R1.Y3.A1)
 
 - POST /guest/requests yalnız QR anahtarı, gönderim anahtarı, kategori, dil ve isteğe bağlı not alır; istemci otel/oda/hedef seçemez. QR iptal veya oda pasifse yeni kayıt veya önceki onay verilmez. Kategori aynı otelde aktif ve yönlendirme sonucu geçerli hedef olmalıdır.
-- Tekillik oda/otel ve gönderim anahtarı özetiyle sağlanır; anahtar ve not URL'ye veya uygulama loguna yazılmaz. Belirsiz ağ hatasında form kilitlenerek aynı niyetle tekrar edilir. Public onay yalnız kayıt kabulü ve açılış zamanı; talep kimliği, takip, personel, hedef ve geçmiş dönmez. R1.Y3.A2 takip için ayrı anahtar ekler.
+- Tekillik oda/otel ve gönderim anahtarı özetiyle sağlanır; anahtar ve not URL'ye veya uygulama loguna yazılmaz. Belirsiz ağ hatasında form kilitlenerek aynı niyetle tekrar edilir. Public onay kayıt kabulü, açılış zamanı ve varsa geçerli tek-talep takip erişimini döndürür; iç talep kimliği, personel, hedef ve geçmiş dönmez.
 
 ## Personel kimliği ve oturumu (R1.Y1.A1)
 
@@ -54,3 +54,8 @@ R3.Y1.A1 pilot ve staging ortamlarının gizli değerlerini ve dağıtım kimli�
 - **R4-FINAL** ikinci otelin bağımsız kurulumunu, müşteriye kendi verisinin teslimini ve hizmet kapanışını gözler. Oteller arası veri görünürlüğü veya kurtarılamayan pilot verisi ilgili sürümün kabulünü durdurur.
 
 FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsamları ve karar sahipleri [ana planda](MASTER-PLAN.md) tanımlanır.
+
+### Talep takip erişimi (R1.Y3.A2)
+
+- Bağımsız 32 bayt rastgele anahtarın özetiyle tek talep okunur; yeniden onay için AES-GCM şifreli değer ayrı talep/otel doğrulama bağlamıyla saklanır. QR anahtarıyla aynı amaç değildir. Fragment ve POST gövdesi kullanılır; anahtar veya tam bağlantı loglanmaz. Yanıt no-store ve takip sayfası no-referrer/noindex kullanır.
+- Süre dolmuş, iptal edilmiş ve tanınmayan erişim aynı 404 ile hiçbir talep bilgisi vermez; geçici hata 503 ve yeniden deneme olarak ayrılır. Tekrar gönderim erişimi yenilemez. Yalnız aktif otel yöneticisinin requests.tracking.revoke izniyle bileşik otel/talep kapsamında iptal yapılır; oda QR yaşam döngüsünden bağımsızdır.

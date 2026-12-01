@@ -4,6 +4,7 @@ import type { GuestRequestReceipt } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
 import { resolveRoomQr } from './room-qr-resolution';
 import { resolveCategoryTarget } from './operation-routing';
+import { createTracking, trackingReceipt } from './request-tracking';
 import { tokenHash } from './staff-credentials';
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
@@ -35,7 +36,7 @@ export function sameOpeningContent(
   return existing.categoryId === intent.categoryId && existing.language === intent.language && existing.note === intent.note;
 }
 
-const receipt = (openedAt: Date): GuestRequestReceipt => ({ accepted: true, openedAt: openedAt.toISOString() });
+const receipt = (openedAt: Date, tracking: GuestRequestReceipt['tracking']): GuestRequestReceipt => ({ accepted: true, openedAt: openedAt.toISOString(), tracking });
 
 @Injectable()
 export class GuestRequestService {
@@ -53,11 +54,11 @@ export class GuestRequestService {
           const { hotelId, roomId } = room;
           const existing = await tx.request.findUnique({
             where: { hotelId_roomId_requestKeyHash: { hotelId, roomId, requestKeyHash: intent.requestKeyHash } },
-            select: { categoryId: true, language: true, note: true, openedAt: true },
+            select: { categoryId: true, language: true, note: true, openedAt: true, id: true, tracking: true },
           });
           if (existing) {
             if (!sameOpeningContent(existing, intent)) fail('REQUEST_KEY_CONFLICT', 409);
-            return receipt(existing.openedAt);
+            return receipt(existing.openedAt, trackingReceipt(existing.tracking, hotelId, existing.id));
           }
 
           const category = await tx.category.findFirst({
@@ -72,14 +73,18 @@ export class GuestRequestService {
             data: {
               hotelId, roomId, categoryId: category.id, targetDepartmentId: target.departmentId,
               requestKeyHash: intent.requestKeyHash, channel: 'QR', language: intent.language,
-              note: intent.note, status: 'OPEN', openedAt,
+              note: intent.note, status: 'OPEN', openedAt, updatedAt: openedAt,
             },
             select: { id: true, openedAt: true },
           });
           await tx.requestEvent.create({
             data: { hotelId, requestId: request.id, type: 'OPENED', occurredAt: request.openedAt },
           });
-          return receipt(request.openedAt);
+          const tracking = createTracking(hotelId, request.id, request.openedAt);
+          await tx.requestTracking.create({ data: {
+            hotelId, requestId: request.id, keyHash: tracking.keyHash, encryptedKey: tracking.encryptedKey, expiresAt: tracking.expiresAt,
+          } });
+          return receipt(request.openedAt, { key: tracking.key, expiresAt: tracking.expiresAt.toISOString() });
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 10000 });
       } catch (error) {
         // A concurrent transaction may win the unique-index race. Start a new

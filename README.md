@@ -55,6 +55,7 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Oda QR kartı | Operasyon ekranındaki oda satırından `/staff/operations/rooms/[roomId]/qr` |
 | Misafir oda açılışı ve talep formu | `/guest/room` (basılı kartın taşıdığı anahtar fragmenti ile) |
 | Misafir talep API | `POST /guest/requests` (API sunucusunda) |
+| Misafir takip | `/guest/track` (talep onayındaki ayrı fragment ile) · `POST /guest/tracking` |
 | Davet kabulü | http://localhost:3000/staff/invite (yöneticinin paylaştığı fragment ile) |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
@@ -103,11 +104,15 @@ Mevcut yerel kurulumda migration ve `pnpm room-qr:key` çalıştırın, API'yi y
 
 `apps/web/.env.local` içindeki `GUEST_WEB_ORIGIN` basılı QR'ın web kök adresidir; web sunucusunu değişiklikten sonra yeniden başlatın. Yerel bilgisayarda `http://localhost:3000` uygundur. **Fiziksel telefonda localhost telefonun kendisidir.** Aynı yerel ağda erişilebilen geliştirme bilgisayarı adresini (ör. `http://192.168.1.10:3000`, gerçek LAN IP'nizi kullanın) veya yetkili HTTPS test adresini yapılandırın. Üretimde HTTPS origin gerekir. QR'ı ağdan erişilebildiğini doğrulamadan fiziksel baskıya vermeyin.
 
-Yönetici oda satırından **Oda QR kartı / önizleme** açar. Aktif oda için kart oluşturabilir; önizleme, yenileme sayfası ve **Yeniden yazdır** aynı anahtarı kullanır. **QR’ı yenile** eski anahtarı hemen iptal edip yeni kart üretir; eski baskıyı kaldırın. **İptal et** kartı geçersiz kılar. Oda pasifleştirilirse kart da iptal edilir; yeniden etkinleştirmede yeni kart oluşturulur. Baskıda yalnız otel/oda, QR ve TR/EN yönerge yer alır. Misafir oturum açmadan yalnız doğrulanmış oda bağlamını görür; eski veya tanınmayan kartta resepsiyon yönergesi gösterilir. Misafir aktif kategori, TR/EN dil ve isteğe bağlı kısa açıklamayla gerçek talep açabilir; takip anahtarı sonraki pakettedir.
+Yönetici oda satırından **Oda QR kartı / önizleme** açar. Aktif oda için kart oluşturabilir; önizleme, yenileme sayfası ve **Yeniden yazdır** aynı anahtarı kullanır. **QR’ı yenile** eski anahtarı hemen iptal edip yeni kart üretir; eski baskıyı kaldırın. **İptal et** kartı geçersiz kılar. Oda pasifleştirilirse kart da iptal edilir; yeniden etkinleştirmede yeni kart oluşturulur. Baskıda yalnız otel/oda, QR ve TR/EN yönerge yer alır. Misafir oturum açmadan yalnız doğrulanmış oda bağlamını görür; eski veya tanınmayan kartta resepsiyon yönergesi gösterilir. Misafir aktif kategori, TR/EN dil ve isteğe bağlı kısa açıklamayla gerçek talep açabilir; onaydan ayrı süreli takip bağlantısı alır.
 
 ### Misafir talebi
 
-Oda kartından gerçek form açılır; yalnız aynı otelin etkin kategorileri listelenir. TR/EN seçilebilir, açıklama en fazla 500 karakterdir ve isteğe bağlıdır. Gönderim onayı gelmezse sayfayı yenilemeden **Yeniden dene** düğmesini kullanın; aynı kategori/dil/not ve gönderim anahtarı korunur. Onaydan sonra **Yeni bir talep aç** ayrı bir istektir. QR geçersizse veya etkin hedef yoksa başarı gösterilmez, resepsiyon yolu sunulur. Kayıt ve açılış olayı aynı veritabanı işleminde oluşur; takip sayfası R1.Y3.A2'ye aittir.
+Oda kartından gerçek form açılır; yalnız aynı otelin etkin kategorileri listelenir. TR/EN seçilebilir, açıklama en fazla 500 karakterdir ve isteğe bağlıdır. Gönderim onayı gelmezse sayfayı yenilemeden **Yeniden dene** düğmesini kullanın; aynı kategori/dil/not ve gönderim anahtarı korunur. Onaydan sonra **Yeni bir talep aç** ayrı bir istektir. QR geçersizse veya etkin hedef yoksa başarı gösterilmez, resepsiyon yolu sunulur. Kayıt ve açılış olayı aynı veritabanı işleminde oluşur; takip erişimi de aynı işlemde kaydedilir.
+
+### Misafir takip bağlantısı
+
+Onay ekranındaki **Talebimi takip et**, yeni sekmede `/guest/track` sayfasını açar; anahtar URL fragmentinde taşınır. Bağlantıyı saklayın ve paylaşmayın. Tek talebin kategorisi, durumu, son güncellemesi ve varsa otelin misafire açık mesajı, oturumsuz `POST /guest/tracking` üzerinden okunur. Aynı gönderimin tekrarı geçerli bağlantıyı aynen verir; iptal/süre sonu veya eski migration öncesi kayıtta yeni bağlantı üretilmez. Teknik varsayılan 168 saattir (7 gün); bu bir hizmet hedefi veya pilot kararı değildir. `GUEST_TRACKING_TTL_HOURS` yeni kayıtlar için 1–8760 arası tam saat kabul eder. Oda QR yenileme/iptali takip erişimine dokunmaz. Yetkili otel yöneticisi aktif otelinde `POST /staff/requests/{requestId}/tracking/revoke` (Bearer oturumu, JSON hotelId) ile erişimi iptal edebilir; personel talep ekranı R1.Y4.A1'e aittir. Anahtar veya tam bağlantıyı loglamayın. Mevcut QR şifreleme kökü tekrar gönderimde takip anahtarını korumak için de kullanılır; yedekleyin.
 
 ### Ortam değerleri
 
@@ -118,7 +123,8 @@ Oda kartından gerçek form açılır; yalnız aynı otelin etkin kategorileri l
 | `apps/api/.env` | `API_PORT` | NestJS / dinleme portu (varsayılan 3001) |
 | `apps/api/.env` | `DATABASE_URL` | Prisma / PostgreSQL bağlantısı; API sorgusu, migration ve seed |
 | `apps/api/.env` | `NODE_ENV`, `LOCAL_DEMO_ENABLED` | API / yalnız `development` ve `true` değerleri ile dev betiğinin açık süreç argümanı birlikte sağlanırsa sentetik kullanıcı etkinleşir |
-| `apps/api/.env` | `ROOM_QR_ENCRYPTION_KEY` | API / 32 rastgele baytın 64 hex gösterimi; yetkili tekrar baskı için şifreleme, tarayıcıya aktarılmaz |
+| `apps/api/.env` | `ROOM_QR_ENCRYPTION_KEY` | API / 32 rastgele baytın 64 hex gösterimi; QR tekrar baskısı ve takip tekrar onayı için ayrı bağlamlı şifreleme, tarayıcıya aktarılmaz |
+| `apps/api/.env` | `GUEST_TRACKING_TTL_HOURS` | API / yeni takip erişimi için teknik süre, varsayılan 168 saat |
 | `apps/web/.env.local` | `GUEST_WEB_ORIGIN` | Next.js sunucusu / QR içindeki misafir web origin adresi |
 | `apps/web/.env.local` | `API_URL` | Next.js sunucusu / sağlık ve üyelik kapsamlı otel sorgusu hedefi |
 
@@ -135,6 +141,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Takip erişimi birim kontrolü | `pnpm --filter @tellboss/api test:request-tracking` | Kilitli kurulum; DB gerekmez |
 | Talep açılışı birim kontrolü | `pnpm --filter @tellboss/api test:guest-request` | Kilitli kurulum; DB gerekmez |
 | Oda QR birim kontrolü | `pnpm --filter @tellboss/api test:room-qr` | Kilitli kurulum; DB gerekmez |
 | Yönlendirme birim kontrolü | `pnpm --filter @tellboss/api test:routing` | Kilitli kurulum; DB gerekmez |

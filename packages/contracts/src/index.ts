@@ -37,3 +37,5 @@ export type GuestCategory = components['schemas']['GuestCategory'];
 export type GuestRequestLanguage = components['schemas']['GuestRequestLanguage'];
 export type GuestRequestInput = components['schemas']['GuestRequestInput'];
 export type GuestRequestReceipt = components['schemas']['GuestRequestReceipt'];
+
+export type GuestTrackingView = components['schemas']['GuestTrackingView'];

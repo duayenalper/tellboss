@@ -10,7 +10,7 @@ export type PolicyMembership = {
 };
 
 export type PolicyAction = StaffPermission | 'hotel.enter' |
-  'requests.read' | 'requests.openReception' | 'requests.claim' | 'requests.resolve' |
+  'requests.tracking.revoke' | 'requests.read' | 'requests.openReception' | 'requests.claim' | 'requests.resolve' |
   'requests.wait' | 'requests.resume' | 'requests.route' | 'requests.reassign' | 'requests.manageDelay' |
   'operations.manage' | 'reports.read' | 'export.read';
 
@@ -26,7 +26,7 @@ const grants: Record<StaffRole, Policy> = {
     'hotel.enter': hotel,
     'invitations.read': hotel, 'invitations.create': hotel, 'invitations.renew': hotel,
     'memberships.read': hotel, 'memberships.deactivate': hotel,
-    'requests.read': hotel, 'operations.manage': hotel, 'reports.read': hotel, 'export.read': hotel,
+    'requests.tracking.revoke': hotel, 'requests.read': hotel, 'operations.manage': hotel, 'reports.read': hotel, 'export.read': hotel,
   },
   SHIFT_SUPERVISOR: {
     'hotel.enter': hotel, 'requests.read': hotel, 'requests.route': hotel,
