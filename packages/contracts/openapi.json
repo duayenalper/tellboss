@@ -2157,6 +2157,147 @@
           }
         }
       }
+    },
+    "/guest/requests": {
+      "post": {
+        "operationId": "createGuestRequest",
+        "summary": "Geçerli oda QR bağlamında tek gönderim niyetinden bir talep ve açılış olayı oluştur",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kalıcı kayıt onayı (aynı içerik ve anahtarın tekrarı da aynı onayı verir)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestRequestReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Talep oluşturulamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Talep oluşturulamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "QR_INVALID"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Talep oluşturulamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "QR_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Talep oluşturulamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "CATEGORY_UNAVAILABLE",
+                        "TARGET_UNAVAILABLE",
+                        "REQUEST_KEY_CONFLICT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Talep oluşturulamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2836,12 +2977,98 @@
             "enum": [
               "CREATE_REQUEST"
             ]
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuestCategory"
+            },
+            "description": "Sadece odanın oteline ait aktif kategoriler; yönetici adları çevrilmeden gösterilir."
           }
         },
         "required": [
           "hotelName",
           "roomCode",
-          "context"
+          "context",
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "GuestCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "GuestRequestLanguage": {
+        "type": "string",
+        "enum": [
+          "tr",
+          "en"
+        ]
+      },
+      "GuestRequestInput": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43
+          },
+          "requestKey": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$",
+            "description": "Yeni niyet başına rastgele 128 bit; tekrar aynı değer."
+          },
+          "categoryId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "language": {
+            "$ref": "#/components/schemas/GuestRequestLanguage"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "key",
+          "requestKey",
+          "categoryId",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "GuestRequestReceipt": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "accepted",
+          "openedAt"
         ],
         "additionalProperties": false
       }

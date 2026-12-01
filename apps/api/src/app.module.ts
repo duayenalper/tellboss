@@ -10,9 +10,11 @@ import { OperationsService } from './operations.service';
 import { OperationsController } from './operations.controller';
 import { RoomQrService } from './room-qr.service';
 import { RoomQrController } from './room-qr.controller';
+import { GuestRequestController } from './guest-request.controller';
+import { GuestRequestService } from './guest-request.service';
 
 @Module({
-  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController],
-  providers: [PrismaService, HotelScopeService, StaffService, OperationsService, RoomQrService],
+  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController, GuestRequestController],
+  providers: [PrismaService, HotelScopeService, StaffService, OperationsService, RoomQrService, GuestRequestService],
 })
 export class AppModule {}

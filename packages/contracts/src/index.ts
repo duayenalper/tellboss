@@ -33,3 +33,7 @@ export type RoomQrSnapshot = components['schemas']['RoomQrSnapshot'];
 export type RoomQrInput = components['schemas']['RoomQrInput'];
 export type RoomQrResolveInput = components['schemas']['RoomQrResolveInput'];
 export type GuestRoomContext = components['schemas']['GuestRoomContext'];
+export type GuestCategory = components['schemas']['GuestCategory'];
+export type GuestRequestLanguage = components['schemas']['GuestRequestLanguage'];
+export type GuestRequestInput = components['schemas']['GuestRequestInput'];
+export type GuestRequestReceipt = components['schemas']['GuestRequestReceipt'];

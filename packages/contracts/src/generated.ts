@@ -278,6 +278,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/guest/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Geçerli oda QR bağlamında tek gönderim niyetinden bir talep ve açılış olayı oluştur */
+        post: operations["createGuestRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -447,6 +464,28 @@ export interface components {
             roomCode: string;
             /** @enum {string} */
             context: "CREATE_REQUEST";
+            /** @description Sadece odanın oteline ait aktif kategoriler; yönetici adları çevrilmeden gösterilir. */
+            categories: components["schemas"]["GuestCategory"][];
+        };
+        GuestCategory: {
+            id: string;
+            name: string;
+        };
+        /** @enum {string} */
+        GuestRequestLanguage: "tr" | "en";
+        GuestRequestInput: {
+            key: string;
+            /** @description Yeni niyet başına rastgele 128 bit; tekrar aynı değer. */
+            requestKey: string;
+            categoryId: string;
+            language: components["schemas"]["GuestRequestLanguage"];
+            note?: string | null;
+        };
+        GuestRequestReceipt: {
+            /** @enum {boolean} */
+            accepted: true;
+            /** Format: date-time */
+            openedAt: string;
         };
     };
     responses: never;
@@ -1693,6 +1732,90 @@ export interface operations {
                 };
             };
             /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    createGuestRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Kalıcı kayıt onayı (aynı içerik ve anahtarın tekrarı da aynı onayı verir) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestRequestReceipt"];
+                };
+            };
+            /** @description Talep oluşturulamadı */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description Talep oluşturulamadı */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "QR_INVALID";
+                    };
+                };
+            };
+            /** @description Talep oluşturulamadı */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "CATEGORY_UNAVAILABLE" | "TARGET_UNAVAILABLE" | "REQUEST_KEY_CONFLICT";
+                    };
+                };
+            };
+            /** @description Talep oluşturulamadı */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "QR_UNAVAILABLE";
+                    };
+                };
+            };
+            /** @description Talep oluşturulamadı */
             503: {
                 headers: {
                     [name: string]: unknown;

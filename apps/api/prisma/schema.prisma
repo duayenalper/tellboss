@@ -23,6 +23,7 @@ model Hotel {
   rooms Room[]
   departments Department[]
   categories Category[]
+  requests Request[]
 }
 
 model User {
@@ -95,6 +96,7 @@ model Room {
   active Boolean @default(true)
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   qrKeys RoomQr[]
+  requests Request[]
 
   @@unique([hotelId, codeKey])
   @@unique([hotelId, id])
@@ -112,6 +114,7 @@ model Department {
   memberships Membership[]
   invitations StaffInvitation[]
   categories Category[]
+  requests Request[]
 
   @@unique([hotelId, nameKey])
   @@unique([hotelId, id])
@@ -127,6 +130,7 @@ model Category {
   primaryDepartmentId String?
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   primaryDepartment Department? @relation(fields: [hotelId, primaryDepartmentId], references: [hotelId, id], onDelete: Restrict)
+  requests Request[]
 
   @@unique([hotelId, nameKey])
   @@unique([hotelId, id])
@@ -144,4 +148,55 @@ model RoomQr {
   room Room @relation(fields: [hotelId, roomId], references: [hotelId, id], onDelete: Restrict)
 
   @@index([hotelId, roomId, revokedAt])
+}
+
+enum RequestStatus {
+  OPEN
+}
+
+enum RequestChannel {
+  QR
+}
+
+enum RequestLanguage {
+  TR
+  EN
+}
+
+enum RequestEventType {
+  OPENED
+}
+
+model Request {
+  id String @id @default(cuid())
+  hotelId String
+  roomId String
+  categoryId String
+  targetDepartmentId String
+  requestKeyHash String
+  channel RequestChannel @default(QR)
+  language RequestLanguage
+  note String?
+  status RequestStatus @default(OPEN)
+  openedAt DateTime @default(now())
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  room Room @relation(fields: [hotelId, roomId], references: [hotelId, id], onDelete: Restrict)
+  category Category @relation(fields: [hotelId, categoryId], references: [hotelId, id], onDelete: Restrict)
+  targetDepartment Department @relation(fields: [hotelId, targetDepartmentId], references: [hotelId, id], onDelete: Restrict)
+  events RequestEvent[]
+
+  @@unique([hotelId, id])
+  @@unique([hotelId, roomId, requestKeyHash])
+  @@index([hotelId, targetDepartmentId, status, openedAt])
+}
+
+model RequestEvent {
+  id String @id @default(cuid())
+  hotelId String
+  requestId String
+  type RequestEventType
+  occurredAt DateTime @default(now())
+  request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
+
+  @@index([hotelId, requestId, occurredAt])
 }

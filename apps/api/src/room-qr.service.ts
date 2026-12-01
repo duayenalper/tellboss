@@ -68,10 +68,16 @@ export class RoomQrService {
 
   async guestContext(value: unknown): Promise<GuestRoomContext> {
     const key = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>).key : undefined;
-    const resolved = await this.prisma.$transaction((tx) => resolveRoomQr(tx, key), { isolationLevel: 'RepeatableRead' });
-    if (resolved.kind === 'INVALID') fail('QR_INVALID', 404);
-    if (resolved.kind !== 'OPEN') fail('QR_UNAVAILABLE', 410);
-    // Return only the public projection, never IDs, past requests or staff data.
-    return { hotelName: resolved.hotelName, roomCode: resolved.roomCode, context: 'CREATE_REQUEST' };
+    return this.prisma.$transaction(async (tx) => {
+      const resolved = await resolveRoomQr(tx, key);
+      if (resolved.kind === 'INVALID') fail('QR_INVALID', 404);
+      if (resolved.kind !== 'OPEN') fail('QR_UNAVAILABLE', 410);
+      const categories = await tx.category.findMany({
+        where: { hotelId: resolved.hotelId, active: true },
+        select: { id: true, name: true }, orderBy: { nameKey: 'asc' },
+      });
+      // Public projection only. No room/hotel internal IDs, target, staff or history.
+      return { hotelName: resolved.hotelName, roomCode: resolved.roomCode, context: 'CREATE_REQUEST', categories };
+    }, { isolationLevel: 'RepeatableRead' });
   }
 }

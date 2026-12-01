@@ -53,7 +53,8 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
 | Yönetici operasyon tanımları | http://localhost:3000/staff/operations |
 | Oda QR kartı | Operasyon ekranındaki oda satırından `/staff/operations/rooms/[roomId]/qr` |
-| Misafir oda açılışı | `/guest/room` (basılı kartın taşıdığı anahtar fragmenti ile) |
+| Misafir oda açılışı ve talep formu | `/guest/room` (basılı kartın taşıdığı anahtar fragmenti ile) |
+| Misafir talep API | `POST /guest/requests` (API sunucusunda) |
 | Davet kabulü | http://localhost:3000/staff/invite (yöneticinin paylaştığı fragment ile) |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
@@ -94,7 +95,7 @@ Davet anahtarı bağlantının fragment kısmındadır; sunucu URL'sine gönderi
 
 ### Operasyon tanımları
 
-Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekranında odaları, departmanları ve hizmet kategorilerini gerçek PostgreSQL kayıtları üzerinden oluşturur/düzenler/pasife alır. Kod/ad aynı otelde benzersizdir; pasif kayıtlar listede tutulur. Departman formunda aktif resepsiyon yedeği seçilir, kategori formunda birincil hedef seçilir. Kategori özeti etkin yönlendirmeyi gösterir; birincil hedef pasifse yedeğe düşer, geçerli yedek yoksa ayar uyarısı görünür. Tekrar seed, iki sentetik otelde 304 odası, Kat hizmetleri, Teknik servis, Resepsiyon ve örnek kategorileri ekler; mevcut adları, pasif durumları ve eşlemeleri değiştirmez. Oda QR kartı oda satırından açılır; talep gönderme sonraki adımda bağlanır.
+Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekranında odaları, departmanları ve hizmet kategorilerini gerçek PostgreSQL kayıtları üzerinden oluşturur/düzenler/pasife alır. Kod/ad aynı otelde benzersizdir; pasif kayıtlar listede tutulur. Departman formunda aktif resepsiyon yedeği seçilir, kategori formunda birincil hedef seçilir. Kategori özeti etkin yönlendirmeyi gösterir; birincil hedef pasifse yedeğe düşer, geçerli yedek yoksa ayar uyarısı görünür. Tekrar seed, iki sentetik otelde 304 odası, Kat hizmetleri, Teknik servis, Resepsiyon ve örnek kategorileri ekler; mevcut adları, pasif durumları ve eşlemeleri değiştirmez. Oda QR kartı oda satırından açılır; aktif kart gerçek talep formuna götürür.
 
 ### Oda QR kartı
 
@@ -102,7 +103,11 @@ Mevcut yerel kurulumda migration ve `pnpm room-qr:key` çalıştırın, API'yi y
 
 `apps/web/.env.local` içindeki `GUEST_WEB_ORIGIN` basılı QR'ın web kök adresidir; web sunucusunu değişiklikten sonra yeniden başlatın. Yerel bilgisayarda `http://localhost:3000` uygundur. **Fiziksel telefonda localhost telefonun kendisidir.** Aynı yerel ağda erişilebilen geliştirme bilgisayarı adresini (ör. `http://192.168.1.10:3000`, gerçek LAN IP'nizi kullanın) veya yetkili HTTPS test adresini yapılandırın. Üretimde HTTPS origin gerekir. QR'ı ağdan erişilebildiğini doğrulamadan fiziksel baskıya vermeyin.
 
-Yönetici oda satırından **Oda QR kartı / önizleme** açar. Aktif oda için kart oluşturabilir; önizleme, yenileme sayfası ve **Yeniden yazdır** aynı anahtarı kullanır. **QR’ı yenile** eski anahtarı hemen iptal edip yeni kart üretir; eski baskıyı kaldırın. **İptal et** kartı geçersiz kılar. Oda pasifleştirilirse kart da iptal edilir; yeniden etkinleştirmede yeni kart oluşturulur. Baskıda yalnız otel/oda, QR ve TR/EN yönerge yer alır. Misafir oturum açmadan yalnız doğrulanmış oda bağlamını görür; eski veya tanınmayan kartta resepsiyon yönergesi gösterilir. Talep kaydı ve tek-talep takip anahtarı farklı sonraki paketlerdir.
+Yönetici oda satırından **Oda QR kartı / önizleme** açar. Aktif oda için kart oluşturabilir; önizleme, yenileme sayfası ve **Yeniden yazdır** aynı anahtarı kullanır. **QR’ı yenile** eski anahtarı hemen iptal edip yeni kart üretir; eski baskıyı kaldırın. **İptal et** kartı geçersiz kılar. Oda pasifleştirilirse kart da iptal edilir; yeniden etkinleştirmede yeni kart oluşturulur. Baskıda yalnız otel/oda, QR ve TR/EN yönerge yer alır. Misafir oturum açmadan yalnız doğrulanmış oda bağlamını görür; eski veya tanınmayan kartta resepsiyon yönergesi gösterilir. Misafir aktif kategori, TR/EN dil ve isteğe bağlı kısa açıklamayla gerçek talep açabilir; takip anahtarı sonraki pakettedir.
+
+### Misafir talebi
+
+Oda kartından gerçek form açılır; yalnız aynı otelin etkin kategorileri listelenir. TR/EN seçilebilir, açıklama en fazla 500 karakterdir ve isteğe bağlıdır. Gönderim onayı gelmezse sayfayı yenilemeden **Yeniden dene** düğmesini kullanın; aynı kategori/dil/not ve gönderim anahtarı korunur. Onaydan sonra **Yeni bir talep aç** ayrı bir istektir. QR geçersizse veya etkin hedef yoksa başarı gösterilmez, resepsiyon yolu sunulur. Kayıt ve açılış olayı aynı veritabanı işleminde oluşur; takip sayfası R1.Y3.A2'ye aittir.
 
 ### Ortam değerleri
 
@@ -130,6 +135,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Talep açılışı birim kontrolü | `pnpm --filter @tellboss/api test:guest-request` | Kilitli kurulum; DB gerekmez |
 | Oda QR birim kontrolü | `pnpm --filter @tellboss/api test:room-qr` | Kilitli kurulum; DB gerekmez |
 | Yönlendirme birim kontrolü | `pnpm --filter @tellboss/api test:routing` | Kilitli kurulum; DB gerekmez |
 | Personel izin politikası birim kontrolü | `pnpm --filter @tellboss/api test:policy` | Kilitli kurulum; DB gerekmez |

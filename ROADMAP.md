@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R1.Y3.A1 · Talep açılışı. R1.Y2.A2 odaya özel QR paketi tamamlandı; R1-FINAL kabulü bekliyor. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
+**Sıradaki adım** R1.Y3.A2 · Misafir takip bağlantısı. R1.Y3.A1 talep açılışı paketi tamamlandı; R1-FINAL kabulü bekliyor. İlk teknik temel referansı `589f73c`; her yeni oturum gerçek başlangıç HEAD’ini alır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -27,7 +27,7 @@
 | `R1.Y1.A2` | Roller ve görünürlük | R1.Y1.A1 | UYGULANDI | [Ortak kapsam ve devir kuralı](docs/SECURITY.md#rol-sorgu-kapsamı-ve-üyelik-pasifleştirme-r1y1a2); davet/üyelik izinleri, pasifleştirme, FAST sözleşme ve 3 politika testi geçti. Yerel web smoke: rol taşınmadı, pasif otel erişimi kayboldu, diğer otel çalıştı. R1-FINAL: otel değişiminde yönetici yetkisi taşınmaz, departman dışı kayıt görünmez, pasif üyelik açık oturumda erişilemez ve diğer otel çalışır. R1.Y2.A1 ve R1.Y4.A1–A2 için girdi; açık iş devri R2.Y1.A1.G2–G3. |
 | `R1.Y2.A1` | Operasyon tanımları | R1.Y1.A2 | UYGULANDI | [Yönetim ekranı](README.md#operasyon-tanımları); FAST şema/OpenAPI/tip, politika ve yönlendirme testleri geçti; migration eski üyelikleri bağladı, seed 2/2/2 kimlik ve 2/6/6 operasyon sayısını korudu. Yerel web CRUD, çakışma, yedek adı değişimi, pasif ve eksik yedek kontrolü geçti. R1-FINAL: iki otelde 304; birinde kat hizmetleri pasif → havlu aynı otelin resepsiyonuna, diğer otelde eşleme ve kayıt kimlikleri korunur. R1.Y2.A2/R1.Y3.A1 ve R1.Y4.A1–A2 için girdi. |
 | `R1.Y2.A2` | Odaya özel QR yaşam döngüsü | R1.Y2.A1 | UYGULANDI | [Oda QR kartı](README.md#oda-qr-kartı); FAST şema, OpenAPI, tip, QR birim ve yerel web/print/decode kontrolleri geçti; migration veriyi korudu. R1-FINAL: iki otelde 304; tekrar baskı aynı kart; yalnız bir otelin yenilenmiş eski kartı resepsiyon, yeni kartı doğru oda, diğer otel çalışır; iptal ve pasif oda geçersiz. Fiziksel basılı kart taraması R3 pilot girişi. R1.Y3.A1 için ortak çözümleyici, R1.Y3.A2 ayrı takip yaşam döngüsü. |
-| `R1.Y3.A1` | Talep açılışı | R1.Y2.A2 + R0.Y3.A1 | PLANLANDI | — |
+| `R1.Y3.A1` | Talep açılışı | R1.Y2.A2 + R0.Y3.A1 | UYGULANDI | FAST şema, OpenAPI, tip ve 3 birim testi geçti; migration mevcut veriyi korudu. Ayrı yerel DB ile web kontrolünde yanıt kaybı sonrası aynı anahtar 1 talep/1 açılış olayı, bilinçli ikinci havlu 2 talep/2 olay ve doğru otel kuyruğu; farklı içerik aynı anahtarla 409. R1-FINAL: aynı havlu gönderiminin eşzamanlı tekrarı 1/1, bilinçli ikinci havlu 2/2; her iki durumda hedef doğru otelin kuyruğu. Kapsamlı yarış ve tarayıcı regresyonu FINAL’da. R1.Y3.A2 ve R1.Y4.A1–A2 için girdi. |
 | `R1.Y3.A2` | Misafir takip bağlantısı | R1.Y3.A1 | PLANLANDI | — |
 | `R1.Y4.A1` | Kuyruğu gör ve görevi üstlen | R1.Y3.A1 + R1.Y1.A2 | PLANLANDI | — |
 | `R1.Y4.A2` | Çözümü misafire ulaştır | R1.Y4.A1 + R1.Y3.A2 | PLANLANDI | — |

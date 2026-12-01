@@ -34,7 +34,7 @@ Kategoriler ve departman eşleşmeleri otel bazında yönetilir. Aktif birincil 
 | Talep kimliği | Tekil kayıt ve olay bağı | Sistem | Açılış | P; M'ye yalnız kendi takip bağlantısı (iç kimlik değil) |
 | Otel ve oda bağlamı | Doğru odaya hizmet, otel ayrımı | Aktif QR'dan sistem; R2'de resepsiyonun yetkili oda seçimi | Açılış | P; M sadece QR formunda doğrulanmış otel/oda |
 | Kategori | İstek türü ve yönlendirme | Misafir veya R2 resepsiyon | Açılış | P; M formda kendi seçimi |
-| Talep açıklaması | İsteğin ayrıntısı | Misafir veya resepsiyon | İsteğe bağlı | P; M formda kendi girişi |
+| Talep açıklaması | İsteğin ayrıntısı (en fazla 500 karakter) | Misafir veya resepsiyon | İsteğe bağlı | P; M formda kendi girişi |
 | Kanal ve açan aktör | QR/telefon/yüz yüze ayrımı, kayıt kaynağı | Sistem; resepsiyon kanal seçer | Açılış | P |
 | Dil | Form ve takip metinlerinin dili | Misafir seçimi; resepsiyon biliniyorsa kaydeder, aksi halde otel varsayılanı | Açılış (varsayılan kabul edilir) | P; M dil seçimi |
 | Hedef kuyruk | İşin ulaşacağı bölüm | Sistem eşleşmesi; R2 yetkili yönlendirme | Açılış ve yönlendirme | P |
@@ -46,6 +46,8 @@ Kategoriler ve departman eşleşmeleri otel bazında yönetilir. Aktif birincil 
 | Misafire açık çözüm metni | Teslim veya çözümü anlatmak | Güncel sorumlu | Çözüldü eyleminde | P ve M (takip) |
 | Misafir itirazı | Çözümün neden yeterli olmadığını belirtmek | Misafir; R2 | İtirazda gerekçe | P; M'ye kendi itirazının alındığı bilgisi |
 | Takip anahtarı | Tek talebe süreli erişim | Sistem | Açılış | M'ye bağlantı; P'ye yalnız yetkili paylaşım işlemi, liste ve olaylarda anahtar yok |
+
+**Talep açılışı (R1.Y3.A1).** Oda QR bağlamı ile aynı otelin aktif kategorileri getirilir; kategori adları yönetici tarafından tanımlandığı biçimde gösterilir, form metinleri TR/EN sunulur. Gönderim niyeti için istemci rastgele anahtar üretir. Belirsiz bağlantı hatasında aynı ekranda kategori, dil ve not korunur ve aynı anahtar yeniden kullanılır; başarıdan sonra bilinçli yeni talep yeni anahtar alır. Sunucu aktif QR'ı ve odayı her gönderimde yeniden doğrular. Aynı oda/anahtar ve aynı açılış içeriği önceki onayı döndürür, farklı içerik hata verir. Geçerli kategori/hedef yoksa başarı gösterilmez; resepsiyon yolu sunulur. Kalıcı talep ve açılış olayı birlikte oluşur. Onay iç kimlik, geçmiş, personel veya takip bağlantısı taşımaz; takip R1.Y3.A2'de bağlanır.
 
 **Yetki matrisi.** Açma, görme, üstlenme, yönlendirme, çözme ve yönetme yetkileri ayrı denetlenir. “—” yetki verilmediğini ifade eder. Personel için aktif otel üyeliği ve bölüm yetkisi her işlemde doğrulanır; başka otelin kaydı hiçbir rolün olağan erişiminde bulunmaz. Üstlenme yalnız sahipsiz AÇIK işte, çözme yalnız güncel sorumluda mümkündür.
 
