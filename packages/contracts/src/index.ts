@@ -81,3 +81,5 @@ export type ManagerMetric = components['schemas']['ManagerMetric'];
 export type ReadinessResponse = paths['/ready']['get']['responses'][200]['content']['application/json'];
 
 export type OperationsImportResult = paths['/staff/operation-import']['post']['responses'][200]['content']['application/json'];
+
+export type PilotReport = paths['/staff/pilot-report']['post']['responses'][200]['content']['application/json'];

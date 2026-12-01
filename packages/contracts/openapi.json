@@ -6317,6 +6317,115 @@
           }
         }
       }
+    },
+    "/staff/pilot-report": {
+      "post": {
+        "operationId": "pilotReport",
+        "summary": "Seçili pilot oda/kanal ve vardiya dönemi ölçüm raporu",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PilotReportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sonuç",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetkisiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Veritabanı hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9068,6 +9177,169 @@
                 }
               }
             }
+          }
+        }
+      },
+      "PilotReportInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hotelId",
+          "start",
+          "end",
+          "floor",
+          "shift",
+          "rooms",
+          "channel"
+        ],
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "floor": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "QR",
+              "PHONE",
+              "IN_PERSON",
+              "TRACKING"
+            ]
+          }
+        }
+      },
+      "PilotReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hotelId",
+          "timeZone",
+          "start",
+          "end",
+          "evaluatedAt",
+          "floor",
+          "shift",
+          "channel",
+          "rooms",
+          "missingRooms",
+          "eligible",
+          "claimed",
+          "finished",
+          "targeted",
+          "withinTarget",
+          "reopened",
+          "handedOver",
+          "unassigned",
+          "missingFirstClaim",
+          "missingTarget",
+          "medianFirstClaimMs"
+        ],
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "evaluatedAt": {
+            "type": "string"
+          },
+          "floor": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "QR",
+              "PHONE",
+              "IN_PERSON",
+              "TRACKING"
+            ]
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingRooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eligible": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "claimed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "finished": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "targeted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "withinTarget": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reopened": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "handedOver": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unassigned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingFirstClaim": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingTarget": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "medianFirstClaimMs": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
           }
         }
       }

@@ -26,7 +26,7 @@ export default async function ManagerPage({ searchParams }: { searchParams: Prom
   }
   return <main className="demo-shell home-shell">
     <Link href="/staff" className="back-link">Personel alanına dön / Otel değiştir</Link>
-    <h1>Yönetici görünümü</h1><p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
+    <h1>Yönetici görünümü</h1><p><Link href="/staff/manager/pilot">Pilot ölçüm raporu</Link></p><p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
     <form method="get" action="/staff/manager" className="panel">
       <label htmlFor="manager-day">Açılış dönemi (otel yerel günü)</label>
       <input id="manager-day" type="date" name="day" defaultValue={snapshot.day} required />

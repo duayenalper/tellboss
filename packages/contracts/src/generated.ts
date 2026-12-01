@@ -707,6 +707,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/pilot-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seçili pilot oda/kanal ve vardiya dönemi ölçüm raporu */
+        post: operations["pilotReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1355,6 +1372,40 @@ export interface components {
                 status: "NEW" | "EXISTING" | "INVALID";
                 message: string;
             }[];
+        };
+        PilotReportInput: {
+            hotelId: string;
+            start: string;
+            end: string;
+            floor: string;
+            shift: string;
+            rooms: string[];
+            /** @enum {string} */
+            channel: "ALL" | "QR" | "PHONE" | "IN_PERSON" | "TRACKING";
+        };
+        PilotReport: {
+            hotelId: string;
+            timeZone: string;
+            start: string;
+            end: string;
+            evaluatedAt: string;
+            floor: string;
+            shift: string;
+            /** @enum {string} */
+            channel: "ALL" | "QR" | "PHONE" | "IN_PERSON" | "TRACKING";
+            rooms: string[];
+            missingRooms: string[];
+            eligible: number;
+            claimed: number;
+            finished: number;
+            targeted: number;
+            withinTarget: number;
+            reopened: number;
+            handedOver: number;
+            unassigned: number;
+            missingFirstClaim: number;
+            missingTarget: number;
+            medianFirstClaimMs: number | null;
         };
     };
     responses: never;
@@ -4923,6 +4974,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OperationsImportResult"];
+                };
+            };
+            /** @description Geçersiz */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Oturum gerekli */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Yetkisiz */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Veritabanı hatası */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    pilotReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PilotReportInput"];
+            };
+        };
+        responses: {
+            /** @description Sonuç */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotReport"];
                 };
             };
             /** @description Geçersiz */

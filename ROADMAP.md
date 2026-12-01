@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R3.Y3.A1 · Pilotu ölç.
+**Sıradaki adım** R3.Y2.A2 · Sınırlı kullanım hazırlığı.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -51,7 +51,7 @@
 | `R3.Y1.A2` | Veri kurtarma ve gizlilik | R3.Y1.A1 | UYGULANDI | [Kurtarma ve gizlilik](docs/RECOVERY.md); ayrı kaynak/hedef, dump bütünlük ve karantina, eski erişim ve teslim iptali, otel kapsamlı JSON ve silme talebi; FAST şema/OpenAPI/tip/belge geçti. Pilot RPO/RTO, saklama ve yetkili teyidi açık; bütünleşik restore R3-FINAL. |
 | `R3.Y2.A1` | Pilot oteli yapılandır | R2-FINAL | UYGULANDI | [Kurulum kartı](docs/pilot/kurulum.md); /staff/operations/import önizleme, idempotans ve resepsiyon koruması, QR eşleştirme ve tek vardiya yönergesi. FAST OpenAPI/tip/belge geçti. Gerçek oda/kat, vardiya, yetkili, fiziksel telefon ve destek teyidi bekliyor. |
 | `R3.Y2.A2` | Sınırlı kullanımı yürüt | R3.Y2.A1 + R3.Y1.A2 | PLANLANDI | — |
-| `R3.Y3.A1` | Pilotu ölç | R3.Y2.A1 | PLANLANDI | — |
+| `R3.Y3.A1` | Pilotu ölç | R3.Y2.A1 | UYGULANDI | [Ölçüm kartı](docs/pilot/olcum.md); /staff/manager/pilot oda/kanal/dönem/vardiya kırılımı ve ortak süre hesabı, paydalar/eksik veri; FAST OpenAPI/tip/belge. Otel başlangıç verisi, dönem ve hedef teyidi açık. Sentetik rapor R3-FINAL. |
 | `R3.Y3.A2` | Pilot sonucunu karara çevir | R3.Y2.A2 + R3.Y3.A1 | PLANLANDI | — |
 
 ## R4 · Ücretli müşteri ve genel satışa çıkış
