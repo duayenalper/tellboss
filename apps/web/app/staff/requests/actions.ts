@@ -1,6 +1,6 @@
 'use server';
 
-import type { StaffClaimResult, StaffResolveInput, StaffResolveResult, StaffHandoverInput, StaffHandoverResult, StaffWaitInput, StaffWaitResult } from '@tellboss/contracts';
+import type { StaffClaimResult, StaffResolveInput, StaffResolveResult, StaffHandoverInput, StaffHandoverResult, StaffWaitInput, StaffWaitResult, ReceptionRequestReceipt } from '@tellboss/contracts';
 import { staffApi, staffRequests } from '../api';
 
 export async function readQueue(hotelId: string) {
@@ -52,4 +52,8 @@ export async function changeWait(form: FormData) {
       (action !== 'wait' && action !== 'resume')) return { ok: false as const, status: 400, code: 'INVALID_INPUT' };
   const body: StaffWaitInput = { hotelId, expectedVersion: Number(expected), ...(typeof reason === 'string' ? { reason } : {}), ...(typeof guestMessage === 'string' ? { guestMessage } : {}) };
   return staffApi<StaffWaitResult>('requests/' + encodeURIComponent(requestId) + '/' + action, { method: 'POST', body });
+}
+
+export async function receptionReceipt(hotelId: string, requestId: string) {
+  return staffApi<ReceptionRequestReceipt>('reception/requests/' + encodeURIComponent(requestId) + '/receipt?hotelId=' + encodeURIComponent(hotelId));
 }

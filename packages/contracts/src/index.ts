@@ -69,3 +69,7 @@ export type CategoryTimingRule = components['schemas']['CategoryTimingRule'];
 export type NotificationSnapshot = components['schemas']['NotificationSnapshot'];
 export type NotificationPolicy = components['schemas']['NotificationPolicy'];
 export type NotificationPolicyInput = components['schemas']['NotificationPolicyInput'];
+
+export type ReceptionOptions = components['schemas']['ReceptionOptions'];
+export type ReceptionRequestInput = components['schemas']['ReceptionRequestInput'];
+export type ReceptionRequestReceipt = components['schemas']['ReceptionRequestReceipt'];

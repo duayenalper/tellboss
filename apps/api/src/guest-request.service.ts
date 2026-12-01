@@ -1,5 +1,5 @@
 import { HttpException, Injectable } from '@nestjs/common';
-import { Prisma, type RequestLanguage } from '@prisma/client';
+import { Prisma, type RequestLanguage, type RequestChannel } from '@prisma/client';
 import type { GuestRequestReceipt } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
 import { resolveRoomQr } from './room-qr-resolution';
@@ -39,6 +39,27 @@ export function sameOpeningContent(
 
 const receipt = (openedAt: Date, tracking: GuestRequestReceipt['tracking']): GuestRequestReceipt => ({ accepted: true, openedAt: openedAt.toISOString(), tracking });
 
+// Every new opening uses the same routing, timing snapshot, event and tracking transaction.
+export async function createRequest(db: Prisma.TransactionClient, input: {
+  hotelId: string; roomId: string; categoryId: string; language: RequestLanguage; note: string | null;
+  requestKeyHash: string; channel: RequestChannel; openedByUserId?: string;
+}) {
+  const { hotelId, roomId, categoryId, openedByUserId } = input;
+  const category = await db.category.findFirst({ where: { hotelId, id: categoryId, active: true }, select: { id: true } });
+  if (!category) fail('CATEGORY_UNAVAILABLE', 409);
+  const target = await resolveCategoryTarget(db, hotelId, category.id);
+  if ((target.kind !== 'PRIMARY' && target.kind !== 'FALLBACK') || !target.departmentId) fail('TARGET_UNAVAILABLE', 409);
+  const timing = await snapshotTiming(db, hotelId, category.id);
+  const openedAt = new Date();
+  const request = await db.request.create({ data: { ...input, hotelId, roomId, categoryId: category.id, targetDepartmentId: target.departmentId,
+    ...timing, status: 'OPEN', openedAt, updatedAt: openedAt }, select: { id: true, openedAt: true } });
+  await db.requestEvent.create({ data: { hotelId, requestId: request.id, type: 'OPENED', occurredAt: openedAt,
+    actorUserId: openedByUserId ?? null, toDepartmentId: target.departmentId, toDepartmentName: target.departmentName } });
+  const tracking = createTracking(hotelId, request.id, openedAt);
+  await db.requestTracking.create({ data: { hotelId, requestId: request.id, keyHash: tracking.keyHash, encryptedKey: tracking.encryptedKey, expiresAt: tracking.expiresAt } });
+  return { requestId: request.id, openedAt: request.openedAt, tracking: { key: tracking.key, expiresAt: tracking.expiresAt.toISOString() } };
+}
+
 @Injectable()
 export class GuestRequestService {
   constructor(private readonly prisma: PrismaService) {}
@@ -62,31 +83,9 @@ export class GuestRequestService {
             return receipt(existing.openedAt, trackingReceipt(existing.tracking, hotelId, existing.id));
           }
 
-          const category = await tx.category.findFirst({
-            where: { hotelId, id: intent.categoryId, active: true }, select: { id: true },
-          });
-          if (!category) fail('CATEGORY_UNAVAILABLE', 409);
-          const target = await resolveCategoryTarget(tx, hotelId, category.id);
-          if ((target.kind !== 'PRIMARY' && target.kind !== 'FALLBACK') || !target.departmentId) fail('TARGET_UNAVAILABLE', 409);
-
-          const timing = await snapshotTiming(tx, hotelId, category.id);
-          const openedAt = new Date();
-          const request = await tx.request.create({
-            data: {
-              hotelId, roomId, categoryId: category.id, targetDepartmentId: target.departmentId, ...timing,
-              requestKeyHash: intent.requestKeyHash, channel: 'QR', language: intent.language,
-              note: intent.note, status: 'OPEN', openedAt, updatedAt: openedAt,
-            },
-            select: { id: true, openedAt: true },
-          });
-          await tx.requestEvent.create({
-            data: { hotelId, requestId: request.id, type: 'OPENED', occurredAt: request.openedAt },
-          });
-          const tracking = createTracking(hotelId, request.id, request.openedAt);
-          await tx.requestTracking.create({ data: {
-            hotelId, requestId: request.id, keyHash: tracking.keyHash, encryptedKey: tracking.encryptedKey, expiresAt: tracking.expiresAt,
-          } });
-          return receipt(request.openedAt, { key: tracking.key, expiresAt: tracking.expiresAt.toISOString() });
+          const created = await createRequest(tx, { hotelId, roomId, categoryId: intent.categoryId, language: intent.language,
+            note: intent.note, requestKeyHash: intent.requestKeyHash, channel: 'QR' });
+          return receipt(created.openedAt, created.tracking);
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 10000 });
       } catch (error) {
         // A concurrent transaction may win the unique-index race. Start a new

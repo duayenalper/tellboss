@@ -16,5 +16,5 @@ export default async function DetailPage({ params }: { params: Promise<{ request
   if (!result.ok && result.status === 401) redirect('/staff/login');
   if (!result.ok && result.status === 403) redirect('/staff');
   if (!result.ok) return <main className="demo-shell guest-shell"><h1>Talep detayı</h1><Feedback kind="error">{result.status === 404 ? 'Talep bulunamadı veya kapsamınızda değil.' : 'Talep yüklenemedi. Yeniden deneyin.'}</Feedback><Link href="/staff/requests">Kuyruğa dön</Link></main>;
-  return <RequestDetail key={hotel.hotelId + ':' + context.value.user.id + ':' + requestId} hotelId={hotel.hotelId} hotelName={hotel.hotelName} initial={result.value} />;
+  return <RequestDetail key={hotel.hotelId + ':' + context.value.user.id + ':' + requestId} hotelId={hotel.hotelId} hotelName={hotel.hotelName} initial={result.value} canShareReceipt={context.value.permissions.includes('requests.openReception') && result.value.openedByUserId === context.value.user.id} />;
 }

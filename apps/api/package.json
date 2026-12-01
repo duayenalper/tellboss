@@ -23,7 +23,8 @@
     "test:request-lifecycle": "ts-node test/request-lifecycle.test.ts",
     "test:request-timing": "ts-node test/request-timing.test.ts",
     "notifications:run": "ts-node src/run-notifications.ts",
-    "test:notification-worker": "ts-node test/notification-worker.test.ts"
+    "test:notification-worker": "ts-node test/notification-worker.test.ts",
+    "test:reception-queue": "ts-node test/reception-queue.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

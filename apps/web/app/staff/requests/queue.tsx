@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import type { StaffRequestRow } from '@tellboss/contracts';
 import { Action, Feedback, StatusBadge } from '../../demo/components';
 import { readQueue, claimRequest } from './actions';
-import { TimingSummary } from './timing';
+import { TimingSummary, hotelDate } from './timing';
+import { activeWork, exceededTargets, queueViews, channelLabel } from './queue-views';
 
-export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelName: string }) {
+export default function Queue({ hotelId, hotelName, userId, canOpenReception, canHandover }: { hotelId: string; hotelName: string; userId: string; canOpenReception: boolean; canHandover: boolean }) {
   const router = useRouter();
+  const [selected, setSelected] = useState<'waiting' | 'mine' | 'late'>('waiting');
   const [rows, setRows] = useState<StaffRequestRow[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -69,8 +71,8 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
     setPending(null);
     if (result.ok) {
       setRows((previous) => previous?.map((row) => row.id === id ? result.value.request : row) ?? null);
-      if (result.value.outcome === 'UNAVAILABLE') setError('İş artık üstlenilebilir değil. Güncel sorumlu satırda gösteriliyor.');
-      else setMessage('İş üzerinize kayıtlı.');
+      if (result.value.outcome === 'UNAVAILABLE') setError('İş artık üstlenilebilir değil. Güncel sorumlu: ' + (result.value.request.responsible ?? 'Sahipsiz'));
+      else { setMessage('İş üzerinize kayıtlı.'); setSelected('mine'); }
     } else if (!accessLost(result.status)) {
       if (result.status === 404) {
         setRows((previous) => previous?.filter((row) => row.id !== id) ?? null);
@@ -82,18 +84,28 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
     }
   }
 
+  const views = rows ? queueViews(rows, userId) : null;
+  const labels = { waiting: 'Bekleyen işler', mine: 'Benim işlerim', late: 'Geciken işler' };
+  const visible = views?.[selected] ?? [];
+  const openRows = rows?.filter(activeWork) ?? [];
   return <main className="demo-shell home-shell">
     <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön / Otel değiştir</Link>
     <h1>İş kuyruğu</h1><p>Seçili otel: <strong>{hotelName}</strong></p>
+    {canOpenReception && <p><Link prefetch={false} className="action" href="/staff/requests/new">Oda adına talep aç</Link></p>}
+    <nav aria-label="İş görünümleri" className="scenario-actions">
+      {(Object.keys(labels) as (keyof typeof labels)[]).map((name) => <Action key={name} secondary={selected !== name}
+        aria-pressed={selected === name} onClick={() => setSelected(name)}>{labels[name]}{views ? ' (' + views[name].length + ')' : ''}</Action>)}
+    </nav>
     <Action secondary disabled={loading || pending !== null} onClick={() => { setMessage(''); void load(); }}>Kuyruğu yenile</Action>
     {message && <Feedback kind="success">{message}</Feedback>}
     {error && <Feedback kind="error">{error}</Feedback>}
     {loading ? <Feedback kind="loading">Kuyruk yükleniyor…</Feedback> : rows === null ? null :
-      rows.length === 0 ? <Feedback kind="empty">Kapsamınızda iş bulunmuyor.</Feedback> :
+      visible.length === 0 ? <Feedback kind="empty">Bu görünümde iş bulunmuyor.</Feedback> :
       <section aria-label="Talepler" aria-busy={pending !== null} className="queue-list">
-        {rows.map((row) => <article className="panel" key={row.id}>
+        {visible.map((row) => <article className="panel" key={row.id}>
           <h2>Oda {row.room}</h2>
-          <p><strong>{row.category}</strong> · {row.department}</p>
+          <p><strong>{row.category}</strong> · {row.department} · {channelLabel[row.channel]}</p>
+          {exceededTargets(row).length > 0 && <p className="attention">Aşılan hedef: {exceededTargets(row).join(", ")}</p>}
           <TimingSummary timing={row.timing} />
           <StatusBadge status={row.status === 'OPEN' ? 'open' : row.status === 'IN_PROGRESS' ? 'inProgress' : row.status === 'WAITING' ? 'waiting' : row.status === 'CLOSED' ? 'closed' : 'resolved'} />
           <p>Sorumlu: <strong>{row.responsible ?? 'Sahipsiz'}</strong></p>
@@ -101,5 +113,17 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
           {row.canClaim && <Action disabled={pending !== null} onClick={() => void claim(row.id)}>{pending === row.id ? 'Üstleniliyor…' : 'Üstlen'}</Action>}
         </article>)}
       </section>}
+    {canHandover && rows !== null && <section className="panel"><h2>Vardiya sonu açık işler ve devir özeti</h2>
+      <p>Mevcut açık kayıtlar; otomatik vardiya veya atama yoktur.</p>
+      {!openRows.length && <Feedback kind="empty">Açık iş yok.</Feedback>}
+      {openRows.map((row) => <article key={row.id} className="scenario-panel">
+        <h3>Oda {row.room} · {row.category}</h3>
+        <p>Durum: {row.status === 'WAITING' ? 'Beklemede' : row.status === 'IN_PROGRESS' ? 'İşlemde' : 'Açık'} · {row.responsible ?? 'Sahipsiz'} · {row.department}</p>
+        {row.waitingReason && <p>Bekleme gerekçesi: {row.waitingReason}</p>}
+        {row.lastHandover ? <><p>Son devir: {row.lastHandover.fromResponsibleName ?? row.lastHandover.fromDepartmentName ?? 'Sahipsiz'} → {row.lastHandover.toResponsibleName ?? row.lastHandover.toDepartmentName ?? 'Sahipsiz'}</p>
+          <p>{hotelDate(row.lastHandover.occurredAt, row.timing.timeZone)} · İşlemi yapan: {row.lastHandover.actorName ?? '—'}{row.lastHandover.reason ? ' · ' + row.lastHandover.reason : ''}</p></> : <p>Henüz devir yok.</p>}
+        <Link prefetch={false} href={'/staff/requests/' + encodeURIComponent(row.id)}>Talep detayını aç / Devir işlemi</Link>
+      </article>)}
+    </section>}
   </main>;
 }

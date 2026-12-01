@@ -570,6 +570,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/reception/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resepsiyon aktif oda ve kategori seçenekleri */
+        get: operations["receptionRequestOptions"];
+        put?: never;
+        /** Telefon/yüz yüze talebi oda adına kaydet */
+        post: operations["openReceptionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/reception/requests/{requestId}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Açan resepsiyon görevlisinin yeniden paylaşım onayı */
+        get: operations["receptionRequestReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -657,7 +692,7 @@ export interface components {
             ok: true;
         };
         /** @enum {string} */
-        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim" | "requests.resolve" | "requests.route" | "requests.reassign" | "requests.wait" | "requests.resume";
+        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim" | "requests.resolve" | "requests.route" | "requests.reassign" | "requests.wait" | "requests.resume" | "requests.openReception";
         StaffMember: {
             userId: string;
             displayName: string;
@@ -797,6 +832,21 @@ export interface components {
             /** Format: date-time */
             resolvedAt: string | null;
             timing: components["schemas"]["RequestTiming"];
+            channel: components["schemas"]["RequestChannel"];
+            openedByName: string | null;
+            waitingReason: string | null;
+            lastHandover: {
+                /** @enum {string} */
+                type: "ROUTED" | "REASSIGNED";
+                /** Format: date-time */
+                occurredAt: string;
+                fromResponsibleName: string | null;
+                toResponsibleName: string | null;
+                fromDepartmentName: string | null;
+                toDepartmentName: string | null;
+                actorName: string | null;
+                reason: string | null;
+            } | null;
         };
         StaffClaimResult: {
             /** @enum {string} */
@@ -842,6 +892,21 @@ export interface components {
             canResume: boolean;
             lifecycleHistory: components["schemas"]["StaffLifecycleEvent"][];
             timing: components["schemas"]["RequestTiming"];
+            channel: components["schemas"]["RequestChannel"];
+            openedByName: string | null;
+            lastHandover: {
+                /** @enum {string} */
+                type: "ROUTED" | "REASSIGNED";
+                /** Format: date-time */
+                occurredAt: string;
+                fromResponsibleName: string | null;
+                toResponsibleName: string | null;
+                fromDepartmentName: string | null;
+                toDepartmentName: string | null;
+                actorName: string | null;
+                reason: string | null;
+            } | null;
+            openedByUserId: string | null;
         };
         StaffResolveInput: {
             hotelId: string;
@@ -1040,6 +1105,50 @@ export interface components {
         NotificationPolicyInput: {
             hotelId: string;
             escalationDelayMinutes: number | null;
+        };
+        /** @enum {string} */
+        RequestChannel: "QR" | "TRACKING" | "PHONE" | "IN_PERSON";
+        StaffLastHandover: {
+            /** @enum {string} */
+            type: "ROUTED" | "REASSIGNED";
+            /** Format: date-time */
+            occurredAt: string;
+            fromResponsibleName: string | null;
+            toResponsibleName: string | null;
+            fromDepartmentName: string | null;
+            toDepartmentName: string | null;
+            actorName: string | null;
+            reason: string | null;
+        };
+        ReceptionOptions: {
+            rooms: {
+                id: string;
+                code: string;
+            }[];
+            categories: {
+                id: string;
+                name: string;
+            }[];
+        };
+        ReceptionRequestInput: {
+            hotelId: string;
+            roomId: string;
+            categoryId: string;
+            /** @enum {string} */
+            channel: "PHONE" | "IN_PERSON";
+            language: components["schemas"]["GuestRequestLanguage"];
+            note?: string | null;
+            requestKey: string;
+        };
+        ReceptionRequestReceipt: {
+            requestId: string;
+            /** Format: date-time */
+            openedAt: string;
+            tracking: {
+                key: string;
+                /** Format: date-time */
+                expiresAt: string;
+            } | null;
         };
     };
     responses: never;
@@ -3952,6 +4061,268 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         code: "NOTIFICATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    receptionRequestOptions: {
+        parameters: {
+            query: {
+                hotelId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Seçenekler */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceptionOptions"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_KEY_CONFLICT" | "ROOM_UNAVAILABLE" | "CATEGORY_UNAVAILABLE" | "TARGET_UNAVAILABLE";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    openReceptionRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceptionRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Aynı niyetin gerçek talebi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceptionRequestReceipt"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_KEY_CONFLICT" | "ROOM_UNAVAILABLE" | "CATEGORY_UNAVAILABLE" | "TARGET_UNAVAILABLE";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    receptionRequestReceipt: {
+        parameters: {
+            query: {
+                hotelId: string;
+            };
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Talebe ait takip erişimi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceptionRequestReceipt"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_KEY_CONFLICT" | "ROOM_UNAVAILABLE" | "CATEGORY_UNAVAILABLE" | "TARGET_UNAVAILABLE";
                     };
                 };
             };

@@ -52,6 +52,7 @@ model Membership {
   hotel   Hotel          @relation(fields: [hotelId], references: [id], onDelete: Restrict)
 
   assignedRequests Request[]
+  openedRequests Request[] @relation("RequestOpener")
   requestEvents RequestEvent[]
   notifications NotificationInbox[]
 
@@ -187,6 +188,8 @@ enum RequestStatus {
 enum RequestChannel {
   QR
   TRACKING
+  PHONE
+  IN_PERSON
 }
 
 enum RequestLanguage {
@@ -221,6 +224,8 @@ model Request {
   excludeWaiting Boolean?
   escalationDelayMinutes Int?
   channel RequestChannel @default(QR)
+  openedByUserId String?
+  openedBy Membership? @relation("RequestOpener", fields: [openedByUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   language RequestLanguage
   note String?
   status RequestStatus @default(OPEN)
@@ -251,6 +256,7 @@ model Request {
 
   @@unique([hotelId, id])
   @@unique([hotelId, roomId, requestKeyHash])
+  @@unique([hotelId, openedByUserId, requestKeyHash])
   @@unique([hotelId, previousRequestId])
   @@index([status, objectionDeadline])
   @@index([hotelId, targetDepartmentId, status, openedAt])

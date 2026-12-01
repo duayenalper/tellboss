@@ -149,6 +149,12 @@ Personel `/staff/notifications` kutusundan ilgili talep detayına geçer. Açıl
 
 Sabitlenen hedefler ortak süre hesabıyla değerlendirilir. Tam eşik zamanındadır; üstünde ilk uyarı otelin aktif vardiya sorumlularına gider. Yönetici `/staff/operations` içinde isteğe bağlı ikinci kademe ek sayılan süreyi belirler; sonraki yeni taleplerde sabitlenir, boşsa yükseltme yoktur. İkinci eşik hedef + ek süre aşılınca aktif otel yöneticilerine gider. Öncelik, eşik, çözüm döngüsü ve alıcı tekilliği korunur. Gönderimden önce güncel şart/üyelik tekrar denetlenir; gecikmesi sona eren kayıt geçmişte kalır, aktif listede görünmez. Yönetici/vardiya sorumlusu teslim durumunu/denemeyi/hata ve sonraki deneme zamanını izler. API: `GET /staff/notifications`, `POST /staff/notifications/{id}/read`, `GET/POST /staff/notification-policy`.
 
+### Personelin günlük iş ekranı
+
+`/staff/requests` üç görünümü aynı yetki kapsamındaki sunucu kayıtlarından üretir: **Bekleyen işler** (AÇIK/sahipsiz), **Benim işlerim** (güncel üyeye atanmış açık/işlemde/beklemede) ve **Geciken işler** (ortak süre hesabındaki henüz bitmemiş aşılmış hedef). Operasyonel BEKLEMEDE ayrı durumdur; bildirim tesliminden bağımsız gecikme görünür, çözülen iş eski uyarıyla aktif kalmaz. Vardiya sorumlusu mevcut açık işlerin sahibi/kuyruğu, bekleme gerekçesi ve son devir özetinden yetkili talep detayına gider. Otomatik vardiya çizelgesi/atama yoktur.
+
+Resepsiyon görevlisi **Oda adına talep aç** (`/staff/requests/new`) ile aktif oda ve kategori, Telefon/Yüz yüze, dil ve isteğe bağlı açıklama seçer. Önizlemede oda ve kategori birlikte görünür. `GET/POST /staff/reception/requests` güncel resepsiyon üyeliği ile çalışır; sunucu ortak açılış, yönlendirme, hedef sabitleme, tekilleştirme ve takip üretimini kullanır. Yanıt kaybında aynı niyetle yeniden deneyin. Başarı gerçek detayı açar; kanal ve açan personel görünür. Açan aktif resepsiyon görevlisi detayda ayrı **Misafir takip bağlantısını al** eylemiyle geçerli bağlantıyı paylaşabilir (`GET /staff/reception/requests/{requestId}/receipt`). Oda QR veya misafir hesabı gerekmez.
+
 ### Ortam değerleri
 
 | Dosya | Değişken | Okuyan / anlamı |
@@ -177,6 +183,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
 | Bildirim işleyici (tek tur) | `pnpm notifications:run` | Migration uygulanmış PostgreSQL |
+| Resepsiyon ve kuyruk birim kontrolü | `pnpm --filter @tellboss/api test:reception-queue` | Kilitli kurulum; DB gerekmez |
 | Bildirim işleyici birim kontrolü | `pnpm --filter @tellboss/api test:notification-worker` | Kilitli kurulum; DB gerekmez |
 | Hedef süre birim kontrolü | `pnpm --filter @tellboss/api test:request-timing` | Kilitli kurulum; DB gerekmez |
 | Talep yaşam döngüsü birim kontrolü | `pnpm --filter @tellboss/api test:request-lifecycle` | Kilitli kurulum; DB gerekmez |

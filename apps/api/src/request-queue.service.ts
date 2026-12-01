@@ -11,8 +11,12 @@ const select = {
   id: true, status: true, openedAt: true, firstClaimedAt: true, responsibleUserId: true, resolvedAt: true, version: true, resolutionCycle: true,
   priority: true, claimTargetMinutes: true, resolutionTargetMinutes: true, excludeWaiting: true,
   hotel: { select: { timeZone: true } },
-  events: { where: { type: { in: ['WAIT_STARTED','WAIT_ENDED','RESOLVED','DISPUTED'] } }, select: { type: true, occurredAt: true },
+  events: { where: { type: { in: ['WAIT_STARTED','WAIT_ENDED','RESOLVED','DISPUTED','ROUTED','REASSIGNED'] } }, select: { type: true, occurredAt: true,
+    fromResponsibleName: true, toResponsibleName: true, fromDepartmentName: true, toDepartmentName: true, reason: true,
+    actor: { select: { user: { select: { displayName: true } } } } },
     orderBy: [{ occurredAt: 'asc' }, { decisionVersion: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }] },
+  channel: true, openedByUserId: true, waitingReason: true, openedBy: { select: { user: { select: { displayName: true } } } },
+  // The latest ownership event is read from the same scoped request.
   targetDepartmentId: true, room: { select: { code: true } }, category: { select: { name: true } },
   targetDepartment: { select: { name: true, isReception: true } },
   responsible: { select: { user: { select: { displayName: true } } } },
@@ -46,7 +50,12 @@ function view(row: QueueRow, scope: PolicyScope | null, now = new Date()): Staff
   const inClaimQueue = scope !== null &&
     (!scope.departmentId || row.targetDepartmentId === scope.departmentId) &&
     (!scope.queueKind || row.targetDepartment.isReception);
+  const last = row.events.filter((e) => e.type === 'ROUTED' || e.type === 'REASSIGNED').at(-1);
   return {
+    channel: row.channel, openedByName: row.openedBy?.user.displayName ?? null, waitingReason: row.waitingReason,
+    lastHandover: last ? { type: last.type as 'ROUTED' | 'REASSIGNED', occurredAt: last.occurredAt.toISOString(),
+      fromResponsibleName: last.fromResponsibleName, toResponsibleName: last.toResponsibleName,
+      fromDepartmentName: last.fromDepartmentName, toDepartmentName: last.toDepartmentName, actorName: last.actor?.user.displayName ?? null, reason: last.reason } : null,
     timing: calculateRequestTiming(row, now), id: row.id, room: row.room.code, category: row.category.name, department: row.targetDepartment.name,
     status: row.status, openedAt: row.openedAt.toISOString(), firstClaimedAt: row.firstClaimedAt?.toISOString() ?? null,
     responsible: row.responsible?.user.displayName ?? null, responsibleUserId: row.responsibleUserId,
@@ -110,7 +119,7 @@ async function detail(db: Db, hotelId: string, row: DetailRow, claim: PolicyScop
     orderBy: [{ decisionVersion: { sort: 'asc', nulls: 'first' } }, { occurredAt: 'asc' }, { id: 'asc' }],
     select: { type: true, occurredAt: true, actor: { select: { user: { select: { displayName: true } } } }, reason: true, guestMessage: true, internalNote: true, objectionDeadline: true },
   });
-  return { ...view(row, claim), waitingSince: row.waitingSince?.toISOString() ?? null, waitingReason: row.waitingReason,
+  return { ...view(row, claim), openedByUserId: row.openedByUserId, waitingSince: row.waitingSince?.toISOString() ?? null, waitingReason: row.waitingReason,
     closedAt: row.closedAt?.toISOString() ?? null, objectionDeadline: row.objectionDeadline?.toISOString() ?? null,
     canWait: row.status === 'IN_PROGRESS' && own(wait), canResume: row.status === 'WAITING' && own(resume),
     lifecycleHistory: lifecycle.map(({ actor, type, occurredAt, objectionDeadline, ...fields }) => ({

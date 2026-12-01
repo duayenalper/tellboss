@@ -5,13 +5,17 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { StaffRequestDetail } from '@tellboss/contracts';
 import { Action, Feedback, Field, StatusBadge } from '../../../demo/components';
-import { resolveRequest } from '../actions';
+import { resolveRequest, receptionReceipt } from '../actions';
+import { channelLabel } from '../queue-views';
 import Handover, { HandoverHistory } from './handover';
 import Waiting, { LifecycleHistory } from './waiting';
 import { hotelDate, TimingSummary } from '../timing';
 
-export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId: string; hotelName: string; initial: StaffRequestDetail }) {
+export default function RequestDetail({ hotelId, hotelName, initial, canShareReceipt }: { hotelId: string; hotelName: string; initial: StaffRequestDetail; canShareReceipt: boolean }) {
   const router = useRouter();
+  const [receiptKey, setReceiptKey] = useState<string | null>(null);
+  const [receiptError, setReceiptError] = useState('');
+  const [receiptPending, setReceiptPending] = useState(false);
   const [confirmed, setConfirmed] = useState<StaffRequestDetail | null>(null);
   const [guestMessage, setGuestMessage] = useState('');
   const [internalNote, setInternalNote] = useState('');
@@ -21,6 +25,14 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
   const row = confirmed ?? initial;
   const date = (value: string | null) => hotelDate(value, row.timing.timeZone);
   const locked = phase === 'sending' || phase === 'retry' || phase === 'conflict';
+
+  async function shareReceipt() {
+    setReceiptPending(true); setReceiptError(''); setReceiptKey(null);
+    const result = await receptionReceipt(hotelId, row.id).catch(() => ({ ok: false as const, status: 503, code: 'DATABASE_UNAVAILABLE' }));
+    setReceiptPending(false);
+    if (result.ok && result.value.tracking) setReceiptKey(result.value.tracking.key);
+    else setReceiptError('Geçerli takip bağlantısı alınamadı. Resepsiyon üzerinden yardımcı olun.');
+  }
 
   async function resolve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,6 +82,8 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
       <StatusBadge status={row.status === 'OPEN' ? 'open' : row.status === 'IN_PROGRESS' ? 'inProgress' : row.status === 'WAITING' ? 'waiting' : row.status === 'CLOSED' ? 'closed' : 'resolved'} />
       <dl>
         <dt>Departman</dt><dd>{row.department}</dd>
+        <dt>Açılış kanalı</dt><dd>{channelLabel[row.channel]}</dd>
+        {row.openedByName && <><dt>Kaydı açan personel</dt><dd>{row.openedByName}</dd></>}
         <dt>Sorumlu</dt><dd>{row.responsible ?? 'Sahipsiz'}</dd>
         <dt>Misafirin açıklaması</dt><dd>{row.note ?? '—'}</dd>
         <dt>Misafir dili</dt><dd>{row.language === 'tr' ? 'Türkçe' : 'English'}</dd>
@@ -80,6 +94,11 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
         <dt>Kapanış zamanı</dt><dd>{date(row.closedAt)}</dd>
         {row.waitingSince && <><dt>Bekleme başlangıcı</dt><dd>{date(row.waitingSince)}</dd><dt>Sonraki sorumlu</dt><dd>{row.responsible ?? 'Sahipsiz'}</dd><dt>İç bekleme gerekçesi</dt><dd>{row.waitingReason}</dd><dt>Misafire açık açıklama</dt><dd>{row.guestMessage}</dd></>}
       </dl>
+      {canShareReceipt && <section aria-label="Misafir takip bağlantısı">
+        <Action secondary disabled={receiptPending} onClick={() => void shareReceipt()}>Misafir takip bağlantısını al</Action>
+        {receiptError && <Feedback kind="error">{receiptError}</Feedback>}
+        {receiptKey && <p><a target="_blank" rel="noopener noreferrer" href={'/guest/track?lang=' + row.language + '#' + receiptKey}>Misafir takip bağlantısını aç</a> · Yalnız ilgili misafirle paylaşın.</p>}
+      </section>}
       <section aria-label="Hedef süre hesabı"><h3>Hedef süre hesabı</h3><TimingSummary timing={row.timing} detailed /><Action secondary disabled={locked} onClick={() => window.location.reload()}>Süreleri güncelle</Action></section>
       {phase === 'success' && <Feedback kind="success">Talep çözüldü. Misafir mesajı takip ekranına kaydedildi.</Feedback>}
       {(row.status === 'RESOLVED' || row.status === 'CLOSED') && <dl>

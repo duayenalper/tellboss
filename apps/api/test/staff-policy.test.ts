@@ -12,7 +12,7 @@ test('active hotel membership determines current management permissions', () => 
   ]);
   assert.equal(scopeFor(admin, 'memberships.deactivate')?.hotelId, 'hotel-a');
   const other: PolicyMembership = { ...admin, hotelId: 'hotel-b', role: 'RECEPTION' };
-  assert.deepEqual(permissionsFor(other), ['requests.read', 'requests.claim', 'requests.resolve']);
+  assert.deepEqual(permissionsFor(other), ['requests.read', 'requests.claim', 'requests.resolve', 'requests.openReception']);
   assert.equal(scopeFor(other, 'requests.read')?.hotelId, 'hotel-b');
   assert.equal(scopeFor({ ...admin, active: false }, 'memberships.read'), null);
   assert.equal(scopeFor(admin, 'unrecognized.action'), null);
