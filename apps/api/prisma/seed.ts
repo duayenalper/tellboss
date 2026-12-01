@@ -1,6 +1,8 @@
 import { PrismaClient } from '@prisma/client';
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
+import { createHash } from 'node:crypto';
+import { operationKey } from '../src/operation-routing';
 
 if (existsSync('.env')) loadEnvFile('.env');
 const prisma = new PrismaClient();
@@ -29,8 +31,36 @@ async function seed() {
         update: {},
       });
     }
+    // Stable demo identities; rerunning seed never overwrites edited names,
+    // inactive states, or routing assignments.
+    for (const hotelId of ['demo-hotel-a', 'demo-hotel-b']) {
+      const roomKey = await operationKey(tx, '304');
+      const roomId = hotelId + '-room-304';
+      if (!await tx.room.findFirst({ where: { hotelId, OR: [{ id: roomId }, { codeKey: roomKey }] } })) {
+        await tx.room.create({ data: { id: roomId, hotelId, code: '304', codeKey: roomKey } });
+      }
+      const departmentIds: Record<string, string> = {};
+      for (const [key, name] of [['reception', 'Resepsiyon'], ['housekeeping', 'Kat hizmetleri'], ['technical', 'Teknik servis']]) {
+        const nameKey = await operationKey(tx, name);
+        // Same deterministic ID as the legacy department data migration.
+        const id = 'dept-' + createHash('md5').update(hotelId + ':' + nameKey).digest('hex');
+        let department = await tx.department.findFirst({ where: { hotelId, OR: [{ id }, { nameKey }] } });
+        if (!department) {
+          const isReception = key === 'reception' && !await tx.department.findFirst({ where: { hotelId, isReception: true } });
+          department = await tx.department.create({ data: { id, hotelId, name, nameKey, isReception } });
+        }
+        departmentIds[key] = department.id;
+      }
+      for (const [key, name, department] of [['towel', 'Havlu isteği', 'housekeeping'], ['air-conditioning', 'Klima arızası', 'technical'], ['other', 'Diğer', '']]) {
+        const nameKey = await operationKey(tx, name);
+        const id = hotelId + '-category-' + key;
+        if (!await tx.category.findFirst({ where: { hotelId, OR: [{ id }, { nameKey }] } })) {
+          await tx.category.create({ data: { id, hotelId, name, nameKey, primaryDepartmentId: department ? departmentIds[department] : null } });
+        }
+      }
+    }
   });
-  console.log('Sentetik iki otel ve üyelikleri hazır.');
+  console.log('Sentetik iki otel, üyelikleri ve operasyon tanımları hazır.');
 }
 
 seed().catch((error: unknown) => {

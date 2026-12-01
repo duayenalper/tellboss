@@ -50,6 +50,7 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Personel alanı / otel seçimi | http://localhost:3000/staff |
 | Yönetici davetleri | http://localhost:3000/staff/invitations |
 | Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
+| Yönetici operasyon tanımları | http://localhost:3000/staff/operations |
 | Davet kabulü | http://localhost:3000/staff/invite (yöneticinin paylaştığı fragment ile) |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
@@ -86,7 +87,11 @@ pnpm dev
 3. Personel bağlantıyı açar, davet edilen e-postayı ve hesabının parolasını girer. Yeni kullanıcı ad ve parola belirler; mevcut kullanıcı aynı parolayla ikinci otel üyeliğini kabul eder. Sonra personel girişinden oturum açar.
 4. Tek aktif üyelik otomatik seçilir; birden fazla ise otel seçim ekranı açılır. Seçili otelin adı, rolü ve varsa departman kapsamı üyelikten gelir. Aktif üyeliği olmayan hesabın otel verisi gösterilmez. Çıkış oturumu sunucuda iptal eder. Otel yöneticisi seçili oteldeki diğer personeli **Personel üyeliklerini yönet** ekranından pasifleştirebilir. Pasifleştirme hesabı veya diğer otel üyeliklerini silmez; kişinin sonraki korunan isteğinde eski otel erişimi kesilir. İzinler sunucuda seçili üyelikten hesaplanır.
 
-Davet anahtarı bağlantının fragment kısmındadır; sunucu URL'sine gönderilmez ve repoya/loglara yazılmaz. Web sunucusu personel oturumunu HttpOnly cookie ile taşır; üretimde HTTPS gerekir. Departman kapsamı bu adımda üyelikteki isteğe bağlı metin olarak tutulur; gerçek departman tanımı ve işlem yetkileri R1.Y1.A2/R1.Y2.A1'e aittir.
+Davet anahtarı bağlantının fragment kısmındadır; sunucu URL'sine gönderilmez ve repoya/loglara yazılmaz. Web sunucusu personel oturumunu HttpOnly cookie ile taşır; üretimde HTTPS gerekir. Departman personeli davetinde aynı otelin aktif departmanlarından seçim yapılır; eski kapsamlar migration ile sabit departman kimliğine bağlanmıştır.
+
+### Operasyon tanımları
+
+Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekranında odaları, departmanları ve hizmet kategorilerini gerçek PostgreSQL kayıtları üzerinden oluşturur/düzenler/pasife alır. Kod/ad aynı otelde benzersizdir; pasif kayıtlar listede tutulur. Departman formunda aktif resepsiyon yedeği seçilir, kategori formunda birincil hedef seçilir. Kategori özeti etkin yönlendirmeyi gösterir; birincil hedef pasifse yedeğe düşer, geçerli yedek yoksa ayar uyarısı görünür. Tekrar seed, iki sentetik otelde 304 odası, Kat hizmetleri, Teknik servis, Resepsiyon ve örnek kategorileri ekler; mevcut adları, pasif durumları ve eşlemeleri değiştirmez. QR ve talep açma sonraki adımlara aittir.
 
 ### Ortam değerleri
 
@@ -111,6 +116,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Güvenli durdurma | `Ctrl+C`, ardından `pnpm dev:stop` | Geliştirme süreçleri / Docker |
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
+| Yönlendirme birim kontrolü | `pnpm --filter @tellboss/api test:routing` | Kilitli kurulum; DB gerekmez |
 | Personel izin politikası birim kontrolü | `pnpm --filter @tellboss/api test:policy` | Kilitli kurulum; DB gerekmez |
 | Ortak sözleşme FAST kontrolü | `pnpm check:fast -- contracts` | Kilitli kurulum; iki tüketicinin tip kontrolü |
 | Prisma şeması FAST kontrolü | `pnpm check:fast -- schema` | Kilitli kurulum; PostgreSQL çalışmak zorunda değil |

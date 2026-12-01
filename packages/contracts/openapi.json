@@ -624,7 +624,8 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "INVALID_INPUT"
+                        "INVALID_INPUT",
+                        "DEPARTMENT_INVALID"
                       ]
                     }
                   },
@@ -1305,6 +1306,453 @@
           }
         }
       }
+    },
+    "/staff/operations": {
+      "get": {
+        "operationId": "staffOperations",
+        "summary": "Seçili otel operasyon kayıtları ve etkin yönlendirmeler",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "İşlem başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "ADMIN_REQUIRED",
+                        "HOTEL_ACCESS_DENIED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/staff/operations/{kind}": {
+      "post": {
+        "operationId": "staffCreateOperation",
+        "summary": "Otel kapsamlı operasyon kaydı oluştur",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "İşlem başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "ADMIN_REQUIRED",
+                        "HOTEL_ACCESS_DENIED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT",
+                        "DEPARTMENT_INVALID"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "ROOM_CODE_EXISTS",
+                        "DEPARTMENT_NAME_EXISTS",
+                        "CATEGORY_NAME_EXISTS"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OperationKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/operations/{kind}/{id}": {
+      "post": {
+        "operationId": "staffUpdateOperation",
+        "summary": "Kaydı düzenle veya pasifleştir; kimlik korunur",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "İşlem başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "ADMIN_REQUIRED",
+                        "HOTEL_ACCESS_DENIED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT",
+                        "DEPARTMENT_INVALID"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "ROOM_CODE_EXISTS",
+                        "DEPARTMENT_NAME_EXISTS",
+                        "CATEGORY_NAME_EXISTS"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "OPERATION_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OperationKind"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationInput"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1371,13 +1819,18 @@
           "departmentScope": {
             "type": "string",
             "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "hotelId",
           "hotelName",
           "role",
-          "departmentScope"
+          "departmentScope",
+          "departmentId"
         ],
         "additionalProperties": false
       },
@@ -1511,6 +1964,10 @@
           "hotelId": {
             "type": "string",
             "maxLength": 128
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -1547,6 +2004,10 @@
               "EXPIRED",
               "ACCEPTED"
             ]
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -1555,7 +2016,8 @@
           "role",
           "departmentScope",
           "expiresAt",
-          "status"
+          "status",
+          "departmentId"
         ],
         "additionalProperties": false
       },
@@ -1626,7 +2088,8 @@
           "invitations.create",
           "invitations.renew",
           "memberships.read",
-          "memberships.deactivate"
+          "memberships.deactivate",
+          "operations.manage"
         ]
       },
       "StaffMember": {
@@ -1653,6 +2116,10 @@
           },
           "canDeactivate": {
             "type": "boolean"
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -1662,7 +2129,8 @@
           "role",
           "departmentScope",
           "active",
-          "canDeactivate"
+          "canDeactivate",
+          "departmentId"
         ],
         "additionalProperties": false
       },
@@ -1676,6 +2144,185 @@
         },
         "required": [
           "hotelId"
+        ],
+        "additionalProperties": false
+      },
+      "OperationKind": {
+        "type": "string",
+        "enum": [
+          "rooms",
+          "departments",
+          "categories"
+        ]
+      },
+      "OperationRoom": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "active"
+        ],
+        "additionalProperties": false
+      },
+      "OperationDepartment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "isReception": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active",
+          "isReception"
+        ],
+        "additionalProperties": false
+      },
+      "OperationRoute": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PRIMARY",
+              "FALLBACK",
+              "UNAVAILABLE",
+              "INACTIVE"
+            ]
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "departmentId",
+          "departmentName"
+        ],
+        "additionalProperties": false
+      },
+      "OperationCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "primaryDepartmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "effectiveTarget": {
+            "$ref": "#/components/schemas/OperationRoute"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active",
+          "primaryDepartmentId",
+          "effectiveTarget"
+        ],
+        "additionalProperties": false
+      },
+      "OperationSnapshot": {
+        "type": "object",
+        "properties": {
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationRoom"
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationDepartment"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationCategory"
+            }
+          },
+          "receptionFallback": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationDepartment"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "rooms",
+          "departments",
+          "categories",
+          "receptionFallback"
+        ],
+        "additionalProperties": false
+      },
+      "OperationInput": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "isReception": {
+            "type": "boolean",
+            "description": "Departman kaydı için zorunlu; aynı otelde tek yapılandırılmış yedek."
+          },
+          "primaryDepartmentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kategori için aynı oteldeki birincil hedef veya null. Mevcut pasif eşleme korunabilir."
+          }
+        },
+        "required": [
+          "hotelId",
+          "label",
+          "active"
         ],
         "additionalProperties": false
       }

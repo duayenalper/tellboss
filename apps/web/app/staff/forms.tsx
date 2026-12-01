@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import type { StaffContext, StaffInvitation, StaffMember } from '@tellboss/contracts';
+import type { StaffContext, StaffInvitation, StaffMember, OperationDepartment } from '@tellboss/contracts';
 import { Action, Feedback, Field } from '../demo/components';
 import { loginAction, selectHotelAction, logoutAction, createInvitationAction, renewInvitationAction, acceptInvitationAction, deactivateMembershipAction } from './actions';
 import { roleLabels, type ActionState } from './messages';
@@ -70,7 +70,7 @@ function InvitationResult({ state }: { state: ActionState }) {
   </>;
 }
 
-export function CreateInvitationForm({ hotelId }: { hotelId: string }) {
+export function CreateInvitationForm({ hotelId, departments }: { hotelId: string; departments: OperationDepartment[] }) {
   const [state, action, pending] = useActionState(createInvitationAction, initial);
   const [role, setRole] = useState<keyof typeof roleLabels>('RECEPTION');
   return <form action={action} aria-busy={pending}>
@@ -83,8 +83,11 @@ export function CreateInvitationForm({ hotelId }: { hotelId: string }) {
         {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
     </Field>
-    {role === 'DEPARTMENT_STAFF' && <Field id="department-scope" label="Departman kapsamı (isteğe bağlı)" hint="Departman tanımları sonraki adımda yetkilendirmeye bağlanacak.">
-      <input id="department-scope" name="departmentScope" maxLength={100} aria-describedby="department-scope-hint" />
+    {role === 'DEPARTMENT_STAFF' && <Field id="department-scope" label="Departman kapsamı (isteğe bağlı)" hint="Yalnız bu otelin aktif departmanları seçilebilir.">
+      <select id="department-scope" name="departmentId" aria-describedby="department-scope-hint" defaultValue="">
+        <option value="">Kapsam seçilmedi</option>
+        {departments.filter((d) => d.active).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+      </select>
     </Field>}
     <Action type="submit" disabled={pending}>{pending ? 'Davet oluşturuluyor…' : 'Davet oluştur'}</Action>
     <InvitationResult state={state} />

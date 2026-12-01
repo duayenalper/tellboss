@@ -20,6 +20,9 @@ model Hotel {
   memberships Membership[]
   invitations StaffInvitation[]
   sessions    StaffSession[]
+  rooms Room[]
+  departments Department[]
+  categories Category[]
 }
 
 model User {
@@ -39,6 +42,8 @@ model Membership {
   role    MembershipRole
   active  Boolean        @default(true)
   departmentScope String?
+  departmentId String?
+  department Department? @relation(fields: [hotelId, departmentId], references: [hotelId, id], onDelete: Restrict)
   user    User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   hotel   Hotel          @relation(fields: [hotelId], references: [id], onDelete: Restrict)
 
@@ -52,6 +57,8 @@ model StaffInvitation {
   email String
   role MembershipRole
   departmentScope String?
+  departmentId String?
+  department Department? @relation(fields: [hotelId, departmentId], references: [hotelId, id], onDelete: Restrict)
   tokenHash String @unique
   expiresAt DateTime
   createdById String
@@ -78,4 +85,49 @@ model StaffSession {
   hotel Hotel? @relation(fields: [selectedHotelId], references: [id], onDelete: Restrict)
 
   @@index([userId, expiresAt])
+}
+
+model Room {
+  id String @id @default(cuid())
+  hotelId String
+  code String
+  codeKey String
+  active Boolean @default(true)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+
+  @@unique([hotelId, codeKey])
+  @@unique([hotelId, id])
+  @@index([hotelId, active])
+}
+
+model Department {
+  id String @id @default(cuid())
+  hotelId String
+  name String
+  nameKey String
+  active Boolean @default(true)
+  isReception Boolean @default(false)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  memberships Membership[]
+  invitations StaffInvitation[]
+  categories Category[]
+
+  @@unique([hotelId, nameKey])
+  @@unique([hotelId, id])
+  @@index([hotelId, active])
+}
+
+model Category {
+  id String @id @default(cuid())
+  hotelId String
+  name String
+  nameKey String
+  active Boolean @default(true)
+  primaryDepartmentId String?
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  primaryDepartment Department? @relation(fields: [hotelId, primaryDepartmentId], references: [hotelId, id], onDelete: Restrict)
+
+  @@unique([hotelId, nameKey])
+  @@unique([hotelId, id])
+  @@index([hotelId, active])
 }

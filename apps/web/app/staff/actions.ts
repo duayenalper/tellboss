@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess, StaffDeactivateInput } from '@tellboss/contracts';
+import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind } from '@tellboss/contracts';
 import { staffApi, sessionCookie } from './api';
 import { errorMessage, type ActionState } from './messages';
 
@@ -11,7 +11,7 @@ const text = (form: FormData, name: string) => String(form.get(name) ?? '');
 const error = (code: string): ActionState => ({ message: errorMessage(code) });
 
 function refreshStaff() {
-  for (const path of ['/staff', '/staff/invitations', '/staff/memberships']) revalidatePath(path);
+  for (const path of ['/staff', '/staff/invitations', '/staff/memberships', '/staff/operations']) revalidatePath(path);
 }
 
 function managementError(code: string): ActionState {
@@ -60,7 +60,7 @@ export async function logoutAction(_: ActionState): Promise<ActionState> {
 export async function createInvitationAction(_: ActionState, form: FormData): Promise<ActionState> {
   const input: StaffInvitationInput = {
     email: text(form, 'email'), role: text(form, 'role') as StaffRole, hotelId: text(form, 'hotelId'),
-    departmentScope: text(form, 'departmentScope').trim() || null,
+    departmentId: text(form, 'departmentId').trim() || null,
   };
   const result = await staffApi<StaffInvitationLink>('invitations', { method: 'POST', body: input });
   if (!result.ok) return managementError(result.code);
@@ -97,4 +97,20 @@ export async function deactivateMembershipAction(_: ActionState, form: FormData)
   if (!result.ok) return managementError(result.code);
   refreshStaff();
   return { deactivated: true };
+}
+
+export async function saveOperationAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const kind = text(form, 'kind');
+  if (!['rooms', 'departments', 'categories'].includes(kind)) return { message: 'Kayıt türü geçerli değil.' };
+  const id = text(form, 'id');
+  const input: OperationInput = {
+    hotelId: text(form, 'hotelId'), label: text(form, 'label'), active: text(form, 'active') === 'true',
+    ...(kind === 'departments' ? { isReception: form.get('isReception') === 'on' } : {}),
+    ...(kind === 'categories' ? { primaryDepartmentId: text(form, 'primaryDepartmentId') || null } : {}),
+  };
+  const path = 'operations/' + (kind as OperationKind) + (id ? '/' + encodeURIComponent(id) : '');
+  const result = await staffApi<OperationSnapshot>(path, { method: 'POST', body: input });
+  if (!result.ok) return result.code === 'INVALID_INPUT' ? { message: 'Ad/kod ve durum bilgilerini kontrol edin.' } : managementError(result.code);
+  refreshStaff();
+  return { saved: true };
 }

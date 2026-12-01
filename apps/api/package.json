@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "ts-node prisma/seed.ts",
     "staff:bootstrap": "ts-node prisma/bootstrap-staff.ts",
-    "test:policy": "ts-node test/staff-policy.test.ts"
+    "test:policy": "ts-node test/staff-policy.test.ts",
+    "test:routing": "ts-node test/operation-routing.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

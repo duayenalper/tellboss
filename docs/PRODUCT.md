@@ -25,7 +25,7 @@ Dayanak: [ilk otel pilot ihtiyaç kaydı](pilot/ilk-otel.md). Aşağıdaki kural
 | Klima arızası / Air conditioning issue | Teknik servis | R2: resepsiyon (telefon veya yüz yüze); R1'de QR formundan da seçilebilir |
 | Diğer / Other | Resepsiyon | QR veya R2'de resepsiyon |
 
-Kategoriler ve departman eşleşmeleri otel bazında yönetilir. Aktif birincil departman bulunmazsa talep aynı otelin resepsiyon kuyruğuna düşer; R2'de yetkili vardiya sorumlusu gerekçeyle yeniden yönlendirir. Pasif kategori yeni formda seçilemez, geçmiş kayıtlar korunur. Oda bağlamı doğrulanamazsa yeni talep açılmaz; resepsiyon yolu gösterilir.
+Kategoriler ve departman eşleşmeleri otel bazında yönetilir. Aktif birincil departman bulunmazsa talep aynı otelin aktif, kimliğiyle belirlenmiş resepsiyon yedeğine düşer; geçerli yedek yoksa yeni talep yönlendirilemez ve yönetici ayarı düzeltir; R2'de yetkili vardiya sorumlusu gerekçeyle yeniden yönlendirir. Pasif kategori yeni formda seçilemez, geçmiş kayıtlar korunur. Oda bağlamı doğrulanamazsa yeni talep açılmaz; resepsiyon yolu gösterilir.
 
 **Talep alanları.** P = yetkili personel (aşağıdaki otel/departman kapsamına göre); M = misafir, yalnız kendi formunda veya geçerli tek-talep takip bağlantısında belirtilen alanlar. Tellboss işletmecisine rutin müşteri içeriği erişimi verilmez.
 

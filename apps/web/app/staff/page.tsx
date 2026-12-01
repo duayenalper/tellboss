@@ -25,6 +25,7 @@ export default async function StaffPage() {
         {context.selected.departmentScope && <p>Departman kapsamı: {context.selected.departmentScope}</p>}
         {context.permissions.includes('invitations.read') && <p><Link prefetch={false} href="/staff/invitations">Personel davetlerini yönet</Link></p>}
         {context.permissions.includes('memberships.read') && <p><Link prefetch={false} href="/staff/memberships">Personel üyeliklerini yönet</Link></p>}
+        {context.permissions.includes('operations.manage') && <p><Link prefetch={false} href="/staff/operations">Operasyon tanımlarını yönet</Link></p>}
       </> : context.memberships.length > 0 ? <h2>Önce otel seçin</h2> : null}
       <HotelSelection context={context} />
     </section>

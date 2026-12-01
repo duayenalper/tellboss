@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { permissionsFor, scopeFor, type PolicyMembership } from '../src/staff-policy';
 
 const admin: PolicyMembership = {
-  userId: 'person-a', hotelId: 'hotel-a', role: 'HOTEL_ADMIN', active: true, departmentScope: null,
+  userId: 'person-a', hotelId: 'hotel-a', role: 'HOTEL_ADMIN', active: true, departmentScope: null, departmentId: null,
 };
 
 test('active hotel membership determines current management permissions', () => {
   assert.deepEqual(permissionsFor(admin), [
-    'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate',
+    'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate', 'operations.manage',
   ]);
   assert.equal(scopeFor(admin, 'memberships.deactivate')?.hotelId, 'hotel-a');
   const other: PolicyMembership = { ...admin, hotelId: 'hotel-b', role: 'RECEPTION' };
@@ -19,13 +19,13 @@ test('active hotel membership determines current management permissions', () => 
 });
 
 test('department and ownership restrictions are explicit, missing department denies', () => {
-  const staff: PolicyMembership = { ...admin, role: 'DEPARTMENT_STAFF', departmentScope: 'technical' };
-  assert.deepEqual(scopeFor(staff, 'requests.read'), { hotelId: 'hotel-a', userId: 'person-a', departmentScope: 'technical' });
+  const staff: PolicyMembership = { ...admin, role: 'DEPARTMENT_STAFF', departmentScope: 'Teknik servis', departmentId: 'technical' };
+  assert.deepEqual(scopeFor(staff, 'requests.read'), { hotelId: 'hotel-a', userId: 'person-a', departmentId: 'technical' });
   assert.deepEqual(scopeFor(staff, 'requests.claim'), {
-    hotelId: 'hotel-a', userId: 'person-a', departmentScope: 'technical', responsibleUserId: null, requireOpen: true,
+    hotelId: 'hotel-a', userId: 'person-a', departmentId: 'technical', responsibleUserId: null, requireOpen: true,
   });
   assert.equal(scopeFor(staff, 'requests.resolve')?.responsibleUserId, 'person-a');
-  assert.equal(scopeFor({ ...staff, departmentScope: null }, 'requests.read'), null);
+  assert.equal(scopeFor({ ...staff, departmentScope: 'Teknik servis', departmentId: null }, 'requests.read'), null);
   assert.equal(scopeFor(staff, 'invitations.read'), null);
 });
 

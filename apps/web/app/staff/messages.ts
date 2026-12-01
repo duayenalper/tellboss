@@ -18,7 +18,12 @@ const messages: Record<string, string> = {
   MEMBERSHIP_NOT_FOUND: 'Bu oteldeki personel üyeliği bulunamadı.',
   SELF_DEACTIVATION: 'Kendi yönetici üyeliğinizi pasifleştiremezsiniz.',
   MEMBERSHIP_EXISTS: 'Bu hesap zaten otelde kayıtlı. Yöneticinizle görüşün.',
+  ROOM_CODE_EXISTS: 'Bu otelde bu oda kodu zaten kayıtlı. Oda kodunu değiştirin.',
+  DEPARTMENT_NAME_EXISTS: 'Bu otelde bu departman adı zaten kayıtlı. Departman adını değiştirin.',
+  CATEGORY_NAME_EXISTS: 'Bu otelde bu kategori adı zaten kayıtlı. Kategori adını değiştirin.',
+  DEPARTMENT_INVALID: 'Seçilen departman bu otelde etkin ve geçerli değil. Departmanı yeniden seçin.',
+  OPERATION_NOT_FOUND: 'Bu otelde operasyon kaydı bulunamadı.',
   DATABASE_UNAVAILABLE: 'İşlem şu anda gerçekleştirilemedi. Bağlantınızı kontrol edip yeniden deneyin.',
 };
 export const errorMessage = (code: string) => messages[code] ?? messages.DATABASE_UNAVAILABLE;
-export type ActionState = { message?: string; link?: string; accepted?: boolean; deactivated?: boolean };
+export type ActionState = { message?: string; link?: string; accepted?: boolean; deactivated?: boolean; saved?: boolean };

@@ -5,7 +5,8 @@ import type {
   StaffRole, StaffSuccess, StaffMember,
 } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
-import { permissionsFor, scopeFor, type PolicyAction } from './staff-policy';
+import { permissionsFor, scopeFor, type PolicyAction, type PolicyScope } from './staff-policy';
+import { operationKey } from './operation-routing';
 import { hashPassword, isToken, newToken, normalizedEmail, tokenHash, validPassword, verifyPassword } from './staff-credentials';
 
 const SESSION_MS = 8 * 60 * 60 * 1000;
@@ -16,7 +17,7 @@ type StaffError =
   | 'INVALID_INPUT' | 'INVALID_CREDENTIALS' | 'SESSION_REQUIRED' | 'HOTEL_ACCESS_DENIED'
   | 'HOTEL_NOT_SELECTED' | 'ADMIN_REQUIRED' | 'INVITE_EXISTS' | 'INVITE_INVALID'
   | 'INVITE_EXPIRED' | 'INVITE_USED' | 'MEMBERSHIP_EXISTS' | 'DATABASE_UNAVAILABLE'
-  | 'MEMBERSHIP_NOT_FOUND' | 'SELF_DEACTIVATION';
+  | 'MEMBERSHIP_NOT_FOUND' | 'SELF_DEACTIVATION' | 'DEPARTMENT_INVALID';
 const ok: StaffSuccess = { ok: true };
 
 function fail(code: StaffError, status: number): never {
@@ -31,10 +32,10 @@ function bearer(value: string | undefined): string {
   if (!token) fail('SESSION_REQUIRED', 401);
   return tokenHash(token);
 }
-const invitationView = { id: true, email: true, role: true, departmentScope: true, expiresAt: true, acceptedAt: true } as const;
-function viewInvitation(invite: Pick<DbInvitation, keyof typeof invitationView>): StaffInvitation {
+const invitationView = { id: true, email: true, role: true, departmentScope: true, departmentId: true, expiresAt: true, acceptedAt: true, department: { select: { name: true } } } as const;
+function viewInvitation(invite: Pick<DbInvitation, Exclude<keyof typeof invitationView, 'department'>> & { department?: { name: string } | null }): StaffInvitation {
   return {
-    id: invite.id, email: invite.email, role: invite.role, departmentScope: invite.departmentScope,
+    id: invite.id, email: invite.email, role: invite.role, departmentScope: invite.department?.name ?? invite.departmentScope, departmentId: invite.departmentId,
     expiresAt: invite.expiresAt.toISOString(),
     status: invite.acceptedAt ? 'ACCEPTED' : invite.expiresAt <= new Date() ? 'EXPIRED' : 'PENDING',
   };
@@ -60,12 +61,12 @@ export class StaffService {
       select: {
         id: true, email: true, displayName: true,
         memberships: { where: { active: true }, orderBy: { hotelId: 'asc' },
-          select: { hotelId: true, role: true, departmentScope: true, hotel: { select: { name: true } } } },
+          select: { hotelId: true, role: true, departmentScope: true, departmentId: true, department: { select: { name: true } }, hotel: { select: { name: true } } } },
       },
     });
     if (!user?.email) fail('SESSION_REQUIRED', 401);
     const memberships: StaffMembership[] = user.memberships.map((m) => ({
-      hotelId: m.hotelId, hotelName: m.hotel.name, role: m.role, departmentScope: m.departmentScope,
+      hotelId: m.hotelId, hotelName: m.hotel.name, role: m.role, departmentScope: m.department?.name ?? m.departmentScope, departmentId: m.departmentId,
     }));
     const selected = memberships.find((m) => m.hotelId === selectedHotelId) ?? null;
     return {
@@ -83,7 +84,7 @@ export class StaffService {
     if (expectedHotelId !== undefined && expectedHotelId !== session.selectedHotelId) fail('HOTEL_ACCESS_DENIED', 403);
     const membership = await db.membership.findUnique({
       where: { userId_hotelId: { userId: session.userId, hotelId: session.selectedHotelId } },
-      select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true },
+      select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true, departmentId: true },
     });
     if (!membership?.active) fail('HOTEL_ACCESS_DENIED', 403);
     const scope = scopeFor(membership, action);
@@ -102,6 +103,15 @@ export class StaffService {
       }
     }
     return fail('DATABASE_UNAVAILABLE', 503);
+  }
+
+  // Operations reuse the same selected-membership decision and transaction.
+  async withScope<T>(authorization: string | undefined, action: PolicyAction, expectedHotelId: string,
+    fn: (db: Db, scope: PolicyScope) => Promise<T>): Promise<T> {
+    return this.transaction(async (tx) => {
+      const scope = await this.authorize(tx, authorization, action, expectedHotelId);
+      return fn(tx, scope);
+    });
   }
 
   async login(value: unknown): Promise<StaffLoginResponse> {
@@ -170,7 +180,9 @@ export class StaffService {
       fail('INVALID_INPUT', 400);
     }
     const departmentScope = typeof input.departmentScope === 'string' ? input.departmentScope.trim() || null : null;
-    if (departmentScope && role !== 'DEPARTMENT_STAFF') fail('INVALID_INPUT', 400);
+    if (input.departmentId != null && (typeof input.departmentId !== 'string' || !input.departmentId || input.departmentId.length > 128)) fail('INVALID_INPUT', 400);
+    const departmentId = typeof input.departmentId === 'string' ? input.departmentId : null;
+    if ((departmentScope || departmentId) && role !== 'DEPARTMENT_STAFF') fail('INVALID_INPUT', 400);
     const token = newToken();
     return this.transaction(async (tx) => {
       const scope = await this.authorize(tx, authorization, 'invitations.create');
@@ -183,8 +195,13 @@ export class StaffService {
         where: { hotelId_email: { hotelId: scope.hotelId, email } }, select: { id: true },
       });
       if (existing) fail('INVITE_EXISTS', 409);
+      const department = departmentId || departmentScope ? await tx.department.findFirst({
+        where: { hotelId: scope.hotelId, active: true, ...(departmentId ? { id: departmentId } : { nameKey: await operationKey(tx, departmentScope!) }) },
+        select: { id: true, name: true },
+      }) : null;
+      if ((departmentId || departmentScope) && !department) fail('DEPARTMENT_INVALID', 400);
       const invite = await tx.staffInvitation.create({ data: {
-        hotelId: scope.hotelId, createdById: scope.userId, email, role, departmentScope,
+        hotelId: scope.hotelId, createdById: scope.userId, email, role, departmentScope: department?.name ?? null, departmentId: department?.id ?? null,
         tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + INVITE_MS),
       } });
       return { invitation: viewInvitation(invite), token };
@@ -199,7 +216,7 @@ export class StaffService {
       if (!invite) fail('INVITE_INVALID', 404);
       if (invite.acceptedAt) fail('INVITE_USED', 409);
       const updated = await tx.staffInvitation.update({
-        where: { id: invite.id, hotelId: scope.hotelId }, data: { tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + INVITE_MS) },
+        where: { id: invite.id, hotelId: scope.hotelId }, data: { tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + INVITE_MS) }, select: invitationView,
       });
       return { invitation: viewInvitation(updated), token };
     });
@@ -211,20 +228,20 @@ export class StaffService {
       if (expectedHotelId !== scope.hotelId) fail('HOTEL_ACCESS_DENIED', 403);
       const members = await tx.membership.findMany({
         where: { hotelId: scope.hotelId, user: { email: { not: null }, passwordHash: { not: null } } },
-        select: { userId: true, active: true, role: true, departmentScope: true,
+        select: { userId: true, active: true, role: true, departmentScope: true, departmentId: true, department: { select: { name: true } },
           user: { select: { displayName: true, email: true } } },
         orderBy: [{ active: 'desc' }, { userId: 'asc' }],
       });
       const actor = await tx.membership.findUnique({
         where: { userId_hotelId: { userId: scope.userId, hotelId: scope.hotelId } },
-        select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true },
+        select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true, departmentId: true },
       });
       const canDeactivate = scopeFor(actor, 'memberships.deactivate') !== null;
       return members.map((member) => ({
         userId: member.userId,
         displayName: member.user.displayName,
         email: member.user.email!, // filtered by the query
-        role: member.role, departmentScope: member.departmentScope, active: member.active,
+        role: member.role, departmentScope: member.department?.name ?? member.departmentScope, departmentId: member.departmentId, active: member.active,
         canDeactivate: canDeactivate && member.active && member.userId !== scope.userId,
       }));
     });
@@ -287,7 +304,7 @@ export class StaffService {
       });
       if (claim.count !== 1) fail('INVITE_INVALID', 404);
       await tx.membership.create({ data: {
-        userId: user.id, hotelId: invite.hotelId, role: invite.role, departmentScope: invite.departmentScope,
+        userId: user.id, hotelId: invite.hotelId, role: invite.role, departmentScope: invite.departmentScope, departmentId: invite.departmentId,
       } });
       return ok;
     });

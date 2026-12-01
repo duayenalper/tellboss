@@ -6,6 +6,7 @@ export type PolicyMembership = {
   active: boolean;
   role: StaffRole;
   departmentScope: string | null;
+  departmentId: string | null;
 };
 
 export type PolicyAction = StaffPermission | 'hotel.enter' |
@@ -43,11 +44,11 @@ const grants: Record<StaffRole, Policy> = {
 };
 
 // These restrictions must become database predicates before records are fetched.
-// Reception queue and department mapping are resolved by the future operation data model.
+// Reception queue is resolved by the operation model; departmentId is a stable relation.
 export type PolicyScope = {
   hotelId: string;
   userId: string;
-  departmentScope?: string;
+  departmentId?: string;
   queueKind?: 'RECEPTION';
   responsibleUserId?: string | null;
   requireOpen?: true;
@@ -61,8 +62,8 @@ export function scopeFor(membership: PolicyMembership | null | undefined, action
   if (!grant) return null;
   const scope: PolicyScope = { hotelId: membership.hotelId, userId: membership.userId };
   if (grant.boundary === 'department') {
-    if (!membership.departmentScope?.trim()) return null;
-    scope.departmentScope = membership.departmentScope;
+    if (!membership.departmentId) return null;
+    scope.departmentId = membership.departmentId;
   }
   if (grant.boundary === 'reception') scope.queueKind = 'RECEPTION';
   if (grant.own) scope.responsibleUserId = membership.userId;
@@ -75,7 +76,7 @@ export function scopeFor(membership: PolicyMembership | null | undefined, action
 
 // Only currently implemented UI/API actions are projected to the web.
 const currentPermissions: StaffPermission[] = [
-  'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate',
+  'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate', 'operations.manage',
 ];
 
 export function permissionsFor(membership: PolicyMembership | null): StaffPermission[] {
