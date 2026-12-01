@@ -21,7 +21,19 @@ docker exec tellboss-recovery-prova psql -U recovery -d recovery -c 'SELECT coun
 
 Manifest başlangıç/bitiş UTC zamanını, SHA256 bütünlüğünü ve kaynak projeyi tutar. Hedef yalnız yeni, host portu olmayan, ağ bağlantısı kapalı bir container ve ayrı volume olabilir. Günlük geliştirme ve pilot verisi hedef olmaz. Başlangıçtan uygulama erişiminin geri gelmesine kadar RTO ölç, son yedek başlangıcı ile kesinti arasını olası RPO olarak kaydet. Kaynak/geri yüklenen Request, RequestEvent ve sahibi kimliklerini, zamanlarını, sayıları karşılaştır. Eksik yazılar için olay kimliği, açılış zamanı/kanal/oda ve resepsiyon kayıtlarını yetkili kişiyle karşılaştır; kesin olmayan farkı kayıp riski olarak bildir, misafir notlarını rapora taşıma. 
 
-Restore karantinada tüm eski oturumları, davetleri, takip ve QR erişimini kapatır; bekleyen ve henüz işlenmemiş olay teslimlerini iptal işaretler, geçmiş teslimleri korur; eski SLA dönemleri otomatik yeniden üretilmez. Yeni olaylar ve yeni çalışma dönemi işlenebilir. Yetkili operatör dış silme defterini uzlaştırır, kayıtları kontrol eder, yeni erişim ve QR düzenler; yalnız ondan sonra ayrı test ağına uygulama bağlanabilir. Gerçek pilot geri dönüşü ayrı yetkiye tabidir.
+Restore karantinada tüm eski oturumları, davetleri, takip ve QR erişimini kapatır; bekleyen ve henüz işlenmemiş olay teslimlerini iptal işaretler, geçmiş teslimleri korur; eski SLA dönemleri otomatik yeniden üretilmez. Yeni olaylar ve yeni çalışma dönemi işlenebilir. Yetkili operatör dış silme defterini uzlaştırır, kayıtları kontrol eder, yeni erişim ve QR düzenler; yalnız ondan sonra ayrı test ağına uygulama bağlanabilir. Docker none ağına sonradan ağ eklenemez. Sentetik provada, uzlaştırma sonrası aynı veri volume’u korunarak yalnız kurtarma container’ını durdurup kaldır; yeni container ile loopback portu aç (aşağıdaki örnek). Gerçek pilot geri dönüşü ayrı yetkiye tabidir.
+
+```sh
+# Yalnız uzlaştırılmış sentetik kurtarma hedefi; gerçek pilot için kullanma.
+docker stop tellboss-recovery-prova
+docker rm tellboss-recovery-prova
+docker run -d --name tellboss-recovery-prova-test -p 127.0.0.1:55440:5432 \
+  -v tellboss-recovery-prova-data:/var/lib/postgresql/data postgres:17
+# Operatör önceden recovery DB parolasını güvenli şekilde değiştirir;
+# API DATABASE_URL bu test portuna bağlanır.
+```
+
+Kurtarma çitini tanımayan eski kodla geri yüklenen veri tabanını başlatma; eski bildirim dönemleri tekrar üretilebilir. Sürüm geri dönüşünü normal, geri yüklenmemiş staging DB üzerinde prova et.
 
 ## Otel veri işlemi
 
