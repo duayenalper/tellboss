@@ -42,3 +42,7 @@ export type GuestTrackingView = components['schemas']['GuestTrackingView'];
 
 export type StaffRequestRow = components['schemas']['StaffRequestRow'];
 export type StaffClaimResult = components['schemas']['StaffClaimResult'];
+
+export type StaffRequestDetail = components['schemas']['StaffRequestDetail'];
+export type StaffResolveInput = components['schemas']['StaffResolveInput'];
+export type StaffResolveResult = components['schemas']['StaffResolveResult'];

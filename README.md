@@ -50,6 +50,7 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Personel girişi | http://localhost:3000/staff/login |
 | Personel alanı / otel seçimi | http://localhost:3000/staff |
 | Gerçek iş kuyruğu | http://localhost:3000/staff/requests |
+| Talep detayı ve çözüm | Kuyruk satırından `/staff/requests/[requestId]` |
 | Yönetici davetleri | http://localhost:3000/staff/invitations |
 | Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
 | Yönetici operasyon tanımları | http://localhost:3000/staff/operations |
@@ -119,6 +120,10 @@ Onay ekranındaki **Talebimi takip et**, yeni sekmede `/guest/track` sayfasını
 
 Personel otel seçtikten sonra **İş kuyruğunu aç** ile gerçek PostgreSQL taleplerini görür. Departman personeli kendi departmanını; resepsiyon, yönetici ve vardiya sorumlusu otel kapsamını okur. Resepsiyon yalnız işaretli resepsiyon kuyruğunu, departman görevlisi kendi kuyruğundaki açık sahipsiz işi üstlenebilir. `GET /staff/requests?hotelId=…` ve `POST /staff/requests/{requestId}/claim` (JSON hotelId) aktif üyeliği doğrular. Yanıt kaybında yeniden dokunmak ilk zamanı değiştirmez. Başka görevli önce üstlendiyse güncel sorumlu gösterilir. Misafir takip ekranı yenilendiğinde İŞLEMDE görünür; personel bilgisi dönmez.
 
+### Talebi çözme
+
+İş kuyruğundan **Talep detayını aç**. Kendi üstlendiği İŞLEMDE talepte görevli misafire açık zorunlu çözüm mesajı ve isteğe bağlı iç not girebilir (her biri en fazla 1000 karakter, misafirin dilinde çözüm yazılması önerilir). `GET /staff/requests/{requestId}?hotelId=…` yetkili detayı; `POST /staff/requests/{requestId}/resolve` (JSON hotelId, guestMessage, internalNote) atomik çözümü sağlar. Aynı içerikle yeniden deneme ilk zaman ve metinleri korur; farklı içerik 409 verir. Misafir takip bağlantısı aynı kalır ve yenilendiğinde ÇÖZÜLDÜ ile yalnız açık mesajı gösterir. İç not takip API'sinde bulunmaz; misafir onayı, itiraz ve kapanış R2'ye aittir.
+
 ### Ortam değerleri
 
 | Dosya | Değişken | Okuyan / anlamı |
@@ -146,6 +151,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Çözüm birim kontrolü | `pnpm --filter @tellboss/api test:request-resolution` | Kilitli kurulum; DB gerekmez |
 | İş kuyruğu birim kontrolü | `pnpm --filter @tellboss/api test:request-queue` | Kilitli kurulum; DB gerekmez |
 | Takip erişimi birim kontrolü | `pnpm --filter @tellboss/api test:request-tracking` | Kilitli kurulum; DB gerekmez |
 | Talep açılışı birim kontrolü | `pnpm --filter @tellboss/api test:guest-request` | Kilitli kurulum; DB gerekmez |

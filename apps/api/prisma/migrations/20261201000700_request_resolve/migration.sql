@@ -1,0 +1,2 @@
+ALTER TYPE "RequestStatus" ADD VALUE 'RESOLVED';
+ALTER TYPE "RequestEventType" ADD VALUE 'RESOLVED';

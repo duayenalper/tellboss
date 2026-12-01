@@ -102,8 +102,9 @@ export default function Queue({ hotelId, hotelName }: { hotelId: string; hotelNa
           <h2>Oda {row.room}</h2>
           <p><strong>{row.category}</strong> · {row.department}</p>
           <p>Açılıştan beri: {elapsed(row.openedAt, now)}</p>
-          <StatusBadge status={row.status === 'OPEN' ? 'open' : 'inProgress'} />
+          <StatusBadge status={row.status === 'OPEN' ? 'open' : row.status === 'IN_PROGRESS' ? 'inProgress' : 'resolved'} />
           <p>Sorumlu: <strong>{row.responsible ?? 'Sahipsiz'}</strong></p>
+          <p><Link prefetch={false} href={'/staff/requests/' + encodeURIComponent(row.id)}>Talep detayını aç</Link></p>
           {row.canClaim && <Action disabled={pending !== null} onClick={() => void claim(row.id)}>{pending === row.id ? 'Üstleniliyor…' : 'Üstlen'}</Action>}
         </article>)}
       </section>}

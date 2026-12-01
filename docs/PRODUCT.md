@@ -41,9 +41,9 @@ Kategoriler ve departman eşleşmeleri otel bazında yönetilir. Aktif birincil 
 | Güncel sorumlu | Tek iş sahibi | Üstlenen görevli; R2 vardiya sorumlusu atar | İŞLEMDE ve BEKLEMEDE; AÇIK iken boş | P |
 | Durum ve son güncelleme | İşin ilerleyişi | Sistem, yetkili eylemden | Açılış ve her geçiş | P; M yalnız güncel durum ve misafire açık son güncelleme |
 | Açılış, ilk üstlenme, çözüm, kapanış zamanları ve olay geçmişi | Süre hesabı ve izlenebilirlik | Sistem | İlgili olay gerçekleştiğinde | P; M yalnız misafire açık son güncelleme zamanı |
-| İç not | Operasyon ayrıntısı | Yetkili personel | İsteğe bağlı; çözüm metninden ayrı | P; M hiçbir zaman görmez |
+| İç not | Operasyon ayrıntısı (R1 çözümünde en fazla 1000 karakter) | Yetkili personel | İsteğe bağlı; çözüm metninden ayrı | P; M hiçbir zaman görmez |
 | Bekleme/devir/yönlendirme gerekçesi, devam zamanı | R2'de takip ve sorumluluğun sürekliliği | Sorumlu veya vardiya sorumlusu | İlgili R2 eyleminde gerekçe; devam zamanı gerekiyorsa | P |
-| Misafire açık çözüm metni | Teslim veya çözümü anlatmak | Güncel sorumlu | Çözüldü eyleminde | P ve M (takip) |
+| Misafire açık çözüm metni | Teslim veya çözümü anlatmak (en fazla 1000 karakter) | Güncel sorumlu | Çözüldü eyleminde zorunlu | P ve M (takip) |
 | Misafir itirazı | Çözümün neden yeterli olmadığını belirtmek | Misafir; R2 | İtirazda gerekçe | P; M'ye kendi itirazının alındığı bilgisi |
 | Takip anahtarı | Tek talebe süreli erişim | Sistem | Açılış | M'ye bağlantı; P'ye yalnız yetkili paylaşım işlemi, liste ve olaylarda anahtar yok |
 

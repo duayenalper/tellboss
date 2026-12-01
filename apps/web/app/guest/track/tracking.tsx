@@ -47,7 +47,7 @@ export default function Tracking() {
         result.kind === 'OPEN' ? <>
           <dl>
             <dt>{t.category}</dt><dd>{result.view.category}</dd>
-            <dt>{t.status}</dt><dd><StatusBadge status={result.view.status === 'OPEN' ? 'open' : 'inProgress'} language={language} /></dd>
+            <dt>{t.status}</dt><dd><StatusBadge status={result.view.status === 'OPEN' ? 'open' : result.view.status === 'IN_PROGRESS' ? 'inProgress' : 'resolved'} language={language} /></dd>
             <dt>{t.updated}</dt><dd><time dateTime={result.view.updatedAt}>{new Date(result.view.updatedAt).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB')}</time></dd>
             {result.view.guestMessage && <><dt>{t.message}</dt><dd>{result.view.guestMessage}</dd></>}
           </dl>

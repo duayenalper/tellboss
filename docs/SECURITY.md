@@ -63,3 +63,7 @@ FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsa
 ### İlk sahiplenme (R1.Y4.A1)
 
 - R1.Y4.A1 liste ve üstlenme yetkisi aynı seçili aktif üyelikten hesaplanır. Departman filtresi ve resepsiyon işareti SQL sorgusuna girer; sahiplik koşulu atomik güncellemede uygulanır. Güncel sahip yalnız yetkili personel satırında görünür. Misafir takip projeksiyonunda IN_PROGRESS eklenir, aktör/sorumlu veya olay ayrıntısı eklenmez.
+
+### Çözüm kaydı (R1.Y4.A2)
+
+- Yetkili talep detayı aynı otel/departman okuma filtresini uygular. Çözüm işlemi yalnız aktif, ilgili kapsamda işlem yetkisi olan güncel sorumlunun IN_PROGRESS kaydına uygulanır. Tekrar okuması aynı sahiplik sınırındadır. Misafire açık zorunlu mesaj ile isteğe bağlı iç not ayrı alanlardadır; takip API'si kategori, durum, son güncelleme ve guestMessage alanlarını açıkça seçer. İç not, açılış açıklaması, personel/olay bilgisi veya takip anahtarı bu yanıtta yoktur.

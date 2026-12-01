@@ -24,7 +24,7 @@ Bu kavramsal sözleşme R0.Y2.A2 için girdi sağlar. Alanların SQL türleri, P
 
 - Request üzerindeki hotelId + roomId + requestKeyHash benzersizdir. İstemci anahtarının özeti saklanır; kategori, dil ve normalize edilmiş not (kenar boşlukları temizlenir, boş not null) değişmez açılış içeriğini oluşturur. Aynı geçerli oda bağlamına aynı anahtar/içerikle tekrar önceki openedAt onayını döndürür; farklı içerik 409 REQUEST_KEY_CONFLICT verir. Anahtar takip yetkisi değildir.
 - QR çözümleme, kategori etkinliği, otel içi etkin yönlendirme ve Request + OPENED RequestEvent yazımı aynı seri hale getirilebilir transaction'dadır; çakışma/seri işlem yeniden denemesi aynı niyeti okur. Açılış olayının kısmi benzersiz indeksi talep başına en fazla bir OPENED olayı sağlar. Olay zamanı ilk açılış zamanına eşittir. Etkin hedef yoksa hiçbir kayıt oluşmaz.
-- R1.Y3.A1 ilk OPEN/QR/OPENED değerlerini, R1.Y4.A1 IN_PROGRESS ve CLAIMED değerlerini ekler; sonraki paketler gerektiğinde sürümlü migration ile genişletir. Yeniden yönlendirmede ilk açılış içeriği, kimliği ve olay geçmişi korunur.
+- R1.Y3.A1 ilk OPEN/QR/OPENED değerlerini, R1.Y4.A1 IN_PROGRESS ve CLAIMED, R1.Y4.A2 RESOLVED durum/olay değerlerini ekler; sonraki paketler gerektiğinde sürümlü migration ile genişletir. Yeniden yönlendirmede ilk açılış içeriği, kimliği ve olay geçmişi korunur.
 
 ## Yazma kuralları
 
@@ -39,3 +39,5 @@ Misafire ve personele dönen görünümler için [güvenlik sözleşmesini](SECU
 - RequestTracking bileşik (hotelId, requestId) birincil anahtarıyla yalnız bir talebe bağlıdır. Benzersiz anahtar özeti, yeniden gönderim için şifreli anahtar, expiresAt ve revokedAt tutulur; önceki talepler migration ile korunur ve kendiliğinden takip erişimi kazanmaz. updatedAt ilk açılış zamanından doldurulur; guestMessage yalnız misafire açık metindir.
 
 - R1.Y4.A1 sorumluyu ve olay aktörünü otel üyeliğine bileşik yabancı anahtarla bağlar. Sadece OPEN, sahipsiz ve ilk üstlenme zamanı olmayan talep koşullu güncellenir; IN_PROGRESS, firstClaimedAt, updatedAt ve CLAIMED olayı aynı seri işlemde kaydedilir. Kısmi benzersiz indeks bir ilk sahiplenme olayını sağlar. Aynı kişi tekrarında ilk zaman korunur; başka kişi güncel sahipliği kendi yetki sınırında okur.
+
+- R1.Y4.A2 resolvedAt, ayrı internalNote ve guestMessage alanlarını kullanır. Kendi IN_PROGRESS talebini koşullu güncelleyen yetkili aktör, çözüm zamanı ve RESOLVED olayını aynı transaction içinde yazar; kısmi benzersiz indeks ilk R1 çözümünü tekilleştirir. Açılış ve ilk üstlenme zamanı değişmez; normalize edilmiş aynı mesaj/not tekrarı aynı kaydı döndürür, farklı içerik RESOLUTION_CONFLICT verir. R2 yeniden açma ve sonraki çözüm döngülerinde olay tekilliğini ilgili kapsamda genişletir.

@@ -17,7 +17,8 @@
     "test:room-qr": "ts-node test/room-qr.test.ts",
     "test:guest-request": "ts-node test/guest-request.test.ts",
     "test:request-tracking": "ts-node test/request-tracking.test.ts",
-    "test:request-queue": "ts-node test/request-queue.test.ts"
+    "test:request-queue": "ts-node test/request-queue.test.ts",
+    "test:request-resolution": "ts-node test/request-resolution.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

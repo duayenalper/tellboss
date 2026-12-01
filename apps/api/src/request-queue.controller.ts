@@ -20,6 +20,18 @@ export class RequestQueueController {
   }
 
   @Header('Cache-Control', 'no-store')
+  @Get(':requestId')
+  detail(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Query('hotelId') hotelId?: string) {
+    return execute(() => this.queue.detail(auth, hotelId, requestId));
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post(':requestId/resolve') @HttpCode(200)
+  resolve(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Body() input: unknown) {
+    return execute(() => this.queue.resolve(auth, requestId, input));
+  }
+
+  @Header('Cache-Control', 'no-store')
   @Post(':requestId/claim') @HttpCode(200)
   claim(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Body() input: unknown) {
     return execute(() => this.queue.claim(auth, requestId, input));

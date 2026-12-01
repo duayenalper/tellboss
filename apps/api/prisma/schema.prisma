@@ -156,6 +156,7 @@ model RoomQr {
 enum RequestStatus {
   OPEN
   IN_PROGRESS
+  RESOLVED
 }
 
 enum RequestChannel {
@@ -170,6 +171,7 @@ enum RequestLanguage {
 enum RequestEventType {
   OPENED
   CLAIMED
+  RESOLVED
 }
 
 model Request {
@@ -186,6 +188,8 @@ model Request {
   openedAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   guestMessage String?
+  internalNote String?
+  resolvedAt DateTime?
   responsibleUserId String?
   firstClaimedAt DateTime?
   responsible Membership? @relation(fields: [responsibleUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
