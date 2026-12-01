@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R3-FINAL · PİLOT-GİRİŞ saha teyidi. Teknik prova tamamlandı; fiziksel QR/telefon, gerçek pilot yetkili kapsamı ve dış uyarı alıcısı bekleniyor. Sonra R3.Y2.A2 gerçek vardiyalar, R3.Y3.A2 karar ve PİLOT-ÇIKIŞ. R4 kapalı.
+**Sıradaki adım** R3-FINAL · PİLOT-GİRİŞ saha teyidi. Teknik prova tamamlandı; fiziksel QR/telefon, gerçek pilot yetkili kapsamı ve dış uyarı alıcısı bekleniyor. [Saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md) → PİLOT-GİRİŞ kalan kanıtlarının onayı → R3.Y2.A2 gerçek vardiya → R3.Y3.A2 pilot değerlendirmesi, yönetici kararı ve ikinci otele taşınabilir kurulum tarifi → PİLOT-ÇIKIŞ kararı. R4.Y1.A1 yalnız GEÇ sonrası açılır.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -52,7 +52,7 @@
 | `R3.Y2.A1` | Pilot oteli yapılandır | R2-FINAL | UYGULANDI | [Kurulum kartı](docs/pilot/kurulum.md); /staff/operations/import önizleme, idempotans ve resepsiyon koruması, QR eşleştirme ve tek vardiya yönergesi. FAST OpenAPI/tip/belge geçti. Gerçek oda/kat, vardiya, yetkili, fiziksel telefon ve destek teyidi bekliyor. |
 | `R3.Y2.A2` | Sınırlı kullanımı yürüt | R3.Y2.A1 + R3.Y1.A2 | BLOKE | [Sınırlı kullanım hazırlığı](docs/pilot/sinirli-kullanim.md) tamamlandı; G1 giriş kanıtı, G2 gerçek vardiya ve tekrar kayıt gözlemi, G3 sahada yedek işleyiş teyidi açık. |
 | `R3.Y3.A1` | Pilotu ölç | R3.Y2.A1 | UYGULANDI | [Ölçüm kartı](docs/pilot/olcum.md); /staff/manager/pilot oda/kanal/dönem/vardiya kırılımı ve ortak süre hesabı, paydalar/eksik veri; FAST OpenAPI/tip/belge. Otel başlangıç verisi, dönem ve hedef teyidi açık. Sentetik n=1 rapor ve otel kapsamı [R3-FINAL](docs/results/R3-FINAL.md) içinde doğrulandı. |
-| `R3.Y3.A2` | Pilot sonucunu karara çevir | R3.Y2.A2 + R3.Y3.A1 | BLOKE | [R3-FINAL](docs/results/R3-FINAL.md); gerçek vardiya gözlemi ve yönetici kararı bekliyor. |
+| `R3.Y3.A2` | Pilot sonucunu karara çevir | R3.Y2.A2 + R3.Y3.A1 | BLOKE | [R3-FINAL](docs/results/R3-FINAL.md); gerçek vardiya gözlemi, yönetici kararı ve ikinci otele taşınabilir kurulum tarifi bekliyor. |
 
 ## R4 · Ücretli müşteri ve genel satışa çıkış
 

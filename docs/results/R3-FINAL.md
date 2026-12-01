@@ -18,6 +18,10 @@
 | R3.Y3.A1.G1–G3 | Sentetik pilot raporu: kat/oda/kanal/vardiya/dönem filtreli A raporu n=1, ilk üstlenme n=1, ortanca mevcut; bulunmayan oda 999 ayrı uyarı. B raporu seçili A üyeliğiyle 403. Paydalar ve eksik veriler ölçüm kartında. | Önceki kanal başlangıç verisi, gerçek örnek, dönem ve hedefler yok; önce/sonra kıyas yapılamaz. |
 | R3.Y2.A2.G1–G3 | Sabit kod ve açık saha başlangıç/durdurma/tekrar giriş gözlem kartları hazır. | G1 gerçek giriş onayı, G2 gerçek vardiya/tekrar giriş, G3 gerçek yedek iş akışı teyidi açık. |
 
+### R3.Y2.A1 · Oda–QR–departman–vardiya hesabı kanıtı
+
+66228ac sonrası belge incelemesinde mevcut `aae39c7` staging provasının senaryosu ve başarılı sonuç kaydı yeniden incelendi; yeni prova yapılmadı. A ve B otellerinin ayrı 304 oda kartları ile havlu talebi açılmıştı. A otelinin Kat hizmetleri departmanına `DEPARTMENT_STAFF` olarak davet edilen sentetik görevli, daveti kabul edip giriş yaptı ve A'nın 304 talebini gerçek claim API'sinde `CLAIMED` sonucuyla üstlendi. Claim sorgusu aktif otel üyeliği ve departman sınırını zorunlu kılar. A yönetici kuyruğunda yalnız A talebi, pilot raporunda n=1 ve üstlenilen n=1 doğrulandı. Departman personelinin kapsam dışı işlerinin listelenmediğine ilişkin ayrıca [R1-FINAL](R1-FINAL.md) R1.Y1.A2 kanıtı mevcuttur. R3 provasında görevli adına ayrı liste sorgusu kaydedilmemiştir; kanıt, yetkili departman kapsamındaki başarılı üstlenme ve yönetici kuyruk sorgusudur. Fiziksel kart taraması ve gerçek vardiya hesabının otel/rol/departman teyidi saha adımı olarak açıktır.
+
 ### Kurtarma provası ölçümü
 
 - Kaynak son yedek başlangıcı/bitişi: **2026-12-01 03:36:38 UTC**. Yedek + boş DB restore + karantina komutları ölçümü **6,84 sn**. Kaynağın uygulaması yedekten önce durduruldu; iki Request, üç RequestEvent, ilk üstlenme ve sahiplik kimliği ile zamanları birebir karşılaştırıldı. Prova sırasında yedek sonrası kaynak yazısı yok, gözlenen kayıt kaybı 0; gerçek RPO değildir.
@@ -30,4 +34,4 @@
 
 Gerçek vardiya yürütülmedi; ölçüm kartında gerçek sonuç, hata sınıflaması veya otel yöneticisinin devam/uzat/sonlandır kararı yok. Son karar uydurulmadı. Teknik bulgu (Docker none bağlantısı) R3.Y1.A2.G2 yordamında düzeltildi ve yeniden doğrulandı. Saha gözlemleri geldiğinde her bulgu teknik/yapılandırma/benimseme olarak ayrılacak, görev ve sorumluya bağlanacak; gerekiyorsa aynı seçili vardiyada tekrar gözlem yapılacak.
 
-**Devam koşulu:** yetkili otel yöneticisinin teyitli kat/oda/telefon/shift kapsamı ve destek kişisi; gerçek pilot ortamına yetkili dağıtım, fiziksel QR telefon taraması, gerçek işletim uyarısının ulaştığına dair kanıt. Ardından R3-FINAL PİLOT-GİRİŞ → R3.Y2.A2 gerçek vardiyalar → R3.Y3.A2 yönetici kararı → PİLOT-ÇIKIŞ. GEÇ olmadan R4.Y1.A1 açılmaz.
+**Devam koşulu:** yetkili otel yöneticisinin teyitli kat/oda/telefon/shift kapsamı ve destek kişisi; gerçek pilot ortamına yetkili dağıtım, fiziksel QR telefon taraması, gerçek işletim uyarısının ulaştığına dair kanıt. Ardından R3-FINAL PİLOT-GİRİŞ → R3.Y2.A2 gerçek vardiyalar → R3.Y3.A2 pilot değerlendirmesi, yönetici kararı ve ikinci otele taşınabilir kurulum tarifi → PİLOT-ÇIKIŞ. GEÇ olmadan R4.Y1.A1 açılmaz.

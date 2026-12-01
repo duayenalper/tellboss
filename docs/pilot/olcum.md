@@ -35,3 +35,11 @@ Rapor açılış kohortunun **değerlendirme anındaki** durumunu gösterir, dö
 | Otel teyidi bekliyor | — | — | — | — | — |
 
 Aynı olayın QR ve resepsiyon kayıtları olup olmadığını yetkili gözlemci oda, kategori, zaman ve talep kimlikleriyle uzlaştırır; sırf aynı oda/kategori olması mükerrer kabul edilmez. Kayıt kimlikleri özel alanda tutulur; burada kişisel veri veya gerçek bağlantı yoktur.
+
+### Vardiya sonu değerlendirme
+
+| Vardiya / tarih-saat | Kullanım ve aksaklık (anonim özet) | Çift giriş nedeni / düzeltme | Bulgu türü, görev kimliği, sorumlu rolü | Otel sorumlusu değerlendirmesi / tekrar gözlem | Özel kanıt ref. |
+|---|---|---|---|---|---|
+| Otel teyidi bekliyor | — | — | — | — | — |
+
+Vardiya sırasında gözlem ve sayımı kaydet; bitişte otel sorumlusuyla doğrula. R3.Y3.A2 değerlendirmesinde her bulguya teknik, yapılandırma veya benimseme türü ata; ikinci otele taşınacak kurulum adımlarını ve değişmesi gerekenleri ayır. Yönetici kararı ve gerekçesini R3-FINAL PİLOT-ÇIKIŞ bölümüne aktar.
