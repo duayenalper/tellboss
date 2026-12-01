@@ -121,12 +121,12 @@ export class StaffService {
 
   // List visibility and optional claim/resolve permissions are computed from the same active membership.
   async withRequestScopes<T>(authorization: string | undefined, hotelId: string,
-    fn: (db: Db, read: PolicyScope, claim: PolicyScope | null, resolve: PolicyScope | null) => Promise<T>): Promise<T> {
+    fn: (db: Db, read: PolicyScope, claim: PolicyScope | null, resolve: PolicyScope | null, route: PolicyScope | null, reassign: PolicyScope | null) => Promise<T>): Promise<T> {
     return this.transaction(async (tx) => {
       const membership = await this.activeMembership(tx, authorization, hotelId);
       const read = scopeFor(membership, 'requests.read');
       if (!read) fail('HOTEL_ACCESS_DENIED', 403);
-      return fn(tx, read, scopeFor(membership, 'requests.claim'), scopeFor(membership, 'requests.resolve'));
+      return fn(tx, read, scopeFor(membership, 'requests.claim'), scopeFor(membership, 'requests.resolve'), scopeFor(membership, 'requests.route'), scopeFor(membership, 'requests.reassign'));
     });
   }
 

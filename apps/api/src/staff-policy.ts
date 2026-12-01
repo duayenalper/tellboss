@@ -76,7 +76,7 @@ export function scopeFor(membership: PolicyMembership | null | undefined, action
 
 // Only currently implemented UI/API actions are projected to the web.
 const currentPermissions: StaffPermission[] = [
-  'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate', 'operations.manage', 'requests.read', 'requests.claim', 'requests.resolve',
+  'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate', 'operations.manage', 'requests.read', 'requests.claim', 'requests.resolve', 'requests.route', 'requests.reassign',
 ];
 
 export function permissionsFor(membership: PolicyMembership | null): StaffPermission[] {

@@ -67,3 +67,7 @@ FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsa
 ### Çözüm kaydı (R1.Y4.A2)
 
 - Yetkili talep detayı aynı otel/departman okuma filtresini uygular. Çözüm işlemi yalnız aktif, ilgili kapsamda işlem yetkisi olan güncel sorumlunun IN_PROGRESS kaydına uygulanır. Tekrar okuması aynı sahiplik sınırındadır. Misafire açık zorunlu mesaj ile isteğe bağlı iç not ayrı alanlardadır; takip API'si kategori, durum, son güncelleme ve guestMessage alanlarını açıkça seçer. İç not, açılış açıklaması, personel/olay bilgisi veya takip anahtarı bu yanıtta yoktur.
+
+### Yönlendirme ve yeniden atama (R2.Y1.A1)
+
+- Yalnız aktif vardiya sorumlusu, seçili otelde ve açık/işlemde talepte route/reassign yapabilir. Yeni departman etkin olmalı; hedef üye aynı otelde aktif, hedef kuyrukta mevcut iş çözme yetkisine sahip olmalı. Yöneticiye veya başka role yeni operasyon yetkisi verilmez. Olay ve sahiplik tek transaction, sürüm ve işlem anahtarıyla korunur. Gerekçe ve personel geçmişi yalnız yetki kapsamındaki personel detayında bulunur; misafir API projeksiyonu değişmez. Saha devir yetkisi ve vardiya saatleri teyidi bekler.

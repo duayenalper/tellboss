@@ -46,3 +46,7 @@ export type StaffClaimResult = components['schemas']['StaffClaimResult'];
 export type StaffRequestDetail = components['schemas']['StaffRequestDetail'];
 export type StaffResolveInput = components['schemas']['StaffResolveInput'];
 export type StaffResolveResult = components['schemas']['StaffResolveResult'];
+
+export type StaffHandoverInput = components['schemas']['StaffHandoverInput'];
+export type StaffHandoverResult = components['schemas']['StaffHandoverResult'];
+export type StaffHandoverEvent = components['schemas']['StaffHandoverEvent'];

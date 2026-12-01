@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { StaffRequestDetail } from '@tellboss/contracts';
 import { Action, Feedback, Field, StatusBadge } from '../../../demo/components';
 import { resolveRequest } from '../actions';
+import Handover, { HandoverHistory } from './handover';
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString('tr-TR', { timeZone: 'UTC', timeZoneName: 'short' }) : '—';
 
@@ -92,5 +93,9 @@ export default function RequestDetail({ hotelId, hotelName, initial }: { hotelId
           <Action type="submit" disabled={phase === 'sending'}>{phase === 'sending' ? 'Kaydediliyor…' : phase === 'retry' ? 'Aynı gönderimi yeniden dene' : 'Çözüldü olarak işaretle'}</Action>}
       </form>}
     </section>
+    <Handover hotelId={hotelId} row={row} onChanged={setConfirmed} onLost={(status) => {
+      setPhase('lost'); router.replace(status === 401 ? '/staff/login' : status === 403 ? '/staff' : '/staff/requests');
+    }} />
+    <HandoverHistory row={row} />
   </main>;
 }

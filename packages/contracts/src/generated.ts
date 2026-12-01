@@ -397,6 +397,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/requests/{requestId}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aktif hedef departmana yönlendir */
+        post: operations["staffRequestRoute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/requests/{requestId}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aynı departmanda aktif görevliye devret */
+        post: operations["staffRequestReassign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -484,7 +518,7 @@ export interface components {
             ok: true;
         };
         /** @enum {string} */
-        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim" | "requests.resolve";
+        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim" | "requests.resolve" | "requests.route" | "requests.reassign";
         StaffMember: {
             userId: string;
             displayName: string;
@@ -647,6 +681,11 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             canResolve: boolean;
+            version: number;
+            targetDepartmentId: string;
+            routeTargets: components["schemas"]["StaffHandoverDepartment"][];
+            reassignTargets: components["schemas"]["StaffHandoverPerson"][];
+            handoverHistory: components["schemas"]["StaffHandoverEvent"][];
         };
         StaffResolveInput: {
             hotelId: string;
@@ -656,6 +695,44 @@ export interface components {
         StaffResolveResult: {
             /** @enum {string} */
             outcome: "RESOLVED" | "ALREADY_RESOLVED";
+            request: components["schemas"]["StaffRequestDetail"];
+        };
+        StaffHandoverEvent: {
+            /** @enum {string} */
+            type: "ROUTED" | "REASSIGNED" | "RECLAIMED" | "CLAIMED";
+            /** Format: date-time */
+            occurredAt: string;
+            actorUserId: string | null;
+            actorName: string | null;
+            reason: string | null;
+            fromDepartmentId: string | null;
+            toDepartmentId: string | null;
+            fromDepartmentName: string | null;
+            toDepartmentName: string | null;
+            fromResponsibleUserId: string | null;
+            toResponsibleUserId: string | null;
+            fromResponsibleName: string | null;
+            toResponsibleName: string | null;
+        };
+        StaffHandoverDepartment: {
+            id: string;
+            name: string;
+            keepsOwner: boolean;
+        };
+        StaffHandoverPerson: {
+            id: string;
+            name: string;
+        };
+        StaffHandoverInput: {
+            hotelId: string;
+            targetId: string;
+            reason: string;
+            expectedVersion: number;
+            operationKey: string;
+        };
+        StaffHandoverResult: {
+            /** @enum {string} */
+            outcome: "APPLIED" | "ALREADY_APPLIED" | "STALE";
             request: components["schemas"]["StaffRequestDetail"];
         };
     };
@@ -2461,6 +2538,202 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         code: "REQUEST_NOT_IN_PROGRESS" | "RESOLUTION_CONFLICT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    staffRequestRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffHandoverInput"];
+            };
+        };
+        responses: {
+            /** @description İşlem sonucu ve güncel talep */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffHandoverResult"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HANDOVER_NOT_ALLOWED" | "TARGET_UNAVAILABLE" | "HANDOVER_KEY_CONFLICT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    staffRequestReassign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffHandoverInput"];
+            };
+        };
+        responses: {
+            /** @description İşlem sonucu ve güncel talep */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffHandoverResult"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HANDOVER_NOT_ALLOWED" | "TARGET_UNAVAILABLE" | "HANDOVER_KEY_CONFLICT";
                     };
                 };
             };

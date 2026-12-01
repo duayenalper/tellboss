@@ -1,6 +1,6 @@
 'use server';
 
-import type { StaffClaimResult, StaffResolveInput, StaffResolveResult } from '@tellboss/contracts';
+import type { StaffClaimResult, StaffResolveInput, StaffResolveResult, StaffHandoverInput, StaffHandoverResult } from '@tellboss/contracts';
 import { staffApi, staffRequests } from '../api';
 
 export async function readQueue(hotelId: string) {
@@ -25,4 +25,21 @@ export async function resolveRequest(form: FormData) {
   }
   const body: StaffResolveInput = { hotelId, guestMessage, internalNote };
   return staffApi<StaffResolveResult>('requests/' + encodeURIComponent(requestId) + '/resolve', { method: 'POST', body });
+}
+
+export async function changeOwnership(form: FormData) {
+  const hotelId = form.get('hotelId');
+  const requestId = form.get('requestId');
+  const action = form.get('action');
+  const targetId = form.get('targetId');
+  const reason = form.get('reason');
+  const operationKey = form.get('operationKey');
+  const rawVersion = form.get('expectedVersion');
+  if (typeof hotelId !== 'string' || typeof requestId !== 'string' || !hotelId || !requestId ||
+      (action !== 'route' && action !== 'reassign') || typeof targetId !== 'string' || typeof reason !== 'string' ||
+      typeof operationKey !== 'string' || typeof rawVersion !== 'string' || !/^\d+$/.test(rawVersion)) {
+    return { ok: false as const, status: 400, code: 'INVALID_INPUT' };
+  }
+  const body: StaffHandoverInput = { hotelId, targetId, reason, operationKey, expectedVersion: Number(rawVersion) };
+  return staffApi<StaffHandoverResult>('requests/' + encodeURIComponent(requestId) + '/' + action, { method: 'POST', body });
 }

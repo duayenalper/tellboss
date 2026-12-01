@@ -18,7 +18,8 @@
     "test:guest-request": "ts-node test/guest-request.test.ts",
     "test:request-tracking": "ts-node test/request-tracking.test.ts",
     "test:request-queue": "ts-node test/request-queue.test.ts",
-    "test:request-resolution": "ts-node test/request-resolution.test.ts"
+    "test:request-resolution": "ts-node test/request-resolution.test.ts",
+    "test:request-handover": "ts-node test/request-handover.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

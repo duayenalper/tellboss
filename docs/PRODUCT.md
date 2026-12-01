@@ -75,7 +75,7 @@ R1 çekirdeği **AÇIK → İŞLEMDE → ÇÖZÜLDÜ**. R2 istisnaları aşağı
 | İŞLEMDE | R1 çöz | Güncel sorumlu, misafire açık sonuç girer | ÇÖZÜLDÜ | Son çözen görevli kayıtlı | Çözüldü ve teslim/çözüm açıklaması |
 | İŞLEMDE | R2 beklet | Güncel sorumlu gerekçe ve gerekirse devam zamanı girer | BEKLEMEDE | Mevcut sahip korunur | Beklemede; iç gerekçe gizli |
 | BEKLEMEDE | R2 sürdür | Güncel sorumlu | İŞLEMDE | Mevcut sahip | İşlemde |
-| AÇIK / İŞLEMDE / BEKLEMEDE | R2 yanlış departmanı düzelt | Vardiya sorumlusu, gerekçe ve aynı otelde aktif yeni kuyruk belirler | AÇIK | Önceki sahip bırakılır; yeni kuyruk üstlenir | Talep yeniden sırada; personel bilgisi yok |
+| AÇIK / İŞLEMDE / BEKLEMEDE | R2 yanlış departmanı düzelt | Vardiya sorumlusu, gerekçe ve aynı otelde aktif yeni kuyruk belirler | AÇIK (uygun mevcut sahip kalabiliyorsa İŞLEMDE; bekleme R2.Y1.A2) | Uygun olmayan önceki sahip bırakılır; yeni kuyruk üstlenir | Talep yeniden sırada; personel bilgisi yok |
 | İŞLEMDE / BEKLEMEDE | R2 vardiya devri / yeniden atama | Vardiya sorumlusu, aynı bölümde aktif yetkili yeni görevliyi belirler | Aynı durum | Tek yeni sorumlu; eski sahip geçmişte | Durum korunur; sahip değişikliği iç bilgidir |
 | AÇIK | R2 vardiya sonunda henüz sahipsiz işi ata | Vardiya sorumlusu, hedef bölümden aktif görevliye atar | İŞLEMDE | Yeni görevli, ilk üstlenme zamanı oluşur | İşlemde |
 | ÇÖZÜLDÜ | R2 onayla veya süre sonunda kapat | Geçerli takip bağlantısındaki misafir onayı veya ayarlanmış süre sonunda sistem | KAPALI | Son çözen geçmişte; aktif iş yok | Kapalı ve çözüm açıklaması |

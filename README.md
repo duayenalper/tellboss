@@ -124,6 +124,10 @@ Personel otel seçtikten sonra **İş kuyruğunu aç** ile gerçek PostgreSQL ta
 
 İş kuyruğundan **Talep detayını aç**. Kendi üstlendiği İŞLEMDE talepte görevli misafire açık zorunlu çözüm mesajı ve isteğe bağlı iç not girebilir (her biri en fazla 1000 karakter, misafirin dilinde çözüm yazılması önerilir). `GET /staff/requests/{requestId}?hotelId=…` yetkili detayı; `POST /staff/requests/{requestId}/resolve` (JSON hotelId, guestMessage, internalNote) atomik çözümü sağlar. Aynı içerikle yeniden deneme ilk zaman ve metinleri korur; farklı içerik 409 verir. Misafir takip bağlantısı aynı kalır ve yenilendiğinde ÇÖZÜLDÜ ile yalnız açık mesajı gösterir. İç not takip API'sinde bulunmaz; misafir onayı, itiraz ve kapanış R2'ye aittir.
 
+### Yönlendirme ve yeniden atama
+
+Vardiya sorumlusu **Talep detayını aç** ekranında açık/işlemde talebi aynı otelin aktif departmanına yönlendirebilir veya aynı aktif departmanda işi yetkili yeni görevliye devredebilir. Hedef ve sahiplik sonucu onaydan önce görünür; gerekçe zorunludur (en fazla 500 karakter). `POST /staff/requests/{requestId}/route` ve `POST /staff/requests/{requestId}/reassign` aynı otel üyeliği ile çalışır. İstek hedef, gerekçe, ekrandaki expectedVersion ve rastgele operationKey içerir; tekrar aynı kararı ikinci kez yazmaz, eski sürüm kararı güncel talebi döndürür. Yeni kuyrukta yeniden üstlenme ilk açılış/üstlenme zamanını değiştirmez. Detaydaki sahiplik geçmişi yalnız personele açıktır; takip anahtarı aynı kalır.
+
 ### Ortam değerleri
 
 | Dosya | Değişken | Okuyan / anlamı |
@@ -151,6 +155,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Devir birim kontrolü | `pnpm --filter @tellboss/api test:request-handover` | Kilitli kurulum; DB gerekmez |
 | Çözüm birim kontrolü | `pnpm --filter @tellboss/api test:request-resolution` | Kilitli kurulum; DB gerekmez |
 | İş kuyruğu birim kontrolü | `pnpm --filter @tellboss/api test:request-queue` | Kilitli kurulum; DB gerekmez |
 | Takip erişimi birim kontrolü | `pnpm --filter @tellboss/api test:request-tracking` | Kilitli kurulum; DB gerekmez |

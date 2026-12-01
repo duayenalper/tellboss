@@ -171,6 +171,9 @@ enum RequestLanguage {
 enum RequestEventType {
   OPENED
   CLAIMED
+  RECLAIMED
+  ROUTED
+  REASSIGNED
   RESOLVED
 }
 
@@ -192,6 +195,7 @@ model Request {
   resolvedAt DateTime?
   responsibleUserId String?
   firstClaimedAt DateTime?
+  version Int @default(0)
   responsible Membership? @relation(fields: [responsibleUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   tracking RequestTracking?
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
@@ -212,9 +216,21 @@ model RequestEvent {
   type RequestEventType
   occurredAt DateTime @default(now())
   actorUserId String?
+  operationKey String?
+  decisionVersion Int?
+  reason String?
+  fromDepartmentId String?
+  toDepartmentId String?
+  fromDepartmentName String?
+  toDepartmentName String?
+  fromResponsibleUserId String?
+  toResponsibleUserId String?
+  fromResponsibleName String?
+  toResponsibleName String?
   actor Membership? @relation(fields: [actorUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
 
+  @@unique([hotelId, requestId, operationKey])
   @@index([hotelId, requestId, occurredAt])
 }
 

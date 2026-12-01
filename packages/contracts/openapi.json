@@ -3166,6 +3166,364 @@
           }
         }
       }
+    },
+    "/staff/requests/{requestId}/route": {
+      "post": {
+        "operationId": "staffRequestRoute",
+        "summary": "Aktif hedef departmana yönlendir",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffHandoverInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "İşlem sonucu ve güncel talep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffHandoverResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HANDOVER_NOT_ALLOWED",
+                        "TARGET_UNAVAILABLE",
+                        "HANDOVER_KEY_CONFLICT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "REQUEST_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/requests/{requestId}/reassign": {
+      "post": {
+        "operationId": "staffRequestReassign",
+        "summary": "Aynı departmanda aktif görevliye devret",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffHandoverInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "İşlem sonucu ve güncel talep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffHandoverResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HANDOVER_NOT_ALLOWED",
+                        "TARGET_UNAVAILABLE",
+                        "HANDOVER_KEY_CONFLICT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "REQUEST_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3505,7 +3863,9 @@
           "operations.manage",
           "requests.read",
           "requests.claim",
-          "requests.resolve"
+          "requests.resolve",
+          "requests.route",
+          "requests.reassign"
         ]
       },
       "StaffMember": {
@@ -4148,6 +4508,31 @@
           },
           "canResolve": {
             "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "targetDepartmentId": {
+            "type": "string"
+          },
+          "routeTargets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffHandoverDepartment"
+            }
+          },
+          "reassignTargets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffHandoverPerson"
+            }
+          },
+          "handoverHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffHandoverEvent"
+            }
           }
         },
         "required": [
@@ -4167,7 +4552,12 @@
           "guestMessage",
           "internalNote",
           "updatedAt",
-          "canResolve"
+          "canResolve",
+          "version",
+          "targetDepartmentId",
+          "routeTargets",
+          "reassignTargets",
+          "handoverHistory"
         ],
         "additionalProperties": false
       },
@@ -4202,6 +4592,173 @@
             "enum": [
               "RESOLVED",
               "ALREADY_RESOLVED"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/StaffRequestDetail"
+          }
+        },
+        "required": [
+          "outcome",
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "StaffHandoverEvent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "ROUTED",
+              "REASSIGNED",
+              "RECLAIMED",
+              "CLAIMED"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromDepartmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "toDepartmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromDepartmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "toDepartmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromResponsibleUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "toResponsibleUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromResponsibleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "toResponsibleName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "type",
+          "occurredAt",
+          "actorUserId",
+          "actorName",
+          "reason",
+          "fromDepartmentId",
+          "toDepartmentId",
+          "fromDepartmentName",
+          "toDepartmentName",
+          "fromResponsibleUserId",
+          "toResponsibleUserId",
+          "fromResponsibleName",
+          "toResponsibleName"
+        ],
+        "additionalProperties": false
+      },
+      "StaffHandoverDepartment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "keepsOwner": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "keepsOwner"
+        ],
+        "additionalProperties": false
+      },
+      "StaffHandoverPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "StaffHandoverInput": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "operationKey": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          }
+        },
+        "required": [
+          "hotelId",
+          "targetId",
+          "reason",
+          "expectedVersion",
+          "operationKey"
+        ],
+        "additionalProperties": false
+      },
+      "StaffHandoverResult": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "APPLIED",
+              "ALREADY_APPLIED",
+              "STALE"
             ]
           },
           "request": {
