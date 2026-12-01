@@ -5,7 +5,7 @@ import type {
   StaffRole, StaffSuccess, StaffMember,
 } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
-import { permissionsFor, scopeFor, type PolicyAction, type PolicyScope } from './staff-policy';
+import { permissionsFor, scopeFor, type PolicyAction, type PolicyScope, type PolicyMembership } from './staff-policy';
 import { operationKey } from './operation-routing';
 import { hashPassword, isToken, newToken, normalizedEmail, tokenHash, validPassword, verifyPassword } from './staff-credentials';
 
@@ -78,7 +78,7 @@ export class StaffService {
   }
 
   // Always resolve the selected membership inside the same transaction as its query.
-  private async authorize(db: Db, authorization: string | undefined, action: PolicyAction, expectedHotelId?: string) {
+  private async activeMembership(db: Db, authorization: string | undefined, expectedHotelId?: string): Promise<PolicyMembership> {
     const session = await this.session(db, authorization);
     if (!session.selectedHotelId) fail('HOTEL_NOT_SELECTED', 403);
     if (expectedHotelId !== undefined && expectedHotelId !== session.selectedHotelId) fail('HOTEL_ACCESS_DENIED', 403);
@@ -87,6 +87,11 @@ export class StaffService {
       select: { userId: true, hotelId: true, active: true, role: true, departmentScope: true, departmentId: true },
     });
     if (!membership?.active) fail('HOTEL_ACCESS_DENIED', 403);
+    return membership;
+  }
+
+  private async authorize(db: Db, authorization: string | undefined, action: PolicyAction, expectedHotelId?: string) {
+    const membership = await this.activeMembership(db, authorization, expectedHotelId);
     const scope = scopeFor(membership, action);
     if (!scope) fail('ADMIN_REQUIRED', 403);
     return scope;
@@ -111,6 +116,17 @@ export class StaffService {
     return this.transaction(async (tx) => {
       const scope = await this.authorize(tx, authorization, action, expectedHotelId);
       return fn(tx, scope);
+    });
+  }
+
+  // List visibility and optional claim permission are computed from the same active membership.
+  async withRequestScopes<T>(authorization: string | undefined, hotelId: string,
+    fn: (db: Db, read: PolicyScope, claim: PolicyScope | null) => Promise<T>): Promise<T> {
+    return this.transaction(async (tx) => {
+      const membership = await this.activeMembership(tx, authorization, hotelId);
+      const read = scopeFor(membership, 'requests.read');
+      if (!read) fail('HOTEL_ACCESS_DENIED', 403);
+      return fn(tx, read, scopeFor(membership, 'requests.claim'));
     });
   }
 

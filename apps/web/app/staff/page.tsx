@@ -23,6 +23,7 @@ export default async function StaffPage() {
         <h2>{context.selected.hotelName}</h2>
         <p>Rol: <strong>{roleLabels[context.selected.role]}</strong></p>
         {context.selected.departmentScope && <p>Departman kapsamı: {context.selected.departmentScope}</p>}
+        {context.permissions.includes('requests.read') && <p><Link prefetch={false} href="/staff/requests">İş kuyruğunu aç</Link></p>}
         {context.permissions.includes('invitations.read') && <p><Link prefetch={false} href="/staff/invitations">Personel davetlerini yönet</Link></p>}
         {context.permissions.includes('memberships.read') && <p><Link prefetch={false} href="/staff/memberships">Personel üyeliklerini yönet</Link></p>}
         {context.permissions.includes('operations.manage') && <p><Link prefetch={false} href="/staff/operations">Operasyon tanımlarını yönet</Link></p>}

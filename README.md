@@ -49,6 +49,7 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Vardiya kuyruğu / devir örneği | http://localhost:3000/demo/shift |
 | Personel girişi | http://localhost:3000/staff/login |
 | Personel alanı / otel seçimi | http://localhost:3000/staff |
+| Gerçek iş kuyruğu | http://localhost:3000/staff/requests |
 | Yönetici davetleri | http://localhost:3000/staff/invitations |
 | Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
 | Yönetici operasyon tanımları | http://localhost:3000/staff/operations |
@@ -112,7 +113,11 @@ Oda kartından gerçek form açılır; yalnız aynı otelin etkin kategorileri l
 
 ### Misafir takip bağlantısı
 
-Onay ekranındaki **Talebimi takip et**, yeni sekmede `/guest/track` sayfasını açar; anahtar URL fragmentinde taşınır. Bağlantıyı saklayın ve paylaşmayın. Tek talebin kategorisi, durumu, son güncellemesi ve varsa otelin misafire açık mesajı, oturumsuz `POST /guest/tracking` üzerinden okunur. Aynı gönderimin tekrarı geçerli bağlantıyı aynen verir; iptal/süre sonu veya eski migration öncesi kayıtta yeni bağlantı üretilmez. Teknik varsayılan 168 saattir (7 gün); bu bir hizmet hedefi veya pilot kararı değildir. `GUEST_TRACKING_TTL_HOURS` yeni kayıtlar için 1–8760 arası tam saat kabul eder. Oda QR yenileme/iptali takip erişimine dokunmaz. Yetkili otel yöneticisi aktif otelinde `POST /staff/requests/{requestId}/tracking/revoke` (Bearer oturumu, JSON hotelId) ile erişimi iptal edebilir; personel talep ekranı R1.Y4.A1'e aittir. Anahtar veya tam bağlantıyı loglamayın. Mevcut QR şifreleme kökü tekrar gönderimde takip anahtarını korumak için de kullanılır; yedekleyin.
+Onay ekranındaki **Talebimi takip et**, yeni sekmede `/guest/track` sayfasını açar; anahtar URL fragmentinde taşınır. Bağlantıyı saklayın ve paylaşmayın. Tek talebin kategorisi, durumu, son güncellemesi ve varsa otelin misafire açık mesajı, oturumsuz `POST /guest/tracking` üzerinden okunur. Aynı gönderimin tekrarı geçerli bağlantıyı aynen verir; iptal/süre sonu veya eski migration öncesi kayıtta yeni bağlantı üretilmez. Teknik varsayılan 168 saattir (7 gün); bu bir hizmet hedefi veya pilot kararı değildir. `GUEST_TRACKING_TTL_HOURS` yeni kayıtlar için 1–8760 arası tam saat kabul eder. Oda QR yenileme/iptali takip erişimine dokunmaz. Yetkili otel yöneticisi aktif otelinde `POST /staff/requests/{requestId}/tracking/revoke` (Bearer oturumu, JSON hotelId) ile erişimi iptal edebilir; personel talep ekranı aşağıdaki iş kuyruğudur. Anahtar veya tam bağlantıyı loglamayın. Mevcut QR şifreleme kökü tekrar gönderimde takip anahtarını korumak için de kullanılır; yedekleyin.
+
+### Personel iş kuyruğu
+
+Personel otel seçtikten sonra **İş kuyruğunu aç** ile gerçek PostgreSQL taleplerini görür. Departman personeli kendi departmanını; resepsiyon, yönetici ve vardiya sorumlusu otel kapsamını okur. Resepsiyon yalnız işaretli resepsiyon kuyruğunu, departman görevlisi kendi kuyruğundaki açık sahipsiz işi üstlenebilir. `GET /staff/requests?hotelId=…` ve `POST /staff/requests/{requestId}/claim` (JSON hotelId) aktif üyeliği doğrular. Yanıt kaybında yeniden dokunmak ilk zamanı değiştirmez. Başka görevli önce üstlendiyse güncel sorumlu gösterilir. Misafir takip ekranı yenilendiğinde İŞLEMDE görünür; personel bilgisi dönmez.
 
 ### Ortam değerleri
 
@@ -141,6 +146,7 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| İş kuyruğu birim kontrolü | `pnpm --filter @tellboss/api test:request-queue` | Kilitli kurulum; DB gerekmez |
 | Takip erişimi birim kontrolü | `pnpm --filter @tellboss/api test:request-tracking` | Kilitli kurulum; DB gerekmez |
 | Talep açılışı birim kontrolü | `pnpm --filter @tellboss/api test:guest-request` | Kilitli kurulum; DB gerekmez |
 | Oda QR birim kontrolü | `pnpm --filter @tellboss/api test:room-qr` | Kilitli kurulum; DB gerekmez |

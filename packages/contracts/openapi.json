@@ -2545,6 +2545,296 @@
           }
         }
       }
+    },
+    "/staff/requests": {
+      "get": {
+        "operationId": "staffRequestQueue",
+        "summary": "Aktif üyelik kapsamındaki talep kuyruğu",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Yetki kapsamındaki talepler",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffRequestRow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/requests/{requestId}/claim": {
+      "post": {
+        "operationId": "claimStaffRequest",
+        "summary": "Açık ve sahipsiz talebi atomik üstlen; tekrarda veya yarışta güncel sahipliği dön",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hotelId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "hotelId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Üstlenme sonucu ve güncel satır",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffClaimResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "REQUEST_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2881,7 +3171,9 @@
           "invitations.renew",
           "memberships.read",
           "memberships.deactivate",
-          "operations.manage"
+          "operations.manage",
+          "requests.read",
+          "requests.claim"
         ]
       },
       "StaffMember": {
@@ -3348,7 +3640,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "OPEN"
+              "OPEN",
+              "IN_PROGRESS"
             ]
           },
           "updatedAt": {
@@ -3365,6 +3658,84 @@
           "status",
           "updatedAt",
           "guestMessage"
+        ],
+        "additionalProperties": false
+      },
+      "StaffRequestRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS"
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "firstClaimedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "responsible": {
+            "type": "string",
+            "nullable": true
+          },
+          "canClaim": {
+            "type": "boolean"
+          },
+          "responsibleUserId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "room",
+          "category",
+          "department",
+          "status",
+          "openedAt",
+          "firstClaimedAt",
+          "responsible",
+          "canClaim",
+          "responsibleUserId"
+        ],
+        "additionalProperties": false
+      },
+      "StaffClaimResult": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "CLAIMED",
+              "ALREADY_MINE",
+              "UNAVAILABLE"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/StaffRequestRow"
+          }
+        },
+        "required": [
+          "outcome",
+          "request"
         ],
         "additionalProperties": false
       }

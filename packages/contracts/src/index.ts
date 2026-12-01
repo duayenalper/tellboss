@@ -39,3 +39,6 @@ export type GuestRequestInput = components['schemas']['GuestRequestInput'];
 export type GuestRequestReceipt = components['schemas']['GuestRequestReceipt'];
 
 export type GuestTrackingView = components['schemas']['GuestTrackingView'];
+
+export type StaffRequestRow = components['schemas']['StaffRequestRow'];
+export type StaffClaimResult = components['schemas']['StaffClaimResult'];

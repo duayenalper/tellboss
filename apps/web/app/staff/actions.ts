@@ -11,7 +11,7 @@ const text = (form: FormData, name: string) => String(form.get(name) ?? '');
 const error = (code: string): ActionState => ({ message: errorMessage(code) });
 
 function refreshStaff() {
-  for (const path of ['/staff', '/staff/invitations', '/staff/memberships', '/staff/operations']) revalidatePath(path);
+  for (const path of ['/staff', '/staff/invitations', '/staff/memberships', '/staff/operations', '/staff/requests']) revalidatePath(path);
 }
 
 function managementError(code: string): ActionState {

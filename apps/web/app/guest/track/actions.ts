@@ -16,7 +16,7 @@ export async function getGuestTracking(form: FormData): Promise<TrackingResult> 
     if (response.status === 404 && data && typeof data === 'object' && 'code' in data && data.code === 'TRACKING_UNAVAILABLE') return { kind: 'UNAVAILABLE' };
     if (!response.ok) return { kind: 'ERROR' };
     if (data && typeof data === 'object' && 'category' in data && typeof data.category === 'string' &&
-      'status' in data && data.status === 'OPEN' && 'updatedAt' in data && typeof data.updatedAt === 'string' &&
+      'status' in data && (data.status === 'OPEN' || data.status === 'IN_PROGRESS') && 'updatedAt' in data && typeof data.updatedAt === 'string' &&
       Number.isFinite(Date.parse(data.updatedAt)) && 'guestMessage' in data && (data.guestMessage === null || typeof data.guestMessage === 'string')) {
       return { kind: 'OPEN', view: { category: data.category, status: data.status, updatedAt: data.updatedAt, guestMessage: data.guestMessage } };
     }

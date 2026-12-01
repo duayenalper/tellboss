@@ -329,6 +329,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aktif üyelik kapsamındaki talep kuyruğu */
+        get: operations["staffRequestQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/requests/{requestId}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Açık ve sahipsiz talebi atomik üstlen; tekrarda veya yarışta güncel sahipliği dön */
+        post: operations["claimStaffRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -416,7 +450,7 @@ export interface components {
             ok: true;
         };
         /** @enum {string} */
-        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage";
+        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim";
         StaffMember: {
             userId: string;
             displayName: string;
@@ -529,10 +563,30 @@ export interface components {
         GuestTrackingView: {
             category: string;
             /** @enum {string} */
-            status: "OPEN";
+            status: "OPEN" | "IN_PROGRESS";
             /** Format: date-time */
             updatedAt: string;
             guestMessage: string | null;
+        };
+        StaffRequestRow: {
+            id: string;
+            room: string;
+            category: string;
+            department: string;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS";
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            firstClaimedAt: string | null;
+            responsible: string | null;
+            canClaim: boolean;
+            responsibleUserId: string | null;
+        };
+        StaffClaimResult: {
+            /** @enum {string} */
+            outcome: "CLAIMED" | "ALREADY_MINE" | "UNAVAILABLE";
+            request: components["schemas"]["StaffRequestRow"];
         };
     };
     responses: never;
@@ -1997,6 +2051,164 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         code: "TRACKING_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    staffRequestQueue: {
+        parameters: {
+            query: {
+                hotelId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Yetki kapsamındaki talepler */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffRequestRow"][];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    claimStaffRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hotelId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Üstlenme sonucu ve güncel satır */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffClaimResult"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "HOTEL_ACCESS_DENIED" | "ADMIN_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "REQUEST_NOT_FOUND";
                     };
                 };
             };

@@ -48,6 +48,9 @@ model Membership {
   user    User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   hotel   Hotel          @relation(fields: [hotelId], references: [id], onDelete: Restrict)
 
+  assignedRequests Request[]
+  requestEvents RequestEvent[]
+
   @@id([userId, hotelId])
   @@index([hotelId, active])
 }
@@ -152,6 +155,7 @@ model RoomQr {
 
 enum RequestStatus {
   OPEN
+  IN_PROGRESS
 }
 
 enum RequestChannel {
@@ -165,6 +169,7 @@ enum RequestLanguage {
 
 enum RequestEventType {
   OPENED
+  CLAIMED
 }
 
 model Request {
@@ -181,6 +186,9 @@ model Request {
   openedAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   guestMessage String?
+  responsibleUserId String?
+  firstClaimedAt DateTime?
+  responsible Membership? @relation(fields: [responsibleUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   tracking RequestTracking?
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   room Room @relation(fields: [hotelId, roomId], references: [hotelId, id], onDelete: Restrict)
@@ -199,6 +207,8 @@ model RequestEvent {
   requestId String
   type RequestEventType
   occurredAt DateTime @default(now())
+  actorUserId String?
+  actor Membership? @relation(fields: [actorUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
 
   @@index([hotelId, requestId, occurredAt])

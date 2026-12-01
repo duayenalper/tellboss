@@ -1,0 +1,2 @@
+ALTER TYPE "RequestStatus" ADD VALUE 'IN_PROGRESS';
+ALTER TYPE "RequestEventType" ADD VALUE 'CLAIMED';

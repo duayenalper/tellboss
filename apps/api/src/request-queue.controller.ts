@@ -1,0 +1,27 @@
+import { Body, Controller, Get, Header, Headers, HttpCode, HttpException, Param, Post, Query } from '@nestjs/common';
+import { RequestQueueService } from './request-queue.service';
+
+async function execute<T>(fn: () => Promise<T>): Promise<T> {
+  try { return await fn(); }
+  catch (error) {
+    if (error instanceof HttpException) throw error;
+    throw new HttpException({ code: 'DATABASE_UNAVAILABLE' }, 503);
+  }
+}
+
+@Controller('staff/requests')
+export class RequestQueueController {
+  constructor(private readonly queue: RequestQueueService) {}
+
+  @Header('Cache-Control', 'no-store')
+  @Get()
+  list(@Headers('authorization') auth: string | undefined, @Query('hotelId') hotelId?: string) {
+    return execute(() => this.queue.list(auth, hotelId));
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post(':requestId/claim') @HttpCode(200)
+  claim(@Headers('authorization') auth: string | undefined, @Param('requestId') requestId: string, @Body() input: unknown) {
+    return execute(() => this.queue.claim(auth, requestId, input));
+  }
+}
