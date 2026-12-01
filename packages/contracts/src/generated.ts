@@ -826,6 +826,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/hotel-management/subscription-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Otel kapsamlı dönem sonu iptal isteği */
+        post: operations["cancelServicePeriod"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1536,6 +1553,7 @@ export interface components {
                 /** Format: date-time */
                 occurredAt: string;
             }[];
+            billing: components["schemas"]["BillingView"];
         };
         HotelClosureInput: {
             hotelId: string;
@@ -1585,6 +1603,42 @@ export interface components {
             /** Format: date-time */
             acceptedAt: string;
             version: number;
+        };
+        BillingView: {
+            agreements: {
+                id: string;
+                version: number;
+                periodLabel: string;
+                currency: string;
+                setupAmount: string;
+                recurringAmount: string;
+            }[];
+            periods: {
+                id: string;
+                agreementId: string;
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+                /** Format: date-time */
+                dueAt: string;
+                currency: string;
+                setupAmount: string;
+                recurringAmount: string;
+                /** Format: date-time */
+                activatedAt: string | null;
+                /** Format: date-time */
+                cancelRequestedAt: string | null;
+                /** @enum {string} */
+                paymentStatus: "PENDING" | "REVIEW" | "CONFIRMED";
+                overdue: boolean;
+            }[];
+            activePeriodId: string | null;
+            cancellationPeriodId: string | null;
+        };
+        SubscriptionCancelInput: {
+            hotelId: string;
+            periodId: string;
         };
     };
     responses: never;
@@ -5725,6 +5779,89 @@ export interface operations {
             };
             /** @description Teklif süresi dolmuş */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Veritabanı hatası */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    cancelServicePeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionCancelInput"];
+            };
+        };
+        responses: {
+            /** @description Kaydedildi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                        /** Format: date-time */
+                        endsAt: string;
+                    };
+                };
+            };
+            /** @description Geçersiz */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Oturum gerekli */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Yetkisiz */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Dönem uygun değil */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

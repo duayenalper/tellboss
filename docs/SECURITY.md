@@ -88,3 +88,5 @@ R4.Y1.A1 otel oluşturma bir işletim shell komutudur; otel yöneticisinin API o
 R4.Y1.A2 erişimin sona ermesi seçili otel üyeliği ve QR/takip çözümlemesinde sunucuda denetlenir; geçerli başka otel üyeliği korunur. Kapanış ve ayrı defter uzlaştırması [müşteri ayrılışı](HOTEL-OFFBOARDING.md) içinde tanımlıdır.
 
 R4.Y2.A1 ticari teklifler otel oturumuna bağlı olmayan özel rastgele bağlantı ve hedef e-posta ile sınırlıdır. İşletmeci shell erişimi ticari kayıtları yönetir; iç maliyet ve alıcı listesi açık API’ye çıkmaz. [Teklif sözleşmesi](COMMERCIAL-OFFER.md).
+
+R4.Y2.A2 ödeme referansı ve teyit aktörü yalnız yetkili işletim alanında tutulur. Otel yönetim görünümü seçili otelin özet ödeme/hizmet durumuyla sınırlıdır; açık teklif API'sine tahsilat ve iç maliyet eklenmez. [Manuel tahsilat](MANUAL-BILLING.md).

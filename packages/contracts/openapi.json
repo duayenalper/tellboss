@@ -7206,6 +7206,148 @@
           }
         }
       }
+    },
+    "/staff/hotel-management/subscription-cancel": {
+      "post": {
+        "operationId": "cancelServicePeriod",
+        "summary": "Otel kapsamlı dönem sonu iptal isteği",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionCancelInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kaydedildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "endsAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "endsAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetkisiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dönem uygun değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Veritabanı hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10135,7 +10277,8 @@
           "accessEndedAt",
           "plannedDeletionAt",
           "managers",
-          "events"
+          "events",
+          "billing"
         ],
         "additionalProperties": false,
         "properties": {
@@ -10228,6 +10371,9 @@
                 }
               }
             }
+          },
+          "billing": {
+            "$ref": "#/components/schemas/BillingView"
           }
         }
       },
@@ -10421,6 +10567,148 @@
           "version": {
             "type": "integer",
             "minimum": 1
+          }
+        }
+      },
+      "BillingView": {
+        "type": "object",
+        "required": [
+          "agreements",
+          "periods",
+          "activePeriodId",
+          "cancellationPeriodId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "agreements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "version",
+                "periodLabel",
+                "currency",
+                "setupAmount",
+                "recurringAmount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "periodLabel": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "setupAmount": {
+                  "type": "string"
+                },
+                "recurringAmount": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "agreementId",
+                "startsAt",
+                "endsAt",
+                "dueAt",
+                "currency",
+                "setupAmount",
+                "recurringAmount",
+                "activatedAt",
+                "cancelRequestedAt",
+                "paymentStatus",
+                "overdue"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "agreementId": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "dueAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "setupAmount": {
+                  "type": "string"
+                },
+                "recurringAmount": {
+                  "type": "string"
+                },
+                "activatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "cancelRequestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "paymentStatus": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "REVIEW",
+                    "CONFIRMED"
+                  ]
+                },
+                "overdue": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "activePeriodId": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancellationPeriodId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SubscriptionCancelInput": {
+        "type": "object",
+        "required": [
+          "hotelId",
+          "periodId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "periodId": {
+            "type": "string"
           }
         }
       }

@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, HttpException, Post, Query } from '@nestjs/common';
 import { StaffService } from './staff.service';
+import { billingView, cancelPeriod } from './billing';
+import { CommercialError } from './commercial';
 function bad():never{throw new HttpException({code:'INVALID_INPUT'},400);}
 async function safe<T>(fn:()=>Promise<T>):Promise<T>{try{return await fn();}catch(e){if(e instanceof HttpException)throw e;throw new HttpException({code:'DATABASE_UNAVAILABLE'},503);}}
 const fields={id:true,name:true,servicePackage:true,closureRequestedAt:true,exportPreparedAt:true,deliveryConfirmedAt:true,accessEndedAt:true,plannedDeletionAt:true} as const;
@@ -13,7 +15,18 @@ export class HotelManagementController{
    const hotel=await db.hotel.findUniqueOrThrow({where:{id:scope.hotelId},select:fields});
    const managers=await db.membership.findMany({where:{hotelId:scope.hotelId,role:'HOTEL_ADMIN',active:true},select:{userId:true,user:{select:{displayName:true}}}});
    const events=await db.hotelManagementEvent.findMany({where:{hotelId:scope.hotelId},orderBy:{occurredAt:'desc'},take:100,select:{id:true,actorUserId:true,kind:true,reason:true,result:true,occurredAt:true}});
-   return {...hotel,managers:managers.map(m=>({userId:m.userId,name:m.user.displayName})),events};
+   const billing=await billingView(db,scope.hotelId);
+   return {...hotel,billing,managers:managers.map(m=>({userId:m.userId,name:m.user.displayName})),events};
+  }));
+ }
+ @Post('subscription-cancel') @HttpCode(200) @Header('Cache-Control','no-store')
+ cancel(@Headers('authorization') auth:string|undefined,@Body() value:unknown){
+  const v=value as {hotelId?:unknown;periodId?:unknown}|null;
+  if(typeof v?.hotelId!=='string'||typeof v.periodId!=='string'||!v.periodId)bad();
+  const {hotelId,periodId}=v;
+  return safe(()=>this.staff.withScope(auth,'operations.manage',hotelId,async(db,scope)=>{
+   try{return await cancelPeriod(db,scope.hotelId,periodId,scope.userId);}
+   catch(e){if(e instanceof CommercialError)throw new HttpException({code:'PERIOD_CANNOT_CANCEL'},409);throw e;}
   }));
  }
  @Post('closure') @HttpCode(200) @Header('Cache-Control','no-store')
