@@ -65,3 +65,7 @@ export type TimingPriority = components['schemas']['TimingPriority'];
 export type HotelTimingSettings = components['schemas']['HotelTimingSettings'];
 export type HotelTimingInput = components['schemas']['HotelTimingInput'];
 export type CategoryTimingRule = components['schemas']['CategoryTimingRule'];
+
+export type NotificationSnapshot = components['schemas']['NotificationSnapshot'];
+export type NotificationPolicy = components['schemas']['NotificationPolicy'];
+export type NotificationPolicyInput = components['schemas']['NotificationPolicyInput'];

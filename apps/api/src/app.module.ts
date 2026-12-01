@@ -18,9 +18,11 @@ import { RequestQueueService } from './request-queue.service';
 import { RequestQueueController } from './request-queue.controller';
 import { ClosurePolicyController } from './closure-policy.controller';
 import { TimingPolicyController } from './timing-policy.controller';
+import { NotificationsController } from './notifications.controller';
+import { NotificationWorker } from './notification-worker';
 
 @Module({
-  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController, GuestRequestController, RequestTrackingController, RequestQueueController, ClosurePolicyController, TimingPolicyController],
-  providers: [PrismaService, HotelScopeService, StaffService, OperationsService, RoomQrService, GuestRequestService, RequestTrackingService, RequestQueueService],
+  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController, GuestRequestController, RequestTrackingController, RequestQueueController, ClosurePolicyController, TimingPolicyController, NotificationsController],
+  providers: [PrismaService, HotelScopeService, StaffService, OperationsService, RoomQrService, GuestRequestService, RequestTrackingService, RequestQueueService, NotificationWorker],
 })
 export class AppModule {}

@@ -19,6 +19,7 @@ model Hotel {
   name        String
   objectionWindowMinutes Int?
   timeZone String @default("UTC")
+  escalationDelayMinutes Int?
   memberships Membership[]
   invitations StaffInvitation[]
   sessions    StaffSession[]
@@ -52,6 +53,7 @@ model Membership {
 
   assignedRequests Request[]
   requestEvents RequestEvent[]
+  notifications NotificationInbox[]
 
   @@id([userId, hotelId])
   @@index([hotelId, active])
@@ -217,6 +219,7 @@ model Request {
   claimTargetMinutes Int?
   resolutionTargetMinutes Int?
   excludeWaiting Boolean?
+  escalationDelayMinutes Int?
   channel RequestChannel @default(QR)
   language RequestLanguage
   note String?
@@ -244,6 +247,7 @@ model Request {
   category Category @relation(fields: [hotelId, categoryId], references: [hotelId, id], onDelete: Restrict)
   targetDepartment Department @relation(fields: [hotelId, targetDepartmentId], references: [hotelId, id], onDelete: Restrict)
   events RequestEvent[]
+  notificationJobs NotificationJob[]
 
   @@unique([hotelId, id])
   @@unique([hotelId, roomId, requestKeyHash])
@@ -276,6 +280,7 @@ model RequestEvent {
   toResponsibleName String?
   actor Membership? @relation(fields: [actorUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
+  notificationJob NotificationJob?
 
   @@unique([hotelId, requestId, operationKey])
   @@index([hotelId, requestId, occurredAt])
@@ -291,4 +296,59 @@ model RequestTracking {
   request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
 
   @@id([hotelId, requestId])
+}
+
+enum NotificationKind {
+  OPENED
+  ROUTED
+  REASSIGNED
+  DISPUTED
+  CLAIM_LATE
+  RESOLUTION_LATE
+}
+
+enum NotificationState {
+  PENDING
+  DELIVERED
+  CANCELLED
+  FAILED
+}
+
+model NotificationJob {
+  id String @id @default(cuid())
+  hotelId String
+  requestId String
+  sourceEventId String? @unique
+  dedupeKey String
+  kind NotificationKind
+  period Int?
+  stage Int?
+  thresholdMs BigInt?
+  targetDepartmentId String?
+  targetUserId String?
+  state NotificationState @default(PENDING)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  lastError String?
+  createdAt DateTime @default(now())
+  deliveredAt DateTime?
+  request Request @relation(fields: [hotelId, requestId], references: [hotelId, id], onDelete: Restrict)
+  sourceEvent RequestEvent? @relation(fields: [sourceEventId], references: [id], onDelete: Restrict)
+  inbox NotificationInbox[]
+  @@unique([hotelId, requestId, dedupeKey])
+  @@unique([hotelId, id])
+  @@index([state, nextAttemptAt])
+}
+
+model NotificationInbox {
+  id String @id @default(cuid())
+  hotelId String
+  jobId String
+  recipientUserId String
+  deliveredAt DateTime @default(now())
+  readAt DateTime?
+  job NotificationJob @relation(fields: [hotelId, jobId], references: [hotelId, id], onDelete: Restrict)
+  recipient Membership @relation(fields: [recipientUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
+  @@unique([jobId, recipientUserId])
+  @@index([hotelId, recipientUserId, deliveredAt])
 }

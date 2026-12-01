@@ -50,6 +50,7 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Personel girişi | http://localhost:3000/staff/login |
 | Personel alanı / otel seçimi | http://localhost:3000/staff |
 | Gerçek iş kuyruğu | http://localhost:3000/staff/requests |
+| Personel bildirim kutusu | http://localhost:3000/staff/notifications |
 | Talep detayı ve çözüm | Kuyruk satırından `/staff/requests/[requestId]` |
 | Yönetici davetleri | http://localhost:3000/staff/invitations |
 | Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
@@ -142,6 +143,12 @@ Yönetici `/staff/operations` içinde kategori için uygulanacak Normal/Yüksek 
 
 Yeni QR veya bağlı talep açılışında hedefler ve bekleme kuralı sabitlenir. Eski kayıtlar yeni hedef almaz; hedef yoksa gerçekleşen süre ve **Hedef tanımlı değil** gösterilir. Kuyruk ve detayın timing alanı sunucudaki aynı olay hesabından gelir. İlk claim süresi bir kez durur; çözümde toplam geçen süre (ilk açılıştan son çözüm veya hesap anına), çalışma aralıklarının toplamı ve hedefe sayılan süre ayrıdır. Çözüldü ile itiraz arası misafir yanıtı beklenmesi çalışma süresine eklenmez; yeniden açılan talep yeni çalışma aralığı açar ama toplam hedef sayacı sıfırlanmaz. Bekleme aralıkları yalnız bir kez düşülür; beklemeyi sayan politikada düşülmez. Tam eşitlik hedef içindedir, hesap milisaniye bazındadır. Tarihler otelin saat diliminde gösterilir. Bildirim teslimi R2.Y2.A2 kapsamındadır.
 
+### Bildirim teslimi ve gecikme
+
+Personel `/staff/notifications` kutusundan ilgili talep detayına geçer. Açılış, yönlendirme, yeniden atama ve itirazla yeniden açma olayları PostgreSQL'de kalıcı kayıttan teslim işine dönüşür; işlem geri alınmışsa olay da yoktur. İşleyici API başlangıcında ve her 30 saniyede çalışır. Tek elle tetiklenen tur: `pnpm notifications:run` (migration uygulanmış PostgreSQL gerekir). Ayrı bir gönderim servisi veya cihaz bildirimi önkoşul değildir. Tekillik iş anahtarı ve kutudaki iş/alıcı çiftindedir. Kutu kaydı ile DELIVERED aynı transaction'dadır; okundu ayrı kaydedilir. Geçici hatada 30/60/120/240 saniyelik artan aralıklarla teknik en fazla beş deneme yapılır; kalıcı hata veya sınırda FAILED görünür. Uygun aktif alıcı yoksa teslim sayılmaz. Önceki kuyruk/sahip artık geçerli değilse bekleyen iş iptal edilir.
+
+Sabitlenen hedefler ortak süre hesabıyla değerlendirilir. Tam eşik zamanındadır; üstünde ilk uyarı otelin aktif vardiya sorumlularına gider. Yönetici `/staff/operations` içinde isteğe bağlı ikinci kademe ek sayılan süreyi belirler; sonraki yeni taleplerde sabitlenir, boşsa yükseltme yoktur. İkinci eşik hedef + ek süre aşılınca aktif otel yöneticilerine gider. Öncelik, eşik, çözüm döngüsü ve alıcı tekilliği korunur. Gönderimden önce güncel şart/üyelik tekrar denetlenir; gecikmesi sona eren kayıt geçmişte kalır, aktif listede görünmez. Yönetici/vardiya sorumlusu teslim durumunu/denemeyi/hata ve sonraki deneme zamanını izler. API: `GET /staff/notifications`, `POST /staff/notifications/{id}/read`, `GET/POST /staff/notification-policy`.
+
 ### Ortam değerleri
 
 | Dosya | Değişken | Okuyan / anlamı |
@@ -169,6 +176,8 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
 | Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Bildirim işleyici (tek tur) | `pnpm notifications:run` | Migration uygulanmış PostgreSQL |
+| Bildirim işleyici birim kontrolü | `pnpm --filter @tellboss/api test:notification-worker` | Kilitli kurulum; DB gerekmez |
 | Hedef süre birim kontrolü | `pnpm --filter @tellboss/api test:request-timing` | Kilitli kurulum; DB gerekmez |
 | Talep yaşam döngüsü birim kontrolü | `pnpm --filter @tellboss/api test:request-lifecycle` | Kilitli kurulum; DB gerekmez |
 | Devir birim kontrolü | `pnpm --filter @tellboss/api test:request-handover` | Kilitli kurulum; DB gerekmez |
