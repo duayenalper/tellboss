@@ -10,6 +10,19 @@ Teknik pilot adayı (kod): `da64efb489ff19376b1598e3f13d36f41138c124`. Gerçek y
 
 G1 teknik hazırlık hazır, giriş kapısı kanıtı bekliyor. G2 ve G3 gerçek saha icrası bekliyor; tamamlanmış sayılmaz.
 
+## Sentetik cihaz provası (gerçek pilot değildir)
+
+Gerçek otel/HTTPS adresi henüz teyit edilmediyse cihaz provası için repo kökünde kilitli bağımlılıklar kurulduktan sonra:
+
+```sh
+scripts/device-rehearsal.sh start https://SANA-ATANAN-HTTPS-ADRESI/
+scripts/device-rehearsal.sh status
+```
+
+Komut yalnız `tellboss-staging-device` Compose projesi ve `tellboss_device` test DB'sini kullanır. Web 3000, API yalnız localhost 3001, PostgreSQL yalnız localhost 55439 portundadır. HTTPS adresi telefondan erişilebilir bir kök adres olmalıdır; Cloud kişisel önizlemesi oturum gerektirebilir ve gerçek pilot alan adı değildir. İlk çalıştırma özel ortam dosyasını repo dışında oluşturur; parola ve QR şifreleme anahtarı sonraki çalıştırmalarda korunur. Mevcut provanın özel dosyası farklı bir konumdaysa `TELLBOSS_DEVICE_STATE_DIR=/tmp/tellboss-device` gibi açık mutlak yol ver; eski test volume'una yeni anahtar üretme. İşleyen önizleme varken start komutunu yeniden çalıştırma. Ctrl-C yalnız uygulamaları durdurur; ardından gerekirse `scripts/device-rehearsal.sh stop-db` (aynı state dizini) ile DB'yi veri silmeden durdur.
+
+Özel state dizinindeki `staging.env` dosyasından yalnız sentetik yönetici parolasını yetkili kullanıcı alır. /staff/login → Sentetik Otel A → /staff/operations → oda 304 → Oda QR kartı. Aktif kart yoksa oluştur, varsa **Yeniden yazdır**. Adres değişirse uygulamayı durdur, yalnız `GUEST_WEB_ORIGIN` değerini özel dosyada değiştir, yeni HTTPS kökü ile başlat; aynı aktif kartı yeniden yazdır. **QR’ı yenile** eski kartı iptal eder, adres değişikliği için gerekli değildir. Fiziksel tarama, otel ve oda teyidi aşağıdaki saha kanıtına işlenir.
+
 ## Saha kanıtı teslimi
 
 | Kanıt | Uygulama ve kayıt yeri | Kabul |

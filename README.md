@@ -217,7 +217,7 @@ Tek kaynak [OpenAPI belgesi](packages/contracts/openapi.json). NestJS belgeyi `/
 
 ### Staging ve pilot ortamı
 
-Sürümlü Docker Compose dağıtımı, ayrı ortam dosyaları ve volume'lar, migration/geri dönüş adımları, /ready ve /version ile işletim uyarıları için [dağıtım sözleşmesini](docs/DEPLOYMENT.md) izle. Sentetik seed ve yerel yönetici bootstrap bu ortamlarda kapalıdır. Mevcut yerel geliştirme kurulumunu bu sürüme yükseltirken `pnpm db:start` ve `pnpm db:migrate` ile ek heartbeat tablosunu uygula; reset gerekmez.
+Sürümlü Docker Compose dağıtımı, ayrı ortam dosyaları ve volume'lar, migration/geri dönüş adımları, /ready ve /version ile işletim uyarıları için [dağıtım sözleşmesini](docs/DEPLOYMENT.md) izle. Sentetik seed ve yerel yönetici bootstrap bu ortamlarda kapalıdır. Yalnız bağımsız sentetik telefon provası için [cihaz başlatma yordamı](docs/pilot/sinirli-kullanim.md#sentetik-cihaz-provası-gerçek-pilot-değildir) bulunur. Mevcut yerel geliştirme kurulumunu bu sürüme yükseltirken `pnpm db:start` ve `pnpm db:migrate` ile ek heartbeat tablosunu uygula; reset gerekmez.
 
 ## Bir oturum nasıl başlar?
 
