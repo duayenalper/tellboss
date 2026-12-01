@@ -29,3 +29,7 @@ export type OperationCategory = components['schemas']['OperationCategory'];
 export type OperationRoute = components['schemas']['OperationRoute'];
 export type OperationSnapshot = components['schemas']['OperationSnapshot'];
 export type OperationInput = components['schemas']['OperationInput'];
+export type RoomQrSnapshot = components['schemas']['RoomQrSnapshot'];
+export type RoomQrInput = components['schemas']['RoomQrInput'];
+export type RoomQrResolveInput = components['schemas']['RoomQrResolveInput'];
+export type GuestRoomContext = components['schemas']['GuestRoomContext'];

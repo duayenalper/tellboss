@@ -24,6 +24,7 @@ pnpm install --frozen-lockfile
 cp .env.example .env
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
+pnpm room-qr:key
 pnpm db:start
 pnpm db:generate
 pnpm db:migrate
@@ -51,6 +52,8 @@ Komut Docker erişimini kontrol eder, PostgreSQL'i başlatır, sağlık kontrol�
 | Yönetici davetleri | http://localhost:3000/staff/invitations |
 | Yönetici personel üyelikleri | http://localhost:3000/staff/memberships |
 | Yönetici operasyon tanımları | http://localhost:3000/staff/operations |
+| Oda QR kartı | Operasyon ekranındaki oda satırından `/staff/operations/rooms/[roomId]/qr` |
+| Misafir oda açılışı | `/guest/room` (basılı kartın taşıdığı anahtar fragmenti ile) |
 | Davet kabulü | http://localhost:3000/staff/invite (yöneticinin paylaştığı fragment ile) |
 | API | http://127.0.0.1:3001/health |
 | OpenAPI | http://127.0.0.1:3001/openapi.json |
@@ -91,7 +94,15 @@ Davet anahtarı bağlantının fragment kısmındadır; sunucu URL'sine gönderi
 
 ### Operasyon tanımları
 
-Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekranında odaları, departmanları ve hizmet kategorilerini gerçek PostgreSQL kayıtları üzerinden oluşturur/düzenler/pasife alır. Kod/ad aynı otelde benzersizdir; pasif kayıtlar listede tutulur. Departman formunda aktif resepsiyon yedeği seçilir, kategori formunda birincil hedef seçilir. Kategori özeti etkin yönlendirmeyi gösterir; birincil hedef pasifse yedeğe düşer, geçerli yedek yoksa ayar uyarısı görünür. Tekrar seed, iki sentetik otelde 304 odası, Kat hizmetleri, Teknik servis, Resepsiyon ve örnek kategorileri ekler; mevcut adları, pasif durumları ve eşlemeleri değiştirmez. QR ve talep açma sonraki adımlara aittir.
+Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekranında odaları, departmanları ve hizmet kategorilerini gerçek PostgreSQL kayıtları üzerinden oluşturur/düzenler/pasife alır. Kod/ad aynı otelde benzersizdir; pasif kayıtlar listede tutulur. Departman formunda aktif resepsiyon yedeği seçilir, kategori formunda birincil hedef seçilir. Kategori özeti etkin yönlendirmeyi gösterir; birincil hedef pasifse yedeğe düşer, geçerli yedek yoksa ayar uyarısı görünür. Tekrar seed, iki sentetik otelde 304 odası, Kat hizmetleri, Teknik servis, Resepsiyon ve örnek kategorileri ekler; mevcut adları, pasif durumları ve eşlemeleri değiştirmez. Oda QR kartı oda satırından açılır; talep gönderme sonraki adımda bağlanır.
+
+### Oda QR kartı
+
+Mevcut yerel kurulumda migration ve `pnpm room-qr:key` çalıştırın, API'yi yeniden başlatın. Komut yalnız yerel geliştirmede API'nin Git dışında tutulan `.env` dosyasına rastgele şifreleme anahtarı oluşturur; mevcut geçerli anahtarı değiştirmez. Üretimde `ROOM_QR_ENCRYPTION_KEY` güvenli yapılandırmadan sağlanır ve yedeklenir. Anahtarı değiştirmek mevcut baskıları yeniden üretilemez yapabilir; mevcut QR doğrulaması kayıtlı özet üzerinden çalışır.
+
+`apps/web/.env.local` içindeki `GUEST_WEB_ORIGIN` basılı QR'ın web kök adresidir; web sunucusunu değişiklikten sonra yeniden başlatın. Yerel bilgisayarda `http://localhost:3000` uygundur. **Fiziksel telefonda localhost telefonun kendisidir.** Aynı yerel ağda erişilebilen geliştirme bilgisayarı adresini (ör. `http://192.168.1.10:3000`, gerçek LAN IP'nizi kullanın) veya yetkili HTTPS test adresini yapılandırın. Üretimde HTTPS origin gerekir. QR'ı ağdan erişilebildiğini doğrulamadan fiziksel baskıya vermeyin.
+
+Yönetici oda satırından **Oda QR kartı / önizleme** açar. Aktif oda için kart oluşturabilir; önizleme, yenileme sayfası ve **Yeniden yazdır** aynı anahtarı kullanır. **QR’ı yenile** eski anahtarı hemen iptal edip yeni kart üretir; eski baskıyı kaldırın. **İptal et** kartı geçersiz kılar. Oda pasifleştirilirse kart da iptal edilir; yeniden etkinleştirmede yeni kart oluşturulur. Baskıda yalnız otel/oda, QR ve TR/EN yönerge yer alır. Misafir oturum açmadan yalnız doğrulanmış oda bağlamını görür; eski veya tanınmayan kartta resepsiyon yönergesi gösterilir. Talep kaydı ve tek-talep takip anahtarı farklı sonraki paketlerdir.
 
 ### Ortam değerleri
 
@@ -102,6 +113,8 @@ Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekran�
 | `apps/api/.env` | `API_PORT` | NestJS / dinleme portu (varsayılan 3001) |
 | `apps/api/.env` | `DATABASE_URL` | Prisma / PostgreSQL bağlantısı; API sorgusu, migration ve seed |
 | `apps/api/.env` | `NODE_ENV`, `LOCAL_DEMO_ENABLED` | API / yalnız `development` ve `true` değerleri ile dev betiğinin açık süreç argümanı birlikte sağlanırsa sentetik kullanıcı etkinleşir |
+| `apps/api/.env` | `ROOM_QR_ENCRYPTION_KEY` | API / 32 rastgele baytın 64 hex gösterimi; yetkili tekrar baskı için şifreleme, tarayıcıya aktarılmaz |
+| `apps/web/.env.local` | `GUEST_WEB_ORIGIN` | Next.js sunucusu / QR içindeki misafir web origin adresi |
 | `apps/web/.env.local` | `API_URL` | Next.js sunucusu / sağlık ve üyelik kapsamlı otel sorgusu hedefi |
 
 API veya PostgreSQL portunu değiştirirseniz diğer dosyadaki ilgili URL'yi de uyarlayın. Var olan PostgreSQL volume'unda ilk kurulum kullanıcı/parola değerlerini değiştirmek veritabanındaki hesapları otomatik değiştirmez. Veritabanı bilgisi web ortamına veya `NEXT_PUBLIC_*` alanına konmaz.
@@ -116,6 +129,8 @@ Sentetik kullanıcı A yalnız Sentetik Otel A'ya, kullanıcı B ise Sentetik Ot
 | Güvenli durdurma | `Ctrl+C`, ardından `pnpm dev:stop` | Geliştirme süreçleri / Docker |
 | Belge FAST kontrolü | `pnpm check:fast -- docs` | Git, Node.js, pnpm; DB gerekmez |
 | Web veya API FAST kontrolü | `pnpm check:fast -- web` / `pnpm check:fast -- api` | Kilitli bağımlılık kurulumu; DB gerekmez |
+| Yerel QR şifreleme anahtarı | `pnpm room-qr:key` | Yerel API .env dosyası, mevcut anahtar korunur |
+| Oda QR birim kontrolü | `pnpm --filter @tellboss/api test:room-qr` | Kilitli kurulum; DB gerekmez |
 | Yönlendirme birim kontrolü | `pnpm --filter @tellboss/api test:routing` | Kilitli kurulum; DB gerekmez |
 | Personel izin politikası birim kontrolü | `pnpm --filter @tellboss/api test:policy` | Kilitli kurulum; DB gerekmez |
 | Ortak sözleşme FAST kontrolü | `pnpm check:fast -- contracts` | Kilitli kurulum; iki tüketicinin tip kontrolü |

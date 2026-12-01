@@ -14,6 +14,13 @@ Bu belge otellerin, personelin ve misafirlerin erişim sınırları için planla
 
 Liste, tek kayıt, yazma, rapor, dışa aktarım ve arka plan işi aynı otel sınırını uygular. Otel, oda, talep, kuyruk ve personel arasındaki ilişkiyi sunucu ile veri katmanı birlikte korur. Takip görünümü, iç not ve personel detaylarından bağımsız bir yanıt sözleşmesi kullanır.
 
+## Odaya özel QR anahtarı (R1.Y2.A2)
+
+- QR, tahmin edilemeyen 32 bayt rastgele anahtarı yapılandırılmış misafir web origin'inin fragmentinde taşır. Fragment HTTP URL'sine/loglara gönderilmez; çözümleme POST gövdesiyle yapılır. Oda QR'ı bir giriş hesabı veya takip anahtarı değildir.
+- API tekil anahtar özetinden iptal edilmemiş kartı ve aktif odayı çözer. Oda/otel bileşik yabancı anahtarından gelir; public cevap yalnız otel adı, oda etiketi ve CREATE_REQUEST bağlamıdır. Oda geçmişi, talep takip değeri, personel ve iç kimlikler verilmez. Tanınmayan, iptal edilmiş veya pasif oda kartında otel bilgisi vermeden resepsiyon yönergesi gösterilir.
+- Yetkili yönetici işlemleri, aynı seçili aktif üyelik ve operations.manage otel sınırı içindedir. Tek aktif kart veritabanı kısmi benzersizlik kısıtıyla korunur. Önizleme/yeniden baskı salt okunur; gerek duyulan ham değer sunucu yapılandırma anahtarıyla AES-GCM şifreli saklanır ve yalnız yetkili baskıya çözülür. Yenileme eski kart iptali ve yeni kart oluşturmayı aynı DB işleminde yapar; oda pasifleştirmesi aktif kartı iptal eder. Anahtarlar loglanmaz.
+- R1.Y3.A1 kayıt oluştururken [resolveRoomQr](../apps/api/src/room-qr-resolution.ts) işlevini aynı yazma transaction'ında yeniden çağıracak; ekrandaki doğrulanmış bağlama tek başına güvenmeyecek. R1.Y3.A2 tek-talep takip anahtarı farklı yaşam döngüsüdür, oda QR yenilemesi onu değiştirmez. Fiziksel baskı/telefon taraması R3-FINAL pilot girişinde doğrulanır.
+
 ## Personel kimliği ve oturumu (R1.Y1.A1)
 
 - Hesap benzersiz normalize edilmiş e-postaya bağlıdır; parola yalnız ayrı rastgele salt ile scrypt özeti olarak saklanır. R0 sentetik demo kimlikleri giriş hesabı değildir.

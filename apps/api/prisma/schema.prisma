@@ -94,6 +94,7 @@ model Room {
   codeKey String
   active Boolean @default(true)
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  qrKeys RoomQr[]
 
   @@unique([hotelId, codeKey])
   @@unique([hotelId, id])
@@ -130,4 +131,17 @@ model Category {
   @@unique([hotelId, nameKey])
   @@unique([hotelId, id])
   @@index([hotelId, active])
+}
+
+model RoomQr {
+  id String @id @default(cuid())
+  hotelId String
+  roomId String
+  keyHash String @unique
+  encryptedKey String
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  room Room @relation(fields: [hotelId, roomId], references: [hotelId, id], onDelete: Restrict)
+
+  @@index([hotelId, roomId, revokedAt])
 }

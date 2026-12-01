@@ -13,7 +13,8 @@
     "db:seed": "ts-node prisma/seed.ts",
     "staff:bootstrap": "ts-node prisma/bootstrap-staff.ts",
     "test:policy": "ts-node test/staff-policy.test.ts",
-    "test:routing": "ts-node test/operation-routing.test.ts"
+    "test:routing": "ts-node test/operation-routing.test.ts",
+    "test:room-qr": "ts-node test/room-qr.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

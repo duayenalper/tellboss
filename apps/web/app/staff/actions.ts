@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind } from '@tellboss/contracts';
+import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind, RoomQrInput, RoomQrSnapshot } from '@tellboss/contracts';
 import { staffApi, sessionCookie } from './api';
 import { errorMessage, type ActionState } from './messages';
 
@@ -113,4 +113,19 @@ export async function saveOperationAction(_: ActionState, form: FormData): Promi
   if (!result.ok) return result.code === 'INVALID_INPUT' ? { message: 'Ad/kod ve durum bilgilerini kontrol edin.' } : managementError(result.code);
   refreshStaff();
   return { saved: true };
+}
+
+export async function changeRoomQrAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const roomId = text(form, 'roomId');
+  const action = text(form, 'action');
+  if (!roomId || roomId.length > 128 || !['create', 'rotate', 'revoke'].includes(action)) return error('INVALID_INPUT');
+  const input: RoomQrInput = { hotelId: text(form, 'hotelId'), action: action as RoomQrInput['action'] };
+  const result = await staffApi<RoomQrSnapshot>('rooms/' + encodeURIComponent(roomId) + '/qr', { method: 'POST', body: input });
+  if (!result.ok) return managementError(result.code);
+  const path = '/staff/operations/rooms/' + encodeURIComponent(roomId) + '/qr';
+  revalidatePath(path);
+  revalidatePath('/staff/operations');
+  return { qrMessage: action === 'rotate' ? 'Eski QR iptal edildi; yeni kart etkin. Yeniden yazdırıp eski baskıyı kaldırın.'
+    : action === 'revoke' ? 'Kart iptal edildi; eski baskı artık oda açılışı sağlamaz.'
+    : 'Aktif kart hazır. Önizleme ve tekrar baskı anahtarı değiştirmez.' };
 }

@@ -23,7 +23,10 @@ const messages: Record<string, string> = {
   CATEGORY_NAME_EXISTS: 'Bu otelde bu kategori adı zaten kayıtlı. Kategori adını değiştirin.',
   DEPARTMENT_INVALID: 'Seçilen departman bu otelde etkin ve geçerli değil. Departmanı yeniden seçin.',
   OPERATION_NOT_FOUND: 'Bu otelde operasyon kaydı bulunamadı.',
+  ROOM_INACTIVE: 'Oda pasif. QR oluşturmak için önce odayı etkinleştirin.',
+  QR_NOT_ACTIVE: 'Aktif kart bulunamadı. Yeni kart oluşturun.',
+  QR_CONFIG_REQUIRED: 'QR şifreleme anahtarı yapılandırılmadı. Yönetici kurulum adımlarını kontrol edin.',
   DATABASE_UNAVAILABLE: 'İşlem şu anda gerçekleştirilemedi. Bağlantınızı kontrol edip yeniden deneyin.',
 };
 export const errorMessage = (code: string) => messages[code] ?? messages.DATABASE_UNAVAILABLE;
-export type ActionState = { message?: string; link?: string; accepted?: boolean; deactivated?: boolean; saved?: boolean };
+export type ActionState = { message?: string; link?: string; accepted?: boolean; deactivated?: boolean; saved?: boolean; qrMessage?: string };

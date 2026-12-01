@@ -57,8 +57,10 @@ export class OperationsService {
         const duplicate = await db.room.findFirst({ where: { hotelId, codeKey: key, ...(id ? { id: { not: id } } : {}) }, select: { id: true } });
         if (duplicate) fail('ROOM_CODE_EXISTS', 409);
         const data = { code: label, codeKey: key, active };
-        if (id) await db.room.update({ where: { hotelId_id: { hotelId, id } }, data });
-        else await db.room.create({ data: { hotelId, ...data } });
+        if (id) {
+          await db.room.update({ where: { hotelId_id: { hotelId, id } }, data });
+          if (!active) await db.roomQr.updateMany({ where: { hotelId, roomId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+        } else await db.room.create({ data: { hotelId, ...data } });
       } else if (resource === 'departments') {
         if (id && !await db.department.findFirst({ where: { hotelId, id }, select: { id: true } })) fail('OPERATION_NOT_FOUND', 404);
         const duplicate = await db.department.findFirst({ where: { hotelId, nameKey: key, ...(id ? { id: { not: id } } : {}) }, select: { id: true } });

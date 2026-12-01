@@ -243,6 +243,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/rooms/{roomId}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mevcut aktif oda kartını değiştirmeden oku */
+        get: operations["staffRoomQr"];
+        put?: never;
+        /** Oda kartı oluştur, yenile veya iptal et */
+        post: operations["staffChangeRoomQr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guest/room-context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Oda QR anahtarından yalnız misafir talep açılış bağlamını çöz */
+        post: operations["resolveGuestRoomQr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -384,6 +419,34 @@ export interface components {
             isReception?: boolean;
             /** @description Kategori için aynı oteldeki birincil hedef veya null. Mevcut pasif eşleme korunabilir. */
             primaryDepartmentId?: string | null;
+        };
+        RoomQrCard: {
+            /** @description Yalnız yetkili kart önizlemesinde tekrar basım için; eksik şifreleme yapılandırmasında null. */
+            key: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RoomQrSnapshot: {
+            roomId: string;
+            hotelName: string;
+            roomCode: string;
+            roomActive: boolean;
+            keyConfigured: boolean;
+            activeCard: components["schemas"]["RoomQrCard"] | null;
+        };
+        RoomQrInput: {
+            hotelId: string;
+            /** @enum {string} */
+            action: "create" | "rotate" | "revoke";
+        };
+        RoomQrResolveInput: {
+            key: string;
+        };
+        GuestRoomContext: {
+            hotelName: string;
+            roomCode: string;
+            /** @enum {string} */
+            context: "CREATE_REQUEST";
         };
     };
     responses: never;
@@ -1396,6 +1459,236 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         code: "ROOM_CODE_EXISTS" | "DEPARTMENT_NAME_EXISTS" | "CATEGORY_NAME_EXISTS";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    staffRoomQr: {
+        parameters: {
+            query: {
+                hotelId: string;
+            };
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Yetkili oda kartı bağlamı */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomQrSnapshot"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "ADMIN_REQUIRED" | "HOTEL_ACCESS_DENIED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "OPERATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE" | "QR_CONFIG_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    staffChangeRoomQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomQrInput"];
+            };
+        };
+        responses: {
+            /** @description Yetkili oda kartı bağlamı */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomQrSnapshot"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "INVALID_INPUT";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "HOTEL_NOT_SELECTED" | "ADMIN_REQUIRED" | "HOTEL_ACCESS_DENIED";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "OPERATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "ROOM_INACTIVE" | "QR_NOT_ACTIVE";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "DATABASE_UNAVAILABLE" | "QR_CONFIG_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    resolveGuestRoomQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomQrResolveInput"];
+            };
+        };
+        responses: {
+            /** @description Aktif oda QR bağlamı */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestRoomContext"];
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "QR_INVALID";
+                    };
+                };
+            };
+            /** @description İşlem gerçekleştirilemedi */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "QR_UNAVAILABLE";
                     };
                 };
             };

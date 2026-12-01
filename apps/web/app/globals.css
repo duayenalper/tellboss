@@ -104,3 +104,17 @@ button:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opaci
 .staff-invite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
 .staff-invite-row { border: 1px solid var(--line); border-radius: .7rem; padding: .9rem; }
 .staff-invite-row p { margin: .45rem 0; }
+
+/* The same card is used in preview and print; no management controls print. */
+.room-qr-card { text-align: center; background: #fff; color: #111; border: 1px solid var(--line); border-radius: .7rem; padding: 1.5rem; margin-bottom: 1rem; }
+.room-qr-label { font-weight: 750; font-size: 1.25rem; }
+.room-qr-image { display: block; width: min(100%, 19rem); height: auto; margin: .5rem auto 1rem; image-rendering: pixelated; }
+.qr-action-row { display: grid; gap: .75rem; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: .75rem; }
+@media (max-width: 390px) { .qr-action-row { grid-template-columns: minmax(0,1fr); } }
+@media print {
+  body:has(.qr-page) { background: #fff; color: #000; }
+  .qr-page .qr-management { display: none !important; }
+  .qr-page { width: 100%; max-width: none; padding: 0; margin: 0; }
+  .qr-page #room-qr-print { width: 90mm; max-width: 100%; padding: 5mm; margin: 0 auto; border: 1px solid #444; border-radius: 0; break-inside: avoid; box-shadow: none; }
+  .qr-page .room-qr-image { width: 62mm; max-width: 100%; height: auto; }
+}

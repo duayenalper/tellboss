@@ -8,9 +8,11 @@ import { StaffController } from './staff.controller';
 import { StaffService } from './staff.service';
 import { OperationsService } from './operations.service';
 import { OperationsController } from './operations.controller';
+import { RoomQrService } from './room-qr.service';
+import { RoomQrController } from './room-qr.controller';
 
 @Module({
-  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController],
-  providers: [PrismaService, HotelScopeService, StaffService, OperationsService],
+  controllers: [HealthController, DemoHotelController, OpenApiController, StaffController, OperationsController, RoomQrController],
+  providers: [PrismaService, HotelScopeService, StaffService, OperationsService, RoomQrService],
 })
 export class AppModule {}
