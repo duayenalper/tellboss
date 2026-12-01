@@ -4,6 +4,7 @@ import { loadEnvFile } from 'node:process';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { normalizedEmail } from './staff-credentials';
 import { endHotelAccess } from './hotel-lifecycle';
+import { supportOperator } from './support';
 
 function privatePath(file:string){
  const root=realpathSync(resolve(__dirname,'../../..')), path=resolve(file);
@@ -17,6 +18,11 @@ async function main(){
  const [action,hotelId,operatorEmail,reason,value]=process.argv.slice(2).filter(x=>x!=='--');
  const prisma=new PrismaClient();
  try{
+  if(['support-list','support-policy','support-open','support-update'].includes(action)){
+   if(!hotelId||!normalizedEmail(operatorEmail))throw new Error('Otel ve işletmeci gerekli.');
+   const input=action==='support-list'?null:JSON.parse(readFileSync(privatePath(reason),'utf8'));
+   console.log(JSON.stringify(await supportOperator(prisma,action,hotelId,operatorEmail,input)));return;
+  }
   if(action==='reconcile'){
    // Explicitly reviewed external closure ledger, in quarantined restored DB only.
    if(hotelId!=='--reviewed' || !operatorEmail)throw new Error('reconcile --reviewed MUTLAK_DEFTER');

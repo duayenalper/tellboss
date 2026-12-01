@@ -87,3 +87,5 @@ export type PilotReport = paths['/staff/pilot-report']['post']['responses'][200]
 export type HotelManagement = paths['/staff/hotel-management']['get']['responses'][200]['content']['application/json'];
 
 export type CommercialOfferView = paths['/commercial/offer']['post']['responses'][200]['content']['application/json'];
+
+export type SupportView = paths['/staff/hotel-management/support']['get']['responses'][200]['content']['application/json'];

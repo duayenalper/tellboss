@@ -12,7 +12,7 @@ export default async function Management({searchParams}:{searchParams:Promise<{r
  if(!result.ok)return <main className="demo-shell"><Link href="/staff">Personel alanı</Link><p role="alert">Otel yönetim bilgisi alınamadı.</p></main>;
  const h=result.value,q=await searchParams;
  const display=(date:string|null)=>date?new Date(date).toLocaleString('tr-TR',{timeZone:'UTC'})+' UTC':'Belirlenmedi';
- return <main className="demo-shell home-shell"><Link href="/staff">Personel alanı</Link><h1>Müşteri ve otel yönetimi</h1><h2>{h.name}</h2>
+ return <main className="demo-shell home-shell"><Link href="/staff">Personel alanı</Link><h1>Müşteri ve otel yönetimi</h1><h2>{h.name}</h2><p><Link href="/staff/hotel-management/support">Destek ve müdahale kayıtları</Link></p>
  {q.result&&<p role="status">{q.result==='ok'?'İşlem kaydedildi.':q.result==='export-failed'?'Veri aktarımı başarısız; yeniden deneyin.':'İşlem tamamlanamadı. Yetki ve girdileri kontrol edin.'}</p>}
  <section className="panel"><h3>Hizmet ve kapanış durumu</h3><p>Paket: {h.servicePackage??'Tanımlanmadı'}</p><p>Durum: {h.accessEndedAt?'Erişim sona erdi':h.closureRequestedAt?'Kapanış talebi bekliyor':'Aktif'}</p>
  <p>Kapanış isteği: {display(h.closureRequestedAt)}</p><p>Son veri aktarımı hazırlığı: {display(h.exportPreparedAt)}</p><p>Veri teslim teyidi: {display(h.deliveryConfirmedAt)}</p><p>Erişim bitişi: {display(h.accessEndedAt)}</p><p>Planlanan silme: {display(h.plannedDeletionAt)}</p>

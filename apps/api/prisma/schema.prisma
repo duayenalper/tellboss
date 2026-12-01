@@ -30,6 +30,8 @@ model Hotel {
   costs HotelCost[]
   agreements ServiceAgreement[]
   servicePeriods ServicePeriod[]
+  supportPolicy SupportPolicy?
+  supportCases SupportCase[]
   escalationDelayMinutes Int?
   memberships Membership[]
   invitations StaffInvitation[]
@@ -523,4 +525,67 @@ model PaymentConfirmation {
   state String
   reviewReason String?
   period ServicePeriod @relation(fields:[hotelId,periodId],references:[hotelId,id],onDelete:Restrict)
+}
+
+model SupportPolicy {
+  hotelId String @id
+  owner String?
+  scope String?
+  channel String?
+  hours String?
+  priorities String?
+  approved Boolean @default(false)
+  updatedBy String
+  updatedAt DateTime @updatedAt
+  hotel Hotel @relation(fields:[hotelId],references:[id],onDelete:Restrict)
+}
+
+model SupportCase {
+  id String @id @default(cuid())
+  hotelId String
+  openingKey String
+  openingHash String
+  kind String
+  impact String
+  priority String
+  owner String?
+  state String @default("OPEN")
+  version Int @default(0)
+  classification String?
+  createdBy String
+  createdAt DateTime @default(now())
+  hotel Hotel @relation(fields:[hotelId],references:[id],onDelete:Restrict)
+  events SupportEvent[]
+  development SupportDevelopment?
+  @@unique([hotelId,openingKey])
+  @@unique([hotelId,id])
+}
+
+model SupportEvent {
+  id String @id @default(cuid())
+  hotelId String
+  caseId String
+  operationKey String
+  payloadHash String
+  kind String
+  actorUserId String
+  actorKind String
+  summary String
+  internalNote String?
+  version Int
+  occurredAt DateTime @default(now())
+  incident SupportCase @relation(fields:[hotelId,caseId],references:[hotelId,id],onDelete:Restrict)
+  @@unique([caseId,operationKey])
+  @@unique([caseId,version])
+}
+
+model SupportDevelopment {
+  id String @id @default(cuid())
+  hotelId String
+  caseId String @unique
+  reason String
+  createdBy String
+  createdAt DateTime @default(now())
+  incident SupportCase @relation(fields:[hotelId,caseId],references:[hotelId,id],onDelete:Restrict)
+  @@unique([hotelId,caseId])
 }

@@ -90,3 +90,5 @@ R4.Y1.A2 erişimin sona ermesi seçili otel üyeliği ve QR/takip çözümlemesi
 R4.Y2.A1 ticari teklifler otel oturumuna bağlı olmayan özel rastgele bağlantı ve hedef e-posta ile sınırlıdır. İşletmeci shell erişimi ticari kayıtları yönetir; iç maliyet ve alıcı listesi açık API’ye çıkmaz. [Teklif sözleşmesi](COMMERCIAL-OFFER.md).
 
 R4.Y2.A2 ödeme referansı ve teyit aktörü yalnız yetkili işletim alanında tutulur. Otel yönetim görünümü seçili otelin özet ödeme/hizmet durumuyla sınırlıdır; açık teklif API'sine tahsilat ve iç maliyet eklenmez. [Manuel tahsilat](MANUAL-BILLING.md).
+
+R4.Y3.A1 destek kayıtları seçili otelin yönetici yetkisiyle sınırlıdır; işletmeci iç notu, işlem anahtarları ve denetim kimliği müşteri API yanıtında seçilmez. [Destek operasyonu](SUPPORT-OPERATIONS.md).
