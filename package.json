@@ -26,7 +26,8 @@
     "notifications:run": "pnpm --filter @tellboss/api notifications:run",
     "ops:check": "pnpm --filter @tellboss/api ops:check",
     "hotel:setup": "pnpm --filter @tellboss/api hotel:setup",
-    "hotel:manage": "pnpm --filter @tellboss/api hotel:manage"
+    "hotel:manage": "pnpm --filter @tellboss/api hotel:manage",
+    "commercial:manage": "pnpm --filter @tellboss/api commercial:manage"
   },
   "devDependencies": {
     "concurrently": "10.0.7",

@@ -1,0 +1,13 @@
+'use client';
+import { useEffect,useState } from 'react';
+import type { CommercialOfferView } from '@tellboss/contracts';
+const labels:Record<string,string>={scope:'Hizmet kapsamı',installation:'Kurulum',supportChannel:'Destek kanalı',supportHours:'Destek saatleri',period:'Dönem',unit:'Ücretlendirme birimi',setupAmount:'Tek seferlik kurulum bedeli',recurringAmount:'Dönemsel bedel',currency:'Para birimi',validUntil:'Geçerlilik sonu (UTC)'};
+async function post(action:string,body:unknown){return fetch('/commercial/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});}
+export default function OfferView(){
+ const [key,setKey]=useState(''),[offer,setOffer]=useState<CommercialOfferView|null>(null),[message,setMessage]=useState('Teklif yükleniyor…'),[busy,setBusy]=useState(false);
+ useEffect(()=>{const token=location.hash.slice(1);setKey(token);if(!token){setMessage('Yetkili teklif bağlantısı gerekli.');return;}let active=true;post('offer',{key:token}).then(async r=>{if(!active)return;if(r.ok){setOffer(await r.json());setMessage('');}else setMessage('Teklif kullanılamıyor veya süresi dolmuş.');}).catch(()=>{if(active)setMessage('Teklif yüklenemedi.');});return()=>{active=false;};},[]);
+ return <main className="demo-shell guest-shell"><h1>Tellboss hizmet teklifi</h1>{message&&<p role="status">{message}</p>}{offer&&<section className="panel"><h2>{offer.hotelName} · Sürüm {offer.version}</h2><dl>{Object.entries(labels).map(([k,label])=><div key={k}><dt>{label}</dt><dd>{offer.terms[k as keyof typeof offer.terms]}</dd></div>)}</dl>
+ {offer.acceptedAt?<p>Bu teklif kabul edildi: {offer.acceptedAt}</p>:<form onSubmit={async e=>{e.preventDefault();setBusy(true);const f=new FormData(e.currentTarget);try{const r=await post('accept',{key,email:f.get('email'),name:f.get('name'),authorized:f.get('authorized')==='on'});if(r.ok){const result=await r.json();setOffer({...offer,acceptedAt:result.acceptedAt});setMessage('Teklif kabul kaydı oluşturuldu.');}else setMessage('Kabul gerçekleştirilemedi; güncel teklif ve yetkili e-postayı kontrol edin.');}catch{setMessage('Kabul tamamlanamadı, yeniden deneyin.');}finally{setBusy(false);}}}>
+ <label htmlFor="name">Yetkili adı</label><input id="name" name="name" required maxLength={150}/><label htmlFor="email">Davet edilen iş e-postası</label><input id="email" name="email" type="email" required maxLength={254}/><label><input type="checkbox" name="authorized" required/> Otel adına yetkiliyim ve bu sürümün fiyat ve koşullarını kabul ediyorum.</label><button disabled={busy}>{busy?'Kaydediliyor…':'Teklifi kabul et'}</button></form>}
+ <p>Bu kabul, ödeme veya hizmet etkinleştirmesi oluşturmaz.</p></section>}</main>;
+}

@@ -27,6 +27,7 @@ model Hotel {
   accessEndedAt DateTime?
   plannedDeletionAt DateTime?
   managementEvents HotelManagementEvent[]
+  costs HotelCost[]
   escalationDelayMinutes Int?
   memberships Membership[]
   invitations StaffInvitation[]
@@ -428,4 +429,41 @@ model HotelManagementEvent {
   occurredAt DateTime @default(now())
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   @@index([hotelId, occurredAt])
+}
+
+model DemoLead {
+  id String @id @default(cuid())
+  hotelName String
+  contactName String
+  email String
+  createdAt DateTime @default(now())
+  offers CommercialOffer[]
+}
+
+model CommercialOffer {
+  id String @id @default(cuid())
+  leadId String
+  version Int
+  terms Json
+  state String @default("DRAFT")
+  keyHash String? @unique
+  recipientEmail String?
+  publishedAt DateTime?
+  acceptedAt DateTime?
+  acceptedBy String?
+  createdBy String
+  createdAt DateTime @default(now())
+  lead DemoLead @relation(fields:[leadId],references:[id],onDelete:Restrict)
+  @@unique([leadId,version])
+}
+
+model HotelCost {
+  hotelId String
+  period String
+  currency String
+  values Json
+  recordedBy String
+  hotel Hotel @relation(fields:[hotelId],references:[id],onDelete:Restrict)
+  updatedAt DateTime @updatedAt
+  @@id([hotelId,period])
 }

@@ -86,3 +86,5 @@ FAST aşamasında işlevsel kanıtlar ilgili FINAL'a kaydedilir. Kapanış kapsa
 R4.Y1.A1 otel oluşturma bir işletim shell komutudur; otel yöneticisinin API oturumu platform çapında otel oluşturma yetkisi vermez. İlk yönetici daveti hedef e-posta ve yeni otelle sınırlıdır; işletmeci denetim kimliği yeni otel üyeliğine dönüşmez. Davet anahtarı yalnız özel 0600 çıktı dosyasında, repodan ve loglardan ayrı tutulur. Ayrıntılar [otel kurulumunda](HOTEL-SETUP.md).
 
 R4.Y1.A2 erişimin sona ermesi seçili otel üyeliği ve QR/takip çözümlemesinde sunucuda denetlenir; geçerli başka otel üyeliği korunur. Kapanış ve ayrı defter uzlaştırması [müşteri ayrılışı](HOTEL-OFFBOARDING.md) içinde tanımlıdır.
+
+R4.Y2.A1 ticari teklifler otel oturumuna bağlı olmayan özel rastgele bağlantı ve hedef e-posta ile sınırlıdır. İşletmeci shell erişimi ticari kayıtları yönetir; iç maliyet ve alıcı listesi açık API’ye çıkmaz. [Teklif sözleşmesi](COMMERCIAL-OFFER.md).

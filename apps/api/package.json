@@ -28,7 +28,8 @@
     "test:manager": "ts-node test/manager.test.ts",
     "ops:check": "node dist/ops-check.js",
     "hotel:setup": "node dist/run-hotel-setup.js",
-    "hotel:manage": "node dist/run-hotel-management.js"
+    "hotel:manage": "node dist/run-hotel-management.js",
+    "commercial:manage": "node dist/run-commercial.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

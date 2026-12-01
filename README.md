@@ -223,6 +223,10 @@ Yetkili işletmeci için `pnpm hotel:setup` komutu, ilk yönetici daveti, varsay
 
 Yetkili otel yönetimi /staff/hotel-management ve işletmeci `pnpm hotel:manage` işlemleri [ayrılış sözleşmesinde](docs/HOTEL-OFFBOARDING.md) belgelenir.
 
+### Ticari teklif
+
+Tanıtım, demo ve teklif sürümü ile işletmeci `pnpm commercial:manage` komutları [ticari teklif sözleşmesinde](docs/COMMERCIAL-OFFER.md) yer alır.
+
 ### Staging ve pilot ortamı
 
 Sürümlü Docker Compose dağıtımı, ayrı ortam dosyaları ve volume'lar, migration/geri dönüş adımları, /ready ve /version ile işletim uyarıları için [dağıtım sözleşmesini](docs/DEPLOYMENT.md) izle. Sentetik seed ve yerel yönetici bootstrap bu ortamlarda kapalıdır. Yalnız bağımsız sentetik telefon provası için [cihaz başlatma yordamı](docs/pilot/sinirli-kullanim.md#sentetik-cihaz-provası-gerçek-pilot-değildir) bulunur. Mevcut yerel geliştirme kurulumunu bu sürüme yükseltirken `pnpm db:start` ve `pnpm db:migrate` ile ek heartbeat tablosunu uygula; reset gerekmez.

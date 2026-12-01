@@ -58,7 +58,7 @@ export default async function Home() {
       if (result.ok) ready = await result.json() as ReadinessResponse;
     } catch { /* Dependency unavailable. */ }
     const sameRelease = ready?.release === (process.env.BUILT_RELEASE_SHA ?? process.env.RELEASE_SHA) && ready?.environment === process.env.APP_ENV;
-    return <main className="demo-shell home-shell"><h1>Tellboss 2.0</h1>
+    return <main className="demo-shell home-shell"><h1>Tellboss 2.0</h1><p><Link href="/commercial">Oteliniz için Tellboss · Demo ve teklif</Link></p>
       <p>Ortam: {process.env.APP_ENV}</p>
       <p>Sürüm: {process.env.BUILT_RELEASE_SHA ?? process.env.RELEASE_SHA}</p>
       <p>API ve PostgreSQL: {ready?.status === 'ready' && sameRelease ? 'Hazır' : 'Hazır değil veya sürüm uyuşmuyor'}</p>
@@ -68,7 +68,7 @@ export default async function Home() {
   const [health, demo] = await Promise.all([getHealth(), getDemoHotel()]);
   return (
     <main className="demo-shell home-shell">
-      <h1>Tellboss 2.0</h1>
+      <h1>Tellboss 2.0</h1><p><Link href="/commercial">Oteliniz için Tellboss · Demo ve teklif</Link></p>
       <p>Geliştirme ortamı</p>
       <p><Link href="/staff">Personel girişi ve otel seçimi</Link></p>
       <p>API: {health ? 'Yanıt veriyor' : 'Ulaşılamıyor veya geçersiz yanıt'}</p>
