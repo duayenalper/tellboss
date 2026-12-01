@@ -8,7 +8,7 @@ const admin: PolicyMembership = {
 
 test('active hotel membership determines current management permissions', () => {
   assert.deepEqual(permissionsFor(admin), [
-    'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate', 'operations.manage', 'requests.read',
+    'invitations.read', 'invitations.create', 'invitations.renew', 'memberships.read', 'memberships.deactivate', 'operations.manage', 'requests.read', 'reports.read',
   ]);
   assert.equal(scopeFor(admin, 'memberships.deactivate')?.hotelId, 'hotel-a');
   const other: PolicyMembership = { ...admin, hotelId: 'hotel-b', role: 'RECEPTION' };

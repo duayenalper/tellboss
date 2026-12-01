@@ -5598,6 +5598,332 @@
           }
         }
       }
+    },
+    "/staff/manager/snapshot": {
+      "post": {
+        "operationId": "createManagerSnapshot",
+        "summary": "Otel yetkili kayıt kümesinden anlık/dönemsel sayaç fotoğrafı",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hotelId": {
+                    "type": "string"
+                  },
+                  "day": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "hotelId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sayaçlar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SNAPSHOT_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/manager/drilldown": {
+      "get": {
+        "operationId": "managerDrilldown",
+        "summary": "Aynı fotoğrafta seçilen kayıtlar",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "snapshotId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ManagerMetric"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtreli kayıtlar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerDrilldown"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "HOTEL_ACCESS_DENIED",
+                        "ADMIN_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SNAPSHOT_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5942,7 +6268,8 @@
           "requests.reassign",
           "requests.wait",
           "requests.resume",
-          "requests.openReception"
+          "requests.openReception",
+          "reports.read"
         ]
       },
       "StaffMember": {
@@ -7894,6 +8221,114 @@
           "requestId",
           "openedAt",
           "tracking"
+        ],
+        "additionalProperties": false
+      },
+      "ManagerMetric": {
+        "type": "string",
+        "enum": [
+          "open",
+          "late",
+          "opened"
+        ]
+      },
+      "ManagerCountGroup": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string"
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "late": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "opened": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "departmentId",
+          "departmentName",
+          "open",
+          "late",
+          "opened"
+        ],
+        "additionalProperties": false
+      },
+      "ManagerSnapshot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "day": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagerCountGroup"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "evaluatedAt",
+          "day",
+          "timeZone",
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "ManagerDrilldown": {
+        "type": "object",
+        "properties": {
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "day": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ManagerMetric"
+          },
+          "departmentName": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffRequestRow"
+            }
+          }
+        },
+        "required": [
+          "evaluatedAt",
+          "day",
+          "timeZone",
+          "metric",
+          "departmentName",
+          "rows"
         ],
         "additionalProperties": false
       }

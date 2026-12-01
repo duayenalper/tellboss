@@ -73,3 +73,7 @@ export type NotificationPolicyInput = components['schemas']['NotificationPolicyI
 export type ReceptionOptions = components['schemas']['ReceptionOptions'];
 export type ReceptionRequestInput = components['schemas']['ReceptionRequestInput'];
 export type ReceptionRequestReceipt = components['schemas']['ReceptionRequestReceipt'];
+
+export type ManagerSnapshot = components['schemas']['ManagerSnapshot'];
+export type ManagerDrilldown = components['schemas']['ManagerDrilldown'];
+export type ManagerMetric = components['schemas']['ManagerMetric'];

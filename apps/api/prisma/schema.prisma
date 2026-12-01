@@ -55,6 +55,7 @@ model Membership {
   openedRequests Request[] @relation("RequestOpener")
   requestEvents RequestEvent[]
   notifications NotificationInbox[]
+  managerSnapshots ManagerSnapshot[]
 
   @@id([userId, hotelId])
   @@index([hotelId, active])
@@ -357,4 +358,17 @@ model NotificationInbox {
   recipient Membership @relation(fields: [recipientUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   @@unique([jobId, recipientUserId])
   @@index([hotelId, recipientUserId, deliveredAt])
+}
+
+model ManagerSnapshot {
+  id String @id @default(cuid())
+  hotelId String
+  userId String
+  evaluatedAt DateTime
+  expiresAt DateTime
+  day String
+  timeZone String
+  groups Json
+  member Membership @relation(fields: [userId, hotelId], references: [userId, hotelId], onDelete: Restrict)
+  @@index([hotelId, userId, expiresAt])
 }

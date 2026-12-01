@@ -92,6 +92,7 @@ export default function Queue({ hotelId, hotelName, userId, canOpenReception, ca
     <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön / Otel değiştir</Link>
     <h1>İş kuyruğu</h1><p>Seçili otel: <strong>{hotelName}</strong></p>
     {canOpenReception && <p><Link prefetch={false} className="action" href="/staff/requests/new">Oda adına talep aç</Link></p>}
+    <p>Bekleyen işler: üstlenilmeyi bekleyen AÇIK/sahipsiz kayıtlar. BEKLEMEDE: iş beklemeye alındı.</p>
     <nav aria-label="İş görünümleri" className="scenario-actions">
       {(Object.keys(labels) as (keyof typeof labels)[]).map((name) => <Action key={name} secondary={selected !== name}
         aria-pressed={selected === name} onClick={() => setSelected(name)}>{labels[name]}{views ? ' (' + views[name].length + ')' : ''}</Action>)}

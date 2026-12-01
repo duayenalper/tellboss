@@ -7,7 +7,7 @@ import { scopeFor, type PolicyScope, type PolicyMembership } from './staff-polic
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
 
-const select = {
+export const requestQueueSelect = {
   id: true, status: true, openedAt: true, firstClaimedAt: true, responsibleUserId: true, resolvedAt: true, version: true, resolutionCycle: true,
   priority: true, claimTargetMinutes: true, resolutionTargetMinutes: true, excludeWaiting: true,
   hotel: { select: { timeZone: true } },
@@ -21,8 +21,8 @@ const select = {
   targetDepartment: { select: { name: true, isReception: true } },
   responsible: { select: { user: { select: { displayName: true } } } },
 } as const satisfies Prisma.RequestSelect;
-type QueueRow = Prisma.RequestGetPayload<{ select: typeof select }>;
-const detailSelect = { ...select, note: true, language: true, guestMessage: true, internalNote: true, updatedAt: true, waitingSince: true, waitingReason: true, closedAt: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
+type QueueRow = Prisma.RequestGetPayload<{ select: typeof requestQueueSelect }>;
+const detailSelect = { ...requestQueueSelect, note: true, language: true, guestMessage: true, internalNote: true, updatedAt: true, waitingSince: true, waitingReason: true, closedAt: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
 type DetailRow = Prisma.RequestGetPayload<{ select: typeof detailSelect }>;
 
 export function parseResolution(value: unknown) {
@@ -46,7 +46,7 @@ export function requestBoundary(scope: PolicyScope): Prisma.RequestWhereInput {
   };
 }
 
-function view(row: QueueRow, scope: PolicyScope | null, now = new Date()): StaffRequestRow {
+export function requestQueueView(row: QueueRow, scope: PolicyScope | null, now = new Date()): StaffRequestRow {
   const inClaimQueue = scope !== null &&
     (!scope.departmentId || row.targetDepartmentId === scope.departmentId) &&
     (!scope.queueKind || row.targetDepartment.isReception);
@@ -119,7 +119,7 @@ async function detail(db: Db, hotelId: string, row: DetailRow, claim: PolicyScop
     orderBy: [{ decisionVersion: { sort: 'asc', nulls: 'first' } }, { occurredAt: 'asc' }, { id: 'asc' }],
     select: { type: true, occurredAt: true, actor: { select: { user: { select: { displayName: true } } } }, reason: true, guestMessage: true, internalNote: true, objectionDeadline: true },
   });
-  return { ...view(row, claim), openedByUserId: row.openedByUserId, waitingSince: row.waitingSince?.toISOString() ?? null, waitingReason: row.waitingReason,
+  return { ...requestQueueView(row, claim), openedByUserId: row.openedByUserId, waitingSince: row.waitingSince?.toISOString() ?? null, waitingReason: row.waitingReason,
     closedAt: row.closedAt?.toISOString() ?? null, objectionDeadline: row.objectionDeadline?.toISOString() ?? null,
     canWait: row.status === 'IN_PROGRESS' && own(wait), canResume: row.status === 'WAITING' && own(resume),
     lifecycleHistory: lifecycle.map(({ actor, type, occurredAt, objectionDeadline, ...fields }) => ({
@@ -140,10 +140,10 @@ export class RequestQueueService {
     if (!hotelId || hotelId.length > 128) fail('INVALID_INPUT', 400);
     return this.staff.withRequestScopes(auth, hotelId, async (db, read, claim) => {
       const rows = await db.request.findMany({
-        where: requestBoundary(read), select, orderBy: [{ status: 'asc' }, { openedAt: 'asc' }, { id: 'asc' }],
+        where: requestBoundary(read), select: requestQueueSelect, orderBy: [{ status: 'asc' }, { openedAt: 'asc' }, { id: 'asc' }],
       });
       const now = new Date();
-      return rows.map((row) => view(row, claim, now));
+      return rows.map((row) => requestQueueView(row, claim, now));
     });
   }
 
@@ -270,14 +270,14 @@ export class RequestQueueService {
     if (typeof hotelId !== 'string' || !hotelId || hotelId.length > 128 || !requestId || requestId.length > 128) fail('INVALID_INPUT', 400);
     return this.staff.withScope(auth, 'requests.claim', hotelId, async (db, scope) => {
       const where = { ...requestBoundary(scope), id: requestId };
-      const before = await db.request.findFirst({ where, select });
+      const before = await db.request.findFirst({ where, select: requestQueueSelect });
       if (!before) fail('REQUEST_NOT_FOUND', 404);
       const now = new Date();
       const changed = await db.request.updateMany({
         where: { ...where, status: 'OPEN', responsibleUserId: null, version: before.version },
         data: { status: 'IN_PROGRESS', responsibleUserId: scope.userId, firstClaimedAt: before.firstClaimedAt ?? now, updatedAt: now, version: { increment: 1 } },
       });
-      const row = await db.request.findFirst({ where, select });
+      const row = await db.request.findFirst({ where, select: requestQueueSelect });
       if (!row) fail('REQUEST_NOT_FOUND', 404);
       if (changed.count === 1) {
         await db.requestEvent.create({
@@ -287,7 +287,7 @@ export class RequestQueueService {
             toResponsibleUserId: scope.userId, toResponsibleName: row.responsible?.user.displayName ?? null },
         });
       }
-      return { outcome: changed.count === 1 ? 'CLAIMED' : row.responsibleUserId === scope.userId ? 'ALREADY_MINE' : 'UNAVAILABLE', request: view(row, scope) };
+      return { outcome: changed.count === 1 ? 'CLAIMED' : row.responsibleUserId === scope.userId ? 'ALREADY_MINE' : 'UNAVAILABLE', request: requestQueueView(row, scope) };
     });
   }
 }

@@ -1,4 +1,5 @@
 'use client';
+import { useGuestLanguage } from '../use-guest-language';
 
 import { useEffect, useRef, useState } from 'react';
 import { Action, Feedback, Field, StatusBadge, type Language } from '../../demo/components';
@@ -10,12 +11,12 @@ const copy = {
 };
 
 export default function Tracking() {
-  const [language, setLanguage] = useState<Language>('tr');
+  const [language, setLanguage] = useGuestLanguage();
   const [result, setResult] = useState<TrackingResult | null>(null);
   const [reload, setReload] = useState(0);
   const [reason, setReason] = useState('');
   const [pending, setPending] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; code: 'stale' | 'changed' | 'actionError' } | null>(null);
   const [newKey, setNewKey] = useState<string | null>(null);
   const busy = useRef(false);
   const t = copy[language];
@@ -33,13 +34,10 @@ export default function Tracking() {
     else if (response.kind === 'RESULT') {
       setResult({ kind: 'OPEN', view: response.result.view });
       setNewKey(response.result.newTracking?.key ?? null);
-      setFeedback(response.result.outcome === 'STALE' ? { kind: 'error', text: t.stale } : { kind: 'success', text: t.changed });
+      setFeedback(response.result.outcome === 'STALE' ? { kind: 'error', code: 'stale' } : { kind: 'success', code: 'changed' });
       if (response.result.outcome !== 'STALE') setReason('');
-    } else setFeedback({ kind: 'error', text: t.actionError });
+    } else setFeedback({ kind: 'error', code: 'actionError' });
   }
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('lang') === 'en') setLanguage('en');
-  }, []);
   useEffect(() => {
     let active = true;
     let generation = 0;
@@ -79,7 +77,7 @@ export default function Tracking() {
           {result.view.actions.some((a) => a !== 'approve') && !newKey && <Field id="tracking-reason" label={t.reason}>
             <textarea id="tracking-reason" maxLength={500} value={reason} disabled={pending} onChange={(e) => setReason(e.target.value)} />
           </Field>}
-          {feedback && <Feedback kind={feedback.kind}>{feedback.text}</Feedback>}
+          {feedback && <Feedback kind={feedback.kind}>{t[feedback.code]}</Feedback>}
           {newKey ? <a className="action" href={'/guest/track?lang=' + language + '#' + newKey}>{t.newLink}</a> :
             result.view.actions.map((action) => <Action key={action} disabled={pending || (action !== 'approve' && !reason.trim())} onClick={() => void act(action)}>{pending ? t.pending : t[action]}</Action>)}
           <Action secondary disabled={pending} onClick={() => setReload((v) => v + 1)}>{t.refresh}</Action>

@@ -51,3 +51,5 @@ Misafire ve personele dönen görünümler için [güvenlik sözleşmesini](SECU
 - R2.Y2.A2 NotificationJob kaynak olay veya talep/hedef türü/çözüm dönemi/kademe/eşik tekil anahtarıyla saklanır. NotificationInbox iş/alıcı tekilliğine, otel üyeliği ve iş bileşik FK'larına sahiptir. Teslim durumu ve kutu satırları atomiktir; deneme sayısı, sonraki zaman, hata ve okundu ayrı alanlardır. Hotel.escalationDelayMinutes nullable, yeni Request açılışında sabitlenir. Eşik milisaniye BIGINT, hedef+ek süre; aktiflik ortak süre hesabından türetilir.
 
 - R2.Y3.A1 Request.channel PHONE/IN_PERSON, openedByUserId seçili otelin Membership bileşik ilişkisi; açılış olayı aynı aktörü ve hedef departmanı taşır. Resepsiyon niyet anahtarı aktör/otel kapsamında benzersiz ve QR alanından ayrıdır. Kanal, oda ve ilk açılış değişmez. Kuyruk özeti son ROUTED/REASSIGNED olayından ve mevcut waitingReason/sorumludan türetilir.
+
+- R2.Y3.A2 ManagerSnapshot kişi/otel üyeliğine bağlı, 10 dakika süreli sayaç seçim kimlikleri (kişisel mesaj veya takip anahtarı yok), yerel gün ve değerlendirme anını tutar. Güncel satır detayları yetki kapsamında tekrar okunur. Eski fotoğraflar yeni görüntüde temizlenir.

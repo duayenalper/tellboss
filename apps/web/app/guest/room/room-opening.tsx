@@ -1,4 +1,5 @@
 'use client';
+import { useGuestLanguage } from '../use-guest-language';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { GuestRequestInput, GuestRequestLanguage, GuestRequestReceipt } from '@tellboss/contracts';
@@ -60,7 +61,7 @@ function newRequestKey(): string {
 
 export default function RoomOpening() {
   const [tracking, setTracking] = useState<GuestRequestReceipt['tracking']>(null);
-  const [language, setLanguage] = useState<GuestRequestLanguage>('tr');
+  const [language, setLanguage] = useGuestLanguage();
   const [result, setResult] = useState<GuestRoomResult | null>(null);
   const [reload, setReload] = useState(0);
   const [categoryId, setCategoryId] = useState('');
