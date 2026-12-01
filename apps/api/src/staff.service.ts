@@ -9,7 +9,7 @@ import { permissionsFor, scopeFor, type PolicyAction, type PolicyScope, type Pol
 import { operationKey } from './operation-routing';
 import { hashPassword, isToken, newToken, normalizedEmail, tokenHash, validPassword, verifyPassword } from './staff-credentials';
 
-const SESSION_MS = 8 * 60 * 60 * 1000;
+import { integerSetting } from './deployment';
 const INVITE_MS = 48 * 60 * 60 * 1000;
 const roles: readonly StaffRole[] = ['HOTEL_ADMIN', 'SHIFT_SUPERVISOR', 'RECEPTION', 'DEPARTMENT_STAFF'];
 type Db = Prisma.TransactionClient;
@@ -137,7 +137,7 @@ export class StaffService {
     const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, passwordHash: true } });
     if (!await verifyPassword(input.password, user?.passwordHash) || !user) fail('INVALID_CREDENTIALS', 401);
     const token = newToken();
-    const expiresAt = new Date(Date.now() + SESSION_MS);
+    const expiresAt = new Date(Date.now() + integerSetting('STAFF_SESSION_HOURS', 8, 1, 168) * 3600000);
     return this.transaction(async (tx) => {
       const initial = await this.context(tx, user.id, null);
       const selected = initial.memberships.length === 1 ? initial.memberships[0] : null;

@@ -5924,6 +5924,34 @@
           }
         }
       }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "API, veritabanı ve sürüm kimliği",
+        "responses": {
+          "200": {
+            "description": "Hazır",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Hazır değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8331,6 +8359,37 @@
           "rows"
         ],
         "additionalProperties": false
+      },
+      "ReadinessResponse": {
+        "type": "object",
+        "required": [
+          "service",
+          "status",
+          "environment",
+          "release"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "type": "string",
+            "enum": [
+              "api"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ]
+          },
+          "environment": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {

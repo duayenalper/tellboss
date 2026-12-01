@@ -9,7 +9,7 @@ const id = 'local-staff-admin';
 
 async function bootstrap() {
   const url = new URL(process.env.DATABASE_URL ?? '');
-  if (process.env.NODE_ENV !== 'development' || process.env.LOCAL_DEMO_ENABLED !== 'true' ||
+  if (['staging', 'pilot'].includes(process.env.APP_ENV ?? '') || process.env.NODE_ENV !== 'development' || process.env.LOCAL_DEMO_ENABLED !== 'true' ||
       !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
     throw new Error('Yalnız etkin yerel geliştirme veritabanında çalışır.');
   }

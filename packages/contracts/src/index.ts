@@ -77,3 +77,5 @@ export type ReceptionRequestReceipt = components['schemas']['ReceptionRequestRec
 export type ManagerSnapshot = components['schemas']['ManagerSnapshot'];
 export type ManagerDrilldown = components['schemas']['ManagerDrilldown'];
 export type ManagerMetric = components['schemas']['ManagerMetric'];
+
+export type ReadinessResponse = paths['/ready']['get']['responses'][200]['content']['application/json'];

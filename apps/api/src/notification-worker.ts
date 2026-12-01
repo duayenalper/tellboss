@@ -1,3 +1,4 @@
+import { deploymentIdentity, integerSetting } from './deployment';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Prisma, type NotificationJob, type NotificationKind } from '@prisma/client';
 import { PrismaService } from './prisma.service';
@@ -83,7 +84,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         this.logger.warn('Bildirim turu tamamlanamadı; sonraki turda yeniden denenir.');
       }).finally(() => { this.running = null; });
     };
-    this.timer = setInterval(tick, 30000); this.timer.unref(); tick();
+    this.timer = setInterval(tick, integerSetting('WORKER_INTERVAL_SECONDS', 30) * 1000); this.timer.unref(); tick();
   }
   async onModuleDestroy() { if (this.timer) clearInterval(this.timer); await this.running; }
 
@@ -165,5 +166,6 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
       orderBy: [{ nextAttemptAt: 'asc' }, { createdAt: 'asc' }, { stage: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }], take: 200,
       select: { id: true, attempts: true } });
     for (const job of jobs) await this.deliver(job);
+    await this.prisma.workerHeartbeat.upsert({ where: { name: 'notifications' }, create: { name: 'notifications', release: deploymentIdentity().release }, update: { release: deploymentIdentity().release, lastSuccessAt: new Date() } });
   }
 }

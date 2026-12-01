@@ -22,6 +22,10 @@ Bu belge hedef mimarinin sorumluluklarını tanımlar. Uygulama ilerlemesi ve te
 
 Veri değişmezleri [veri modeli](DATA-MODEL.md), kimlik ve erişim sınırları [güvenlik sözleşmesi](SECURITY.md) içinde tarif edilir.
 
+## İşletim ortamları
+
+Staging ve pilot ayrımı, tek sürüm imajı, migration sırası ve altyapı uyarıları [dağıtım sözleşmesinde](DEPLOYMENT.md) tanımlanır. İşletim uyarıları otel hizmet bildirimlerinden ayrıdır.
+
 ## Büyüme kararları
 
 X1.Y1.A1, pilot mobil webin karşılayamadığı zorunlu bir cihaz özelliğini gösterdiğinde açılır. X4.Y1.A1 için önce aynı veri ve yük altında gecikme ölçülür. İndeks, ayrı işleyici veya WebSocket seçimi ölçülen soruna göre yapılır. Bu kararların bağımlılık ve dönüş noktaları ana planın koşullu yollar tablosundadır.

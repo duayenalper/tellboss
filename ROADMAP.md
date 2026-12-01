@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R3.Y1.A1 · Pilot ortamı. R2-FINAL GEÇ; altı R2 adımı doğrulandı.
+**Sıradaki adım** R3.Y1.A2 · Veri kurtarma ve gizlilik. R3.Y1.A1 pilot ortamı tamamlandı; gerçek pilot yayını ve dış alıcı teyidi bekliyor.
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -47,7 +47,7 @@
 
 | Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
 |---|---|---|---|---|
-| `R3.Y1.A1` | Pilot ortamı | R2-FINAL | PLANLANDI | — |
+| `R3.Y1.A1` | Pilot ortamı | R2-FINAL | UYGULANDI | [Dağıtım ve işletim](docs/DEPLOYMENT.md); staging/pilot ayrı Compose projesi ve sırları; sürüm imajı, migration ve uyumlu geri dönüş. FAST tüm kapsamlar, derleme, 7 işleyici/yaşam döngüsü testi ve iki ortam config doğrulaması geçti. İzole yerel staging Compose: kilitli imaj build, boş DB migration, web/API aynı test build kimliği `b1922bfa90b7e897060f642050631c2a0ff02f98`, /ready, demo 401 ve seed reddi (0 otel), ops sağlıklı; API durdurma + sentetik kuyruk/kalıcı hata ile dört uyarı türü stdout ve file teslimi, yeniden başlatma geçti. Kurumsal CA secret mount ve non-root dosya sahipliği düzeltildi. Pilot sağlayıcısı, TLS, gerçek altyapı sorumlusu/harici teslim ve yayın gözlemi açık; günlük DB korunmuş. R3.Y1.A2 ve R3-FINAL pilot girişine girdi. |
 | `R3.Y1.A2` | Veri kurtarma ve gizlilik | R3.Y1.A1 | PLANLANDI | — |
 | `R3.Y2.A1` | Pilot oteli yapılandır | R2-FINAL | PLANLANDI | — |
 | `R3.Y2.A2` | Sınırlı kullanımı yürüt | R3.Y2.A1 + R3.Y1.A2 | PLANLANDI | — |

@@ -372,3 +372,9 @@ model ManagerSnapshot {
   member Membership @relation(fields: [userId, hotelId], references: [userId, hotelId], onDelete: Restrict)
   @@index([hotelId, userId, expiresAt])
 }
+
+model WorkerHeartbeat {
+  name String @id
+  release String
+  lastSuccessAt DateTime @default(now())
+}

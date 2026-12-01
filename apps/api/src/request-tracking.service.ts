@@ -1,3 +1,4 @@
+import { deploymentIdentity, integerSetting } from './deployment';
 import { HttpException, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import type { GuestTrackingView, GuestTrackingActionResult, StaffSuccess } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
@@ -48,7 +49,7 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
         this.logger.warn('Otomatik kapanış çalışması tamamlanamadı; sonraki turda yeniden denenir.');
       }).finally(() => { this.running = null; });
     };
-    this.timer = setInterval(tick, 30000);
+    this.timer = setInterval(tick, integerSetting('WORKER_INTERVAL_SECONDS', 30) * 1000);
     this.timer.unref();
     tick();
   }
@@ -78,6 +79,7 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
         return row ? closeAuto(db, row, new Date()) : false;
       })) closed++;
     }
+    await this.prisma.workerHeartbeat.upsert({ where: { name: 'auto-close' }, create: { name: 'auto-close', release: deploymentIdentity().release }, update: { release: deploymentIdentity().release, lastSuccessAt: new Date() } });
     return closed;
   }
 

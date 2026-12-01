@@ -1,0 +1,94 @@
+x-release: &release
+  image: tellboss:${RELEASE_SHA:?release required}
+  build:
+    context: .
+    args:
+      RELEASE_SHA: ${RELEASE_SHA}
+  environment: &runtime
+    NODE_ENV: production
+    APP_ENV: ${APP_ENV:?environment required}
+    RELEASE_SHA: ${RELEASE_SHA}
+    LOCAL_DEMO_ENABLED: "false"
+    DATABASE_URL: ${DATABASE_URL:?database URL required}
+    ROOM_QR_ENCRYPTION_KEY: ${ROOM_QR_ENCRYPTION_KEY:?QR key required}
+    GUEST_WEB_ORIGIN: ${GUEST_WEB_ORIGIN:?HTTPS origin required}
+    WORKER_INTERVAL_SECONDS: ${WORKER_INTERVAL_SECONDS:-30}
+    STAFF_SESSION_HOURS: ${STAFF_SESSION_HOURS:-8}
+    GUEST_TRACKING_TTL_HOURS: ${GUEST_TRACKING_TTL_HOURS:-168}
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?database required}
+      POSTGRES_USER: ${POSTGRES_USER:?user required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?password required}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *release
+    command: ["pnpm", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *release
+    environment:
+      <<: *runtime
+      API_HOST: 0.0.0.0
+      API_PORT: 3001
+    command: ["pnpm", "--filter", "@tellboss/api", "start"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  web:
+    <<: *release
+    environment:
+      NODE_ENV: production
+      APP_ENV: ${APP_ENV}
+      RELEASE_SHA: ${RELEASE_SHA}
+      GUEST_WEB_ORIGIN: ${GUEST_WEB_ORIGIN}
+      API_URL: http://api:3001
+    command: ["pnpm", "--filter", "@tellboss/web", "start", "--hostname", "0.0.0.0", "--port", "3000"]
+    ports:
+      - "127.0.0.1:${WEB_PORT:?web port required}:3000"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/version').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  ops:
+    <<: *release
+    environment:
+      <<: *runtime
+      OPS_API_URL: http://api:3001
+      OPS_ALERT_OWNER: ${OPS_ALERT_OWNER:?owner required}
+      OPS_ALERT_TARGET: ${OPS_ALERT_TARGET:-stdout}
+      OPS_ALERT_FILE: /alerts/ops.jsonl
+      OPS_WORKER_STALE_SECONDS: ${OPS_WORKER_STALE_SECONDS:-120}
+      OPS_PENDING_LIMIT: ${OPS_PENDING_LIMIT:-100}
+      OPS_PENDING_AGE_SECONDS: ${OPS_PENDING_AGE_SECONDS:-300}
+    command: ["sh", "-c", "while true; do pnpm ops:check || true; sleep 30; done"]
+    volumes:
+      - alerts:/alerts
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  postgres-data:
+  alerts:

@@ -1,4 +1,4 @@
-import type { HealthResponse, HotelResponse } from '@tellboss/contracts';
+import type { HealthResponse, HotelResponse, ReadinessResponse } from '@tellboss/contracts';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -51,6 +51,20 @@ async function getDemoHotel(): Promise<{ hotel: HotelResponse } | { error: strin
 }
 
 export default async function Home() {
+  if (process.env.NODE_ENV === 'production') {
+    let ready: ReadinessResponse | null = null;
+    try {
+      const result = await fetch(new URL('/ready', process.env.API_URL), { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+      if (result.ok) ready = await result.json() as ReadinessResponse;
+    } catch { /* Dependency unavailable. */ }
+    const sameRelease = ready?.release === (process.env.BUILT_RELEASE_SHA ?? process.env.RELEASE_SHA) && ready?.environment === process.env.APP_ENV;
+    return <main className="demo-shell home-shell"><h1>Tellboss 2.0</h1>
+      <p>Ortam: {process.env.APP_ENV}</p>
+      <p>Sürüm: {process.env.BUILT_RELEASE_SHA ?? process.env.RELEASE_SHA}</p>
+      <p>API ve PostgreSQL: {ready?.status === 'ready' && sameRelease ? 'Hazır' : 'Hazır değil veya sürüm uyuşmuyor'}</p>
+      <p><Link href="/staff">Personel girişi ve otel seçimi</Link></p>
+    </main>;
+  }
   const [health, demo] = await Promise.all([getHealth(), getDemoHotel()]);
   return (
     <main className="demo-shell home-shell">

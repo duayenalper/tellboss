@@ -23,7 +23,8 @@
     "check:final:r0": "node scripts/check-final-r0.mjs",
     "staff:bootstrap": "pnpm --filter @tellboss/api staff:bootstrap",
     "room-qr:key": "node scripts/init-room-qr-key.mjs",
-    "notifications:run": "pnpm --filter @tellboss/api notifications:run"
+    "notifications:run": "pnpm --filter @tellboss/api notifications:run",
+    "ops:check": "pnpm --filter @tellboss/api ops:check"
   },
   "devDependencies": {
     "concurrently": "10.0.7",

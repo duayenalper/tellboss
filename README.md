@@ -215,6 +215,10 @@ Tek kaynak [OpenAPI belgesi](packages/contracts/openapi.json). NestJS belgeyi `/
 
 **CI ve R0-FINAL:** `v2` dalına push ve bu dala açılan ilgili PR'larda [FAST](.github/workflows/fast.yml) aynı FAST girişini çağırır. [R0-FINAL](.github/workflows/r0-final.yml) yalnız elle tetiklenir. Yerelde de aynı FINAL komutu doğrulanacak HEAD'i ikinci, geçici checkout'a alır; kilitli kurulum, şema/sözleşme/tip/derleme, ayrı PostgreSQL projesinde migration ve iki kez seed, API–web–DB zinciri ve iki ekranın erişimini kontrol eder. Yalnız kendi geçici Compose projesini ve volume'unu temizler; günlük geliştirme verisine dokunmaz. Tarayıcı/cihaz gözlemleri ve manuel kabul ölçütleri [test standardında](docs/TESTING.md#r0-final-kontrol-ayrımı) bulunur. Başarılı otomatik komut ROADMAP'i değiştirmez.
 
+### Staging ve pilot ortamı
+
+Sürümlü Docker Compose dağıtımı, ayrı ortam dosyaları ve volume'lar, migration/geri dönüş adımları, /ready ve /version ile işletim uyarıları için [dağıtım sözleşmesini](docs/DEPLOYMENT.md) izle. Sentetik seed ve yerel yönetici bootstrap bu ortamlarda kapalıdır. Mevcut yerel geliştirme kurulumunu bu sürüme yükseltirken `pnpm db:start` ve `pnpm db:migrate` ile ek heartbeat tablosunu uygula; reset gerekmez.
+
 ## Bir oturum nasıl başlar?
 
 [Çalışma kurallarını](AGENTS.md) oku, [ROADMAP](ROADMAP.md) içinden sıradaki adımı seç ve o adıma ait paket ile sözleşmeyi aç. Başlangıç paketi [R0.Y1.A1](docs/packets/R0.Y1.A1.md). “Sıradaki adımın promptunu ver” planlama çıktısı üretir. “Aktif adımı FAST uygula” geliştirmeyi başlatır. “R0-FINAL’ı çalıştır” ilgili roadmap’in bütünleşik kabulünü yürütür.

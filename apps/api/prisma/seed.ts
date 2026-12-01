@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { operationKey } from '../src/operation-routing';
 
 if (existsSync('.env')) loadEnvFile('.env');
+if (process.env.NODE_ENV === 'production' || ['staging', 'pilot'].includes(process.env.APP_ENV ?? '')) throw new Error('Sentetik seed bu ortamda kapalı.');
 const prisma = new PrismaClient();
 
 async function seed() {
