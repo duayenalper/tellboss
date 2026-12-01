@@ -10,3 +10,8 @@ coverage/
 
 *.tsbuildinfo
 next-env.d.ts
+
+*.dump
+*.dump.partial
+*.dump.sha256
+*.dump.meta

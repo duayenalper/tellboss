@@ -1,0 +1,9 @@
+{
+  "environment": "staging",
+  "status": "synthetic rehearsal",
+  "backupIntervalHours": 24,
+  "retentionDays": 7,
+  "rpoHours": 24,
+  "rtoMinutes": 60,
+  "owner": "local rehearsal operator"
+}

@@ -378,3 +378,18 @@ model WorkerHeartbeat {
   release String
   lastSuccessAt DateTime @default(now())
 }
+
+model RecoveryFence {
+  id Int @id
+  restoredAt DateTime
+}
+
+model PrivacyDeletion {
+  id String @id @default(cuid())
+  hotelId String
+  requestId String
+  requestedBy String
+  requestedAt DateTime @default(now())
+  completedAt DateTime?
+  @@unique([hotelId, requestId])
+}

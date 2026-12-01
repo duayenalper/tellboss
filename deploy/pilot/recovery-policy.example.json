@@ -1,0 +1,9 @@
+{
+  "environment": "pilot",
+  "status": "otel teyidi bekliyor",
+  "backupIntervalHours": null,
+  "retentionDays": null,
+  "rpoHours": null,
+  "rtoMinutes": null,
+  "owner": null
+}

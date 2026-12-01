@@ -111,6 +111,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   async materializeDelays() {
+    const fence = await this.prisma.recoveryFence.findUnique({ where: { id: 1 } });
     let cursor: string | undefined;
     for (;;) {
       const rows = await this.prisma.request.findMany({
@@ -118,7 +119,7 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         orderBy: { id: 'asc' }, take: 100, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}), select: notificationRequestSelect,
       });
       const now = new Date();
-      const jobs = rows.flatMap((row) => delayCandidates(row, now));
+      const jobs = rows.flatMap((row) => delayCandidates(row, now).filter(job => !fence || row.openedAt > fence.restoredAt || (job.kind === 'RESOLUTION_LATE' && row.events.some(e => e.type === 'DISPUTED' && e.occurredAt > fence.restoredAt))));
       if (jobs.length) await this.prisma.notificationJob.createMany({ data: jobs, skipDuplicates: true });
       if (rows.length < 100) break;
       cursor = rows.at(-1)!.id;
