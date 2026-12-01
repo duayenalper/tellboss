@@ -690,6 +690,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/operation-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Önizleme ve otel kapsamlı tekrar edilebilir aktarım */
+        post: operations["importOperations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1319,6 +1336,25 @@ export interface components {
                 internalNote: string | null;
             }[];
             deletions: components["schemas"]["PrivacyDeletion"][];
+        };
+        OperationsImportInput: {
+            hotelId: string;
+            text: string;
+            apply: boolean;
+            previewHash?: string;
+        };
+        OperationsImportResult: {
+            previewHash: string;
+            applied: boolean;
+            created: number;
+            rows: {
+                line: number;
+                kind: string;
+                label: string;
+                /** @enum {string} */
+                status: "NEW" | "EXISTING" | "INVALID";
+                message: string;
+            }[];
         };
     };
     responses: never;
@@ -4845,6 +4881,74 @@ export interface operations {
             };
             /** @description Bulunamadı */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Veritabanı hatası */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    importOperations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationsImportInput"];
+            };
+        };
+        responses: {
+            /** @description Sonuç */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationsImportResult"];
+                };
+            };
+            /** @description Geçersiz */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Oturum gerekli */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Yetkisiz */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

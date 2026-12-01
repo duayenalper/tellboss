@@ -32,7 +32,7 @@ export default async function OperationsPage() {
   const [closure, timing, notifications] = await Promise.all([staffApi<HotelClosurePolicy>('closure-policy?hotelId=' + encodeURIComponent(hotel.hotelId)), staffApi<HotelTimingSettings>('timing-policy?hotelId=' + encodeURIComponent(hotel.hotelId)), staffApi<NotificationPolicyValue>('notification-policy?hotelId=' + encodeURIComponent(hotel.hotelId))]);
   return <main className="demo-shell home-shell" key={hotel.hotelId}>
     <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link>
-    <h1>Operasyon tanımları</h1>
+    <h1>Operasyon tanımları</h1><p><Link href="/staff/operations/import">Oda ve departman CSV aktarımı</Link></p>
     <p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
     {receptionFallback
       ? <Feedback kind="success">Aktif resepsiyon yedeği: {receptionFallback.name}</Feedback>

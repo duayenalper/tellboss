@@ -6208,6 +6208,115 @@
           }
         }
       }
+    },
+    "/staff/operation-import": {
+      "post": {
+        "operationId": "importOperations",
+        "summary": "Önizleme ve otel kapsamlı tekrar edilebilir aktarım",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationsImportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sonuç",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetkisiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Veritabanı hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8878,6 +8987,86 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PrivacyDeletion"
+            }
+          }
+        }
+      },
+      "OperationsImportInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hotelId",
+          "text",
+          "apply"
+        ],
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "apply": {
+            "type": "boolean"
+          },
+          "previewHash": {
+            "type": "string"
+          }
+        }
+      },
+      "OperationsImportResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "previewHash",
+          "applied",
+          "created",
+          "rows"
+        ],
+        "properties": {
+          "previewHash": {
+            "type": "string"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "line",
+                "kind",
+                "label",
+                "status",
+                "message"
+              ],
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "NEW",
+                    "EXISTING",
+                    "INVALID"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
             }
           }
         }
