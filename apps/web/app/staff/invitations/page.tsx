@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Feedback } from '../../demo/components';
-import { staffContext, staffInvitations, staffOperations } from '../api';
+import { staffContext, staffInvitations, staffOperations, confirmStaffScope } from '../api';
 import { errorMessage } from '../messages';
 import { CreateInvitationForm, InvitationRow } from '../forms';
 
@@ -15,8 +15,9 @@ export default async function InvitationsPage() {
   const [result, operations] = await Promise.all([staffInvitations(context.value.selected.hotelId), staffOperations(context.value.selected.hotelId)]);
   if (!result.ok && result.status === 401) redirect('/staff/login');
   if (!result.ok && result.status === 403) redirect('/staff');
-  return <main className="demo-shell guest-shell">
-    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link>
+  await confirmStaffScope(context.value.selected.hotelId, 'invitations.read');
+  return <main className="demo-shell guest-shell" key={context.value.selected.hotelId}>
+    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link> · <Link href="/staff/settings" prefetch={false}>Otel Ayarları</Link>
     <h1>Personel davetleri</h1>
     <p>Seçili otel: <strong>{context.value.selected.hotelName}</strong></p>
     {result.ok ? <>

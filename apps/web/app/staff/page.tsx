@@ -4,6 +4,7 @@ import { Feedback } from '../demo/components';
 import { staffContext } from './api';
 import { errorMessage, roleLabels } from './messages';
 import { HotelSelection, LogoutForm } from './forms';
+import { settingsSections } from './settings/navigation';
 
 export const dynamic = 'force-dynamic';
 export default async function StaffPage() {
@@ -11,7 +12,7 @@ export default async function StaffPage() {
   if (!result.ok && result.status === 401) redirect('/staff/login');
   if (!result.ok) return <main className="demo-shell guest-shell"><h1>Personel alanı</h1><Feedback kind="error">{errorMessage(result.code)}</Feedback><Link href="/staff">Yeniden dene</Link></main>;
   const context = result.value;
-  return <main className="demo-shell guest-shell">
+  return <main className="demo-shell guest-shell" key={context.selected?.hotelId ?? 'none'}>
     <Link className="back-link" href="/">Tellboss ana sayfası</Link>
     <h1>Personel alanı</h1>
     <p>Merhaba, {context.user.displayName}.</p>
@@ -24,11 +25,8 @@ export default async function StaffPage() {
         <p>Rol: <strong>{roleLabels[context.selected.role]}</strong></p>
         {context.selected.departmentScope && <p>Departman kapsamı: {context.selected.departmentScope}</p>}
         {context.permissions.includes('requests.read') && <><p><Link prefetch={false} href="/staff/requests">İş kuyruğunu aç</Link></p><p><Link prefetch={false} href="/staff/notifications">Bildirim kutusu</Link></p></>}
-        {context.selected.role==='HOTEL_ADMIN' && <p><Link href="/staff/privacy">Veri ve gizlilik</Link> · <Link href="/staff/hotel-management">Müşteri ve otel yönetimi</Link></p>}
+        {settingsSections(context).length > 0 && <p><Link className="action" prefetch={false} href="/staff/settings">Otel Ayarları</Link></p>}
         {context.permissions.includes('reports.read') && <p><Link prefetch={false} href="/staff/manager">Yönetici görünümü</Link></p>}
-        {context.permissions.includes('invitations.read') && <p><Link prefetch={false} href="/staff/invitations">Personel davetlerini yönet</Link></p>}
-        {context.permissions.includes('memberships.read') && <p><Link prefetch={false} href="/staff/memberships">Personel üyeliklerini yönet</Link></p>}
-        {context.permissions.includes('operations.manage') && <p><Link prefetch={false} href="/staff/operations">Operasyon tanımlarını yönet</Link></p>}
       </> : context.memberships.length > 0 ? <h2>Önce otel seçin</h2> : null}
       <HotelSelection context={context} />
     </section>

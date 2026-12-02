@@ -1,18 +1,19 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { staffApi,staffContext } from '../api';
+import { staffApi,staffContext, confirmStaffScope } from '../api';
 import type { HotelManagement } from '@tellboss/contracts';
 import { manageHotel } from './actions';
 export const dynamic='force-dynamic';
 export default async function Management({searchParams}:{searchParams:Promise<{result?:string}>}){
  const context=await staffContext();
- if(!context.ok||!context.value.selected||context.value.selected.role!=='HOTEL_ADMIN')redirect('/staff');
+ if(!context.ok||!context.value.selected||!context.value.permissions.includes('operations.manage'))redirect('/staff');
  const id=context.value.selected.hotelId;
  const result=await staffApi<HotelManagement>('hotel-management?hotelId='+encodeURIComponent(id));
  if(!result.ok)return <main className="demo-shell"><Link href="/staff">Personel alanı</Link><p role="alert">Otel yönetim bilgisi alınamadı.</p></main>;
+  await confirmStaffScope(id, 'operations.manage');
  const h=result.value,q=await searchParams;
  const display=(date:string|null)=>date?new Date(date).toLocaleString('tr-TR',{timeZone:'UTC'})+' UTC':'Belirlenmedi';
- return <main className="demo-shell home-shell"><Link href="/staff">Personel alanı</Link><h1>Müşteri ve otel yönetimi</h1><h2>{h.name}</h2><p><Link href="/staff/hotel-management/support">Destek ve müdahale kayıtları</Link></p>
+ return <main className="demo-shell home-shell" key={id}><Link href="/staff">Personel alanı</Link><h1>Müşteri ve otel yönetimi</h1><h2>{h.name}</h2><p><Link href="/staff/hotel-management/support">Destek ve müdahale kayıtları</Link></p>
  {q.result&&<p role="status">{q.result==='ok'?'İşlem kaydedildi.':q.result==='export-failed'?'Veri aktarımı başarısız; yeniden deneyin.':'İşlem tamamlanamadı. Yetki ve girdileri kontrol edin.'}</p>}
  <section className="panel"><h3>Hizmet ve kapanış durumu</h3><p>Paket: {h.servicePackage??'Tanımlanmadı'}</p><p>Durum: {h.accessEndedAt?'Erişim sona erdi':h.closureRequestedAt?'Kapanış talebi bekliyor':'Aktif'}</p>
  <p>Kapanış isteği: {display(h.closureRequestedAt)}</p><p>Son veri aktarımı hazırlığı: {display(h.exportPreparedAt)}</p><p>Veri teslim teyidi: {display(h.deliveryConfirmedAt)}</p><p>Erişim bitişi: {display(h.accessEndedAt)}</p><p>Planlanan silme: {display(h.plannedDeletionAt)}</p>

@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import type { StaffContext, StaffInvitation, StaffMember, OperationSnapshot, RoomQrSnapshot, StaffRequestRow, StaffRequestDetail } from '@tellboss/contracts';
+import { redirect } from 'next/navigation';
+import type { StaffContext, StaffPermission, StaffInvitation, StaffMember, OperationSnapshot, RoomQrSnapshot, StaffRequestRow, StaffRequestDetail } from '@tellboss/contracts';
 
 export const sessionCookie = 'tellboss_staff';
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; status: number; code: string };
@@ -41,3 +42,11 @@ export const staffRoomQr = (hotelId: string, roomId: string) => staffApi<RoomQrS
 export const staffRequests = (hotelId: string) => staffApi<StaffRequestRow[]>('requests?hotelId=' + encodeURIComponent(hotelId));
 
 export const staffRequestDetail = (hotelId: string, requestId: string) => staffApi<StaffRequestDetail>('requests/' + encodeURIComponent(requestId) + '?hotelId=' + encodeURIComponent(hotelId));
+
+// A slow read must not render a previous hotel's data after a selection/role change.
+export async function confirmStaffScope(hotelId: string, permission: StaffPermission) {
+  const latest = await staffContext();
+  if (!latest.ok && latest.status === 401) redirect('/staff/login');
+  if (!latest.ok || latest.value.selected?.hotelId !== hotelId ||
+      !latest.value.permissions.includes(permission)) redirect('/staff');
+}

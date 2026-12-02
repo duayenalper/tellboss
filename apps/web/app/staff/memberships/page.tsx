@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Feedback } from '../../demo/components';
-import { staffContext, staffMemberships } from '../api';
+import { staffContext, staffMemberships, confirmStaffScope } from '../api';
 import { errorMessage } from '../messages';
 import { MembershipRow } from '../forms';
 
@@ -19,8 +19,9 @@ export default async function MembershipsPage() {
   const result = await staffMemberships(hotel.hotelId);
   if (!result.ok && result.status === 401) redirect('/staff/login');
   if (!result.ok && result.status === 403) redirect('/staff');
-  return <main className="demo-shell guest-shell">
-    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link>
+  await confirmStaffScope(hotel.hotelId, 'memberships.read');
+  return <main className="demo-shell guest-shell" key={hotel.hotelId}>
+    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link> · <Link href="/staff/settings" prefetch={false}>Otel Ayarları</Link>
     <h1>Personel üyelikleri</h1>
     <p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
     <section className="panel">

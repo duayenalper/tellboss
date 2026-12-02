@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ManagerMetric, ManagerSnapshot } from '@tellboss/contracts';
-import { staffApi, staffContext } from '../api';
+import { staffApi, staffContext, confirmStaffScope } from '../api';
 import { Feedback } from '../../demo/components';
 import { hotelDate } from '../requests/timing';
 
@@ -18,13 +18,14 @@ export default async function ManagerPage({ searchParams }: { searchParams: Prom
   if(!result.ok&&result.status===403)redirect('/staff');
   if(!result.ok&&result.status===401)redirect('/staff/login');
   if(!result.ok)return <main className="demo-shell"><h1>Yönetici görünümü</h1><Feedback kind="error">Sayaçlar alınamadı. Tarihi kontrol edin.</Feedback><Link href="/staff/manager">Yeniden dene</Link></main>;
+  await confirmStaffScope(hotel.hotelId, 'reports.read');
   const snapshot=result.value;
   function path(metric:ManagerMetric,departmentId:string|null){
     const q=new URLSearchParams({snapshotId:snapshot.id,metric});
     if(departmentId)q.set('departmentId',departmentId);
     return '/staff/requests?'+q.toString();
   }
-  return <main className="demo-shell home-shell">
+  return <main className="demo-shell home-shell" key={hotel.hotelId}>
     <Link href="/staff" className="back-link">Personel alanına dön / Otel değiştir</Link>
     <h1>Yönetici görünümü</h1><p><Link href="/staff/manager/pilot">Pilot ölçüm raporu</Link></p><p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
     <form method="get" action="/staff/manager" className="panel">

@@ -1,0 +1,37 @@
+import type { StaffContext, StaffPermission } from '@tellboss/contracts';
+
+type SettingLink = { label: string; href: string; permission: StaffPermission };
+type SettingSection = { title: string; description: string; links: SettingLink[] };
+
+const sections: SettingSection[] = [
+  { title: 'Kurulum özeti', description: 'Otelinizin mevcut operasyon tanımlarını inceleyin.', links: [
+    { label: 'Kurulum ve operasyon tanımları', href: '/staff/operations', permission: 'operations.manage' },
+  ] },
+  { title: 'Odalar ve QR', description: 'Oda ekleyin, mevcut kartı açın veya oda listesini aktarın.', links: [
+    { label: 'Odalar ve QR kartları', href: '/staff/operations#rooms-heading', permission: 'operations.manage' },
+    { label: 'Oda ve departman aktarımı', href: '/staff/operations/import', permission: 'operations.manage' },
+  ] },
+  { title: 'Ekip ve vardiyalar', description: 'Departmanları ve ekip üyelerini yönetin; açık işlerin vardiya takibini kullanın.', links: [
+    { label: 'Departmanlar', href: '/staff/operations#departments-heading', permission: 'operations.manage' },
+    { label: 'Personel davetlerini yönet', href: '/staff/invitations', permission: 'invitations.read' },
+    { label: 'Personel üyeliklerini yönet', href: '/staff/memberships', permission: 'memberships.read' },
+    { label: 'Vardiya ve açık iş görünümü', href: '/staff/manager', permission: 'reports.read' },
+  ] },
+  { title: 'Talep kuralları', description: 'Kategori eşlemeleri, hedef süre, saat dilimi, gecikme ve kapanış kuralları.', links: [
+    { label: 'Hizmet kategorileri', href: '/staff/operations#categories-heading', permission: 'operations.manage' },
+    { label: 'Süre ve kapanış ayarları', href: '/staff/operations#request-rules', permission: 'operations.manage' },
+  ] },
+  { title: 'Abonelik, veri ve destek', description: 'Hizmet durumunu, veri işlemlerini ve destek kayıtlarını görün.', links: [
+    { label: 'Müşteri ve otel yönetimi', href: '/staff/hotel-management', permission: 'operations.manage' },
+    { label: 'Veri ve gizlilik', href: '/staff/privacy', permission: 'export.read' },
+    { label: 'Destek ve müdahale kayıtları', href: '/staff/hotel-management/support', permission: 'operations.manage' },
+  ] },
+];
+
+export function settingsSections(context: StaffContext): SettingSection[] {
+  if (!context.selected || context.accessLost) return [];
+  return sections.map(section => ({
+    ...section,
+    links: section.links.filter(link => context.permissions.includes(link.permission)),
+  })).filter(section => section.links.length > 0);
+}

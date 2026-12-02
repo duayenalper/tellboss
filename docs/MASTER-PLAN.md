@@ -4,6 +4,8 @@
 **Kapsam:** İlk ürün kararından bağımsız bir otelin ücretli kullanabileceği sürüme kadar.  
 **Çalışma dalı:** `duayenalper/tellboss:v2` · Başlangıç commit’i `589f73c` · [Başlangıç sürümü](https://github.com/duayenalper/tellboss/tree/589f73c8651ae8764dda6352b43af05bae91c34d).
 
+R4 teknik kabulünden sonraki otel ayarları ve müşteri demosu kapsamı: [R5 yol haritası](ROADMAP-R5.md). İlerleme ROADMAP.md’de tutulur.
+
 ## 1. Neyi piyasaya çıkarıyoruz?
 
 Tellboss, otelin vardiyalar arasında kaybettiği misafir taleplerini takip eder. 304 numaralı odadaki misafir klima arızasını bildirir. Resepsiyon, işin teknik servise ulaştığını görür. Teknik görevli üstlenir. Vardiyası biterse açık işi sonraki sorumlu devralır. Misafir çözümü görür ve sorun sürüyorsa aynı kayıt üzerinden geri döner. Otel müdürü, beklemenin hangi aşamada oluştuğunu görebilir.

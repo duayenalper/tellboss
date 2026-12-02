@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import QRCode from 'qrcode';
 import { Feedback } from '../../../../../demo/components';
-import { staffContext, staffRoomQr } from '../../../../api';
+import { staffContext, staffRoomQr, confirmStaffScope } from '../../../../api';
 import { errorMessage } from '../../../../messages';
 import { guestRoomUrl } from '../../../../room-qr-url';
 import { PrintRoomCard, RoomQrControls } from './controls';
@@ -26,7 +26,8 @@ export default async function RoomQrPage({ params }: { params: Promise<{ roomId:
   const card = result.value;
   const url = card.activeCard?.key ? guestRoomUrl(card.activeCard.key) : null;
   const image = url ? await QRCode.toDataURL(url, { errorCorrectionLevel: 'M', margin: 4, width: 480 }) : null;
-  return <main className="demo-shell guest-shell qr-page">
+  await confirmStaffScope(hotelId, 'operations.manage');
+  return <main className="demo-shell guest-shell qr-page" key={hotelId + ":" + roomId}>
     <div className="qr-management">
       <Link className="back-link" prefetch={false} href="/staff/operations">Operasyon tanımlarına dön</Link>
       <h1>Oda QR kartı</h1>

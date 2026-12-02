@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { OperationCategory, HotelClosurePolicy, HotelTimingSettings, NotificationPolicy as NotificationPolicyValue } from '@tellboss/contracts';
 import { Feedback } from '../../demo/components';
-import { staffContext, staffOperations, staffApi } from '../api';
+import { staffContext, staffOperations, staffApi, confirmStaffScope } from '../api';
 import { errorMessage } from '../messages';
 import { OperationForm } from './forms';
 import ClosurePolicy from './closure-policy';
@@ -30,13 +30,15 @@ export default async function OperationsPage() {
   if (!result.ok) return <main className="demo-shell home-shell"><h1>Operasyon tanımları</h1><Feedback kind="error">{errorMessage(result.code)}</Feedback><Link href="/staff">Personel alanı</Link></main>;
   const { rooms, departments, categories, receptionFallback } = result.value;
   const [closure, timing, notifications] = await Promise.all([staffApi<HotelClosurePolicy>('closure-policy?hotelId=' + encodeURIComponent(hotel.hotelId)), staffApi<HotelTimingSettings>('timing-policy?hotelId=' + encodeURIComponent(hotel.hotelId)), staffApi<NotificationPolicyValue>('notification-policy?hotelId=' + encodeURIComponent(hotel.hotelId))]);
+  await confirmStaffScope(hotel.hotelId, 'operations.manage');
   return <main className="demo-shell home-shell" key={hotel.hotelId}>
-    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link>
+    <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link> · <Link href="/staff/settings" prefetch={false}>Otel Ayarları</Link>
     <h1>Operasyon tanımları</h1><p><Link href="/staff/operations/import">Oda ve departman CSV aktarımı</Link></p>
     <p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
     {receptionFallback
       ? <Feedback kind="success">Aktif resepsiyon yedeği: {receptionFallback.name}</Feedback>
       : <Feedback kind="error">Aktif resepsiyon yedeği yok. Departmanlar bölümünde bir aktif departmanı resepsiyon yedeği olarak işaretleyip kaydedin.</Feedback>}
+    <h2 id="request-rules">Talep kuralları</h2>
     {closure.ok ? <ClosurePolicy hotelId={hotel.hotelId} initial={closure.value.objectionWindowMinutes} /> : <Feedback kind="error">Kapanış ayarı okunamadı.</Feedback>}
     {timing.ok ? <TimingPolicy key={hotel.hotelId + timing.value.categories.map((c) => c.id + c.name + c.active).join()} hotelId={hotel.hotelId} initial={timing.value} /> : <Feedback kind="error">Hedef ayarları okunamadı.</Feedback>}
     {notifications.ok ? <NotificationPolicy hotelId={hotel.hotelId} initial={notifications.value.escalationDelayMinutes} /> : <Feedback kind="error">Yükseltme ayarı okunamadı.</Feedback>}

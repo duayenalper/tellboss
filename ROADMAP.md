@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R3 saha kanıtları ve R4-FINAL işletme onayları · Teknik kabul GEÇ, ticari kabul DIŞ KANIT BEKLİYOR. [K07](docs/DECISIONS.md): R3 saha kabulünü ürün sahibi en sona erteledi; R4 teknik geliştirmesi devam eder. R3-FINAL DIŞ KANIT BEKLİYOR: fiziksel QR/telefon, gerçek yetkili kapsamı, dış uyarı alıcısı ve vardiya/karar teyidi açık; [saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md).
+**Sıradaki adım** R5.Y1.A2 · Kuruluma devam ve eksiklerin gösterimi. R3 saha kanıtları ve R4-FINAL işletme onayları ayrıca açık · Teknik kabul GEÇ, ticari kabul DIŞ KANIT BEKLİYOR. [K07](docs/DECISIONS.md): R3 saha kabulünü ürün sahibi en sona erteledi; R4 teknik geliştirmesi devam eder. R3-FINAL DIŞ KANIT BEKLİYOR: fiziksel QR/telefon, gerçek yetkili kapsamı, dış uyarı alıcısı ve vardiya/karar teyidi açık; [saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md).
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -65,6 +65,21 @@
 | `R4.Y3.A1` | Operasyon sorumluluğu | R3-FINAL veya K07 teknik istisnası | DOĞRULANDI | [Destek](docs/SUPPORT-OPERATIONS.md); B vaka/atama/müdahale/teyit, 5 olay, iç not ayrı, ürün işi tek, yapılandırma sınıfı; eşzamanlı atama tek kazanan, otel kapsamı korundu. Gerçek destek onayı açık. [R4-FINAL](docs/results/R4-FINAL.md). |
 | `R4.Y3.A2` | Satışa açılacak sürüm | R4.Y3.A1 + R4.Y1.A2 + R4.Y2.A2 | DOĞRULANDI | [Sürüm](docs/RELEASE-R4.md); 23 migration, sağlık, 1c4ffe6 geri dönüşü ve ticari restore satır eşliği geçti. İşletme onayları, canlı yayın ve ilk gerçek ödeme ayrı açık. [R4-FINAL](docs/results/R4-FINAL.md). |
 
+## R5 · Otel ayarları ve müşteri demosu
+
+[Ayrıntılı R5 planı ve FINAL senaryoları](docs/ROADMAP-R5.md). Yerel R4 teknik kabulü temel alınır; R3/R4 dış kanıtları ayrı kalır.
+
+| Adım | Çıktı | Önkoşul | Durum | Kontrol / kanıt |
+|---|---|---|---|---|
+| `R5.Y1.A1` | Ayarlar girişi ve yetkiler | Yerel R4 teknik kabulü | UYGULANDI | /staff → /staff/settings; mevcut rota ve sunucu izinleri, export.read projeksiyonu, otel değişiminde cache/form kapsamı; FAST belge/sözleşme/API/web ve politika testi. İki otelli tarayıcı kabulü R5-FINAL. |
+| `R5.Y1.A2` | Kuruluma devam ve eksiklerin gösterimi | R5.Y1.A1 | PLANLANDI | — |
+| `R5.Y2.A1` | Ekip, kategori ve alıcı | R5.Y1.A2 | PLANLANDI | — |
+| `R5.Y2.A2` | Oda, QR ve yönlendirme önizlemesi | R5.Y2.A1 | PLANLANDI | — |
+| `R5.Y3.A1` | Vardiya ve süre politikası | R5.Y1.A2 + R5.Y2.A1 | PLANLANDI | — |
+| `R5.Y3.A2` | Gecikme, itiraz ve kapanış | R5.Y3.A1 | PLANLANDI | — |
+| `R5.Y4.A1` | Abonelik, teklif ve veri işlemleri | R5.Y1.A1 + R4 ticari ve ayrılış akışları | PLANLANDI | — |
+| `R5.Y4.A2` | Destek ve pilot hazırlığı | R5.Y2.A2 + R5.Y3.A2 + R5.Y4.A1 | PLANLANDI | — |
+
 ## Kapanış kararları
 
 Ayrıntılı senaryo ve düzeltme adresleri [TESTING.md](docs/TESTING.md) içinde yer alır. Tamamlandığında sonuç belgesine ve doğrulanan commit’e burada bağlantı verilir.
@@ -77,6 +92,7 @@ Ayrıntılı senaryo ve düzeltme adresleri [TESTING.md](docs/TESTING.md) içind
 | R3-FINAL · PİLOT-GİRİŞ | DIŞ KANIT BEKLİYOR | [R3-FINAL](docs/results/R3-FINAL.md); teknik aday `aae39c7`, restore ve kapsam doğrulandı; gerçek saha ve alıcı açık. |
 | R3-FINAL · PİLOT-ÇIKIŞ | DIŞ KANIT BEKLİYOR | [R3-FINAL](docs/results/R3-FINAL.md); gerçek vardiya ve yönetici kararı yok. |
 | R4-FINAL · TİCARİ KABUL | DIŞ KANIT BEKLİYOR · Teknik kabul GEÇ | [Kapanış kaydı](docs/results/R4-FINAL.md); sınanan kod: `73c58c5c19b85136065ca2de61c13f2172ddc483`; bağımsız kurulum, teklif, tek tahsilat, destek, ayrılış ve ticari restore geçti; gerçek işletme/saha, canlı yayın ve ilk ödeme ayrı açık. |
+| R5-FINAL · Müşteri demosuna teknik hazırlık | Bekliyor | — |
 
 R4’te satışa hazır olma, canlı sürümün gözlenmesi ve ilk ödeme ayrı tarih ve kanıtlarla kaydedilir. Teknik staging kabulü geçti; satışa hazır olma onayı, gerçek canlı yayın ve ilk gerçek ödeme için henüz kanıt yoktur.
 

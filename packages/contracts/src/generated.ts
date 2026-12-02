@@ -981,7 +981,7 @@ export interface components {
             ok: true;
         };
         /** @enum {string} */
-        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim" | "requests.resolve" | "requests.route" | "requests.reassign" | "requests.wait" | "requests.resume" | "requests.openReception" | "reports.read";
+        StaffPermission: "invitations.read" | "invitations.create" | "invitations.renew" | "memberships.read" | "memberships.deactivate" | "operations.manage" | "requests.read" | "requests.claim" | "requests.resolve" | "requests.route" | "requests.reassign" | "requests.wait" | "requests.resume" | "requests.openReception" | "reports.read" | "export.read";
         StaffMember: {
             userId: string;
             displayName: string;

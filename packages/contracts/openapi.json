@@ -8077,7 +8077,8 @@
           "requests.wait",
           "requests.resume",
           "requests.openReception",
-          "reports.read"
+          "reports.read",
+          "export.read"
         ]
       },
       "StaffMember": {
