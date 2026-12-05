@@ -7915,6 +7915,262 @@
           }
         }
       }
+    },
+    "/staff/hotel-management/offer-accept": {
+      "post": {
+        "operationId": "acceptHotelOffer",
+        "summary": "Seçili otelin yetkili alıcısı sunulmuş sürümü kabul eder",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotelOfferAcceptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kaydedildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommercialAcceptResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetkisiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Veritabanı hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Teklif kullanılamıyor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Teklif süresi dolmuş",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/hotel-management/billing-request": {
+      "post": {
+        "operationId": "requestHotelBilling",
+        "summary": "Seçili otel için ödeme inceleme veya yenileme isteği kaydet",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotelBillingRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kaydedildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSuccess"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Oturum gerekli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yetkisiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Veritabanı hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11002,7 +11258,8 @@
           "plannedDeletionAt",
           "managers",
           "events",
-          "billing"
+          "billing",
+          "offers"
         ],
         "additionalProperties": false,
         "properties": {
@@ -11098,6 +11355,12 @@
           },
           "billing": {
             "$ref": "#/components/schemas/BillingView"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HotelOffer"
+            }
           }
         }
       },
@@ -11300,7 +11563,8 @@
           "agreements",
           "periods",
           "activePeriodId",
-          "cancellationPeriodId"
+          "cancellationPeriodId",
+          "payments"
         ],
         "additionalProperties": false,
         "properties": {
@@ -11417,6 +11681,12 @@
           "cancellationPeriodId": {
             "type": "string",
             "nullable": true
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingPaymentView"
+            }
           }
         }
       },
@@ -11789,6 +12059,131 @@
           "userId",
           "name",
           "role"
+        ],
+        "additionalProperties": false
+      },
+      "HotelOffer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/CommercialTerms"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "canAccept": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PUBLISHED",
+              "ACCEPTED",
+              "EXPIRED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "terms",
+          "acceptedAt",
+          "canAccept",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "BillingPaymentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "periodId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "REVIEW"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "periodId",
+          "amount",
+          "currency",
+          "receivedAt",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "HotelOfferAcceptInput": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "offerId": {
+            "type": "string"
+          },
+          "authorized": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hotelId",
+          "offerId",
+          "authorized"
+        ],
+        "additionalProperties": false
+      },
+      "HotelBillingRequestInput": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "periodId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PAYMENT_REVIEW",
+              "RENEWAL"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "hotelId",
+          "periodId",
+          "kind",
+          "reason"
         ],
         "additionalProperties": false
       }

@@ -36,6 +36,7 @@ model Hotel {
   managementEvents HotelManagementEvent[]
   costs HotelCost[]
   agreements ServiceAgreement[]
+  targetedOffers CommercialOffer[]
   servicePeriods ServicePeriod[]
   supportPolicy SupportPolicy?
   supportCases SupportCase[]
@@ -463,6 +464,8 @@ model DemoLead {
 model CommercialOffer {
   id String @id @default(cuid())
   leadId String
+  targetHotelId String?
+  targetHotel Hotel? @relation(fields:[targetHotelId],references:[id],onDelete:Restrict)
   version Int
   terms Json
   state String @default("DRAFT")
@@ -476,6 +479,7 @@ model CommercialOffer {
   lead DemoLead @relation(fields:[leadId],references:[id],onDelete:Restrict)
   agreement ServiceAgreement?
   @@unique([leadId,version])
+  @@index([targetHotelId,state])
 }
 
 model HotelCost {

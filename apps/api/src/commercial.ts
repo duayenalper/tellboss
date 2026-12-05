@@ -1,3 +1,4 @@
+import { HttpException } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { normalizedEmail, isToken, tokenHash, newToken } from './staff-credentials';
 
@@ -25,6 +26,17 @@ export async function serial<T>(db:PrismaClient,fn:(tx:Prisma.TransactionClient)
  for(let i=0;i<3;i++){try{return await db.$transaction(fn,{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});}catch(e){if(e instanceof Prisma.PrismaClientKnownRequestError&&['P2034','P2002'].includes(e.code)&&i<2)continue;throw e;}}
  throw new Error('Transaction failed');
 }
+// Shared acceptance for the private link and the authenticated hotel's offer.
+export async function acceptOffer(tx: Prisma.TransactionClient, offer: { id: string; version: number; state: string; recipientEmail: string | null; acceptedAt: Date | null; terms: Prisma.JsonValue; targetHotelId: string | null }, email: string, name: string) {
+ if(offer.recipientEmail!==email||!['PUBLISHED','ACCEPTED'].includes(offer.state))throw new HttpException({code:'OFFER_UNAVAILABLE'},404);
+ if(offer.targetHotelId&&!await tx.membership.findFirst({where:{hotelId:offer.targetHotelId,role:'HOTEL_ADMIN',active:true,hotel:{accessEndedAt:null},user:{email,passwordHash:{not:null}}},select:{userId:true}}))throw new HttpException({code:'OFFER_UNAVAILABLE'},404);
+ if(offer.acceptedAt)return {ok:true,acceptedAt:offer.acceptedAt,version:offer.version};
+ if(Date.parse((offer.terms as {validUntil:string}).validUntil)<=Date.now())throw new HttpException({code:'OFFER_EXPIRED'},410);
+ const at=new Date();
+ await tx.commercialOffer.update({where:{id:offer.id},data:{state:'ACCEPTED',acceptedAt:at,acceptedBy:name}});
+ return {ok:true,acceptedAt:at,version:offer.version};
+}
+
 export async function offerOperator(db:PrismaClient,action:string,id:string,operatorEmail:string,input:unknown){
  return serial(db,async tx=>{
   const actor=await tx.user.findFirst({where:{email:normalizedEmail(operatorEmail)??'',passwordHash:{not:null},memberships:{some:{role:'HOTEL_ADMIN'}}},select:{id:true}});
@@ -53,12 +65,21 @@ export async function offerOperator(db:PrismaClient,action:string,id:string,oper
   }
   const offer=await tx.commercialOffer.findUnique({where:{id},include:{lead:true}});
   if(!offer)invalid('Teklif bulunamadı.');
+  if(action==='target'){
+   if(offer.state!=='DRAFT')invalid('Yalnız taslak teklif otele bağlanabilir.');
+   const hotelId=text((input as Record<string,unknown>|null)?.hotelId,128);
+   if(!hotelId)invalid('Açık otel kimliği gerekli.');
+   if(!await tx.membership.findFirst({where:{hotelId,role:'HOTEL_ADMIN',active:true,hotel:{accessEndedAt:null},user:{email:offer.lead.email,passwordHash:{not:null}}},select:{userId:true}}))invalid('Otel ve teklif alıcısının aktif yönetici üyeliği gerekli.');
+   await tx.commercialOffer.update({where:{id},data:{targetHotelId:hotelId}});
+   return {id,state:'DRAFT',hotelId};
+  }
   if(action==='show'){const {keyHash:_,...safe}=offer;return safe;}
   if(action==='withdraw'){
    if(offer.state!=='PUBLISHED')invalid('Yalnız sunulmuş teklif geri çekilir.');
    await tx.commercialOffer.update({where:{id},data:{state:'WITHDRAWN'}});return {state:'WITHDRAWN'};
   }
   if(action!=='publish'||offer.state!=='DRAFT')invalid('Yalnız taslak sunulabilir.');
+  if(offer.targetHotelId&&!await tx.membership.findFirst({where:{hotelId:offer.targetHotelId,role:'HOTEL_ADMIN',active:true,hotel:{accessEndedAt:null},user:{email:offer.lead.email,passwordHash:{not:null}}},select:{userId:true}}))invalid('Hedef otelin güncel yetkili alıcısını kontrol edin.');
   const terms=termsInput(offer.terms,true);
   const token=newToken();
   await tx.commercialOffer.updateMany({where:{leadId:offer.leadId,state:'PUBLISHED'},data:{state:'SUPERSEDED'}});

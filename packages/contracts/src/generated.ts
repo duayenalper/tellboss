@@ -920,6 +920,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff/hotel-management/offer-accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seçili otelin yetkili alıcısı sunulmuş sürümü kabul eder */
+        post: operations["acceptHotelOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/hotel-management/billing-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seçili otel için ödeme inceleme veya yenileme isteği kaydet */
+        post: operations["requestHotelBilling"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1670,6 +1704,7 @@ export interface components {
                 occurredAt: string;
             }[];
             billing: components["schemas"]["BillingView"];
+            offers: components["schemas"]["HotelOffer"][];
         };
         HotelClosureInput: {
             hotelId: string;
@@ -1751,6 +1786,7 @@ export interface components {
             }[];
             activePeriodId: string | null;
             cancellationPeriodId: string | null;
+            payments: components["schemas"]["BillingPaymentView"][];
         };
         SubscriptionCancelInput: {
             hotelId: string;
@@ -1838,6 +1874,38 @@ export interface components {
             userId: string;
             name: string;
             role: components["schemas"]["StaffRole"];
+        };
+        HotelOffer: {
+            id: string;
+            version: number;
+            terms: components["schemas"]["CommercialTerms"];
+            /** Format: date-time */
+            acceptedAt: string | null;
+            canAccept: boolean;
+            /** @enum {string} */
+            state: "PUBLISHED" | "ACCEPTED" | "EXPIRED";
+        };
+        BillingPaymentView: {
+            id: string;
+            periodId: string;
+            amount: string;
+            currency: string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** @enum {string} */
+            state: "CONFIRMED" | "REVIEW";
+        };
+        HotelOfferAcceptInput: {
+            hotelId: string;
+            offerId: string;
+            authorized: boolean;
+        };
+        HotelBillingRequestInput: {
+            hotelId: string;
+            periodId: string;
+            /** @enum {string} */
+            kind: "PAYMENT_REVIEW" | "RENEWAL";
+            reason: string;
         };
     };
     responses: never;
@@ -6411,6 +6479,164 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         code: "DATABASE_UNAVAILABLE" | "QR_CONFIG_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    acceptHotelOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotelOfferAcceptInput"];
+            };
+        };
+        responses: {
+            /** @description Kaydedildi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialAcceptResult"];
+                };
+            };
+            /** @description Geçersiz */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Oturum gerekli */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Yetkisiz */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Teklif kullanılamıyor */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Teklif süresi dolmuş */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Veritabanı hatası */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    requestHotelBilling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotelBillingRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Kaydedildi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSuccess"];
+                };
+            };
+            /** @description Geçersiz */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Oturum gerekli */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Yetkisiz */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Veritabanı hatası */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
                     };
                 };
             };

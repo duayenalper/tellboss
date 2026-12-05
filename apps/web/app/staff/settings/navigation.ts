@@ -25,7 +25,10 @@ const sections: SettingSection[] = [
     { label: 'Süre ve kapanış ayarları', href: '/staff/operations#request-rules', permission: 'operations.manage' },
   ] },
   { title: 'Abonelik, veri ve destek', description: 'Hizmet durumunu, veri işlemlerini ve destek kayıtlarını görün.', links: [
-    { label: 'Müşteri ve otel yönetimi', href: '/staff/hotel-management', permission: 'operations.manage' },
+    { label: 'Teklif ve abonelik', href: '/staff/hotel-management#offers', permission: 'operations.manage' },
+    { label: 'Ödeme, yenileme ve iptal', href: '/staff/hotel-management#subscription', permission: 'operations.manage' },
+    { label: 'Yönetici devri', href: '/staff/hotel-management#admin-transfer', permission: 'operations.manage' },
+    { label: 'Veri teslimi ve otel kapanışı', href: '/staff/hotel-management#data-and-closure', permission: 'operations.manage' },
     { label: 'Veri ve gizlilik', href: '/staff/privacy', permission: 'export.read' },
     { label: 'Destek ve müdahale kayıtları', href: '/staff/hotel-management/support', permission: 'operations.manage' },
   ] },

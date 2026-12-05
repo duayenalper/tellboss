@@ -8,11 +8,12 @@ const currency=(value:unknown)=>{if(typeof value!=='string'||! /^[A-Z]{3}$/.test
 type Db=Prisma.TransactionClient;
 export async function billingView(db:Db,hotelId:string,now=new Date()){
  const agreements=await db.serviceAgreement.findMany({where:{hotelId},orderBy:{createdAt:'desc'},select:{id:true,offer:{select:{version:true}},periodLabel:true,currency:true,setupAmount:true,recurringAmount:true}});
- const periods=await db.servicePeriod.findMany({where:{hotelId},orderBy:{startsAt:'asc'},select:{id:true,agreementId:true,startsAt:true,endsAt:true,dueAt:true,currency:true,setupAmount:true,recurringAmount:true,activatedAt:true,cancelRequestedAt:true,payments:{select:{state:true}}}});
+ const periods=await db.servicePeriod.findMany({where:{hotelId},orderBy:{startsAt:'asc'},select:{id:true,agreementId:true,startsAt:true,endsAt:true,dueAt:true,currency:true,setupAmount:true,recurringAmount:true,activatedAt:true,cancelRequestedAt:true,payments:{select:{id:true,periodId:true,amount:true,currency:true,receivedAt:true,state:true}}}});
  const active=periods.find(p=>p.activatedAt&&p.startsAt<=now&&now<p.endsAt);
  return {agreements:agreements.map(a=>({id:a.id,version:a.offer.version,periodLabel:a.periodLabel,currency:a.currency,setupAmount:a.setupAmount.toFixed(2),recurringAmount:a.recurringAmount.toFixed(2)})),
   periods:periods.map(p=>({id:p.id,agreementId:p.agreementId,startsAt:p.startsAt.toISOString(),endsAt:p.endsAt.toISOString(),dueAt:p.dueAt.toISOString(),currency:p.currency,setupAmount:p.setupAmount.toFixed(2),recurringAmount:p.recurringAmount.toFixed(2),activatedAt:p.activatedAt?.toISOString()??null,cancelRequestedAt:p.cancelRequestedAt?.toISOString()??null,
    paymentStatus:p.activatedAt?'CONFIRMED':p.payments.some(x=>x.state==='REVIEW')?'REVIEW':'PENDING',overdue:!p.activatedAt&&p.dueAt<now})),
+  payments:periods.flatMap(p=>p.payments.map(x=>({id:x.id,periodId:x.periodId,amount:x.amount.toFixed(2),currency:x.currency,receivedAt:x.receivedAt.toISOString(),state:x.state}))),
   activePeriodId:active?.id??null, cancellationPeriodId:periods.at(-1)?.activatedAt&&!periods.some(x=>x.cancelRequestedAt)?periods.at(-1)!.id:null};
 }
 export async function cancelPeriod(db:Db,hotelId:string,periodId:string,actor:string,now=new Date()){
@@ -28,11 +29,12 @@ export async function billingOperator(db:PrismaClient,action:string,id:string,op
   const actor=await tx.user.findFirst({where:{email:normalizedEmail(operatorEmail)??'',passwordHash:{not:null},memberships:{some:{role:'HOTEL_ADMIN'}}},select:{id:true}});
   if(!actor)invalid('İşletmeci denetim kimliği yok.');
   const v=input as Record<string,unknown>|null;
-  if(action==='billing')return {...await billingView(tx,id),agreementBindings:await tx.serviceAgreement.findMany({where:{hotelId:id},select:{id:true,offerId:true,boundBy:true,createdAt:true}}),payments:await tx.paymentConfirmation.findMany({where:{hotelId:id},orderBy:{recordedAt:'asc'},select:{id:true,periodId:true,reference:true,amount:true,currency:true,receivedAt:true,confirmedBy:true,recordedAt:true,state:true,reviewReason:true}})};
+  if(action==='billing')return {...await billingView(tx,id),requests:await tx.hotelManagementEvent.findMany({where:{hotelId:id,kind:{in:['PAYMENT_REVIEW_REQUESTED','RENEWAL_REQUESTED']}},orderBy:{occurredAt:'desc'}}),agreementBindings:await tx.serviceAgreement.findMany({where:{hotelId:id},select:{id:true,offerId:true,boundBy:true,createdAt:true}}),payments:await tx.paymentConfirmation.findMany({where:{hotelId:id},orderBy:{recordedAt:'asc'},select:{id:true,periodId:true,reference:true,amount:true,currency:true,receivedAt:true,confirmedBy:true,recordedAt:true,state:true,reviewReason:true}})};
   if(action==='bind'){
    const hotelId=text(v?.hotelId,128);if(!hotelId)invalid('Açık otel kimliği gerekli.');
    const offer=await tx.commercialOffer.findUnique({where:{id}});
    if(!offer||offer.state!=='ACCEPTED'||!offer.acceptedAt)invalid('Kabul edilmiş teklif gerekli.');
+   if(offer.targetHotelId&&offer.targetHotelId!==hotelId)invalid('Teklif başka otele sunuldu.');
    if(!await tx.hotel.findFirst({where:{id:hotelId,accessEndedAt:null}}))invalid('Açık otel bulunamadı; önce kurulum gerekli.');
    const prior=await tx.serviceAgreement.findUnique({where:{offerId:id}});
    if(prior){if(prior.hotelId!==hotelId)invalid('Teklif başka otele bağlı.');return {id:prior.id,state:'BOUND'};}

@@ -1,7 +1,7 @@
 import { Body,Controller,Header,HttpCode,HttpException,Post } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
 import { normalizedEmail,isToken,tokenHash } from './staff-credentials';
-import { serial,text,termsInput } from './commercial';
+import { serial,text,termsInput,acceptOffer } from './commercial';
 function fail(code:string,status:number):never{throw new HttpException({code},status);}
 async function safe<T>(fn:()=>Promise<T>):Promise<T>{try{return await fn();}catch(e){if(e instanceof HttpException)throw e;return fail('DATABASE_UNAVAILABLE',503);}}
 @Controller('commercial')
@@ -30,12 +30,8 @@ export class CommercialController{
   const hash=tokenHash(v.key);
   return safe(()=>serial(this.db,async tx=>{
    const offer=await tx.commercialOffer.findUnique({where:{keyHash:hash}});
-   if(!offer||offer.recipientEmail!==email||!['PUBLISHED','ACCEPTED'].includes(offer.state))fail('OFFER_UNAVAILABLE',404);
-   if(offer.acceptedAt)return {ok:true,acceptedAt:offer.acceptedAt,version:offer.version};
-   if(Date.parse((offer.terms as {validUntil:string}).validUntil)<=Date.now())fail('OFFER_EXPIRED',410);
-   const at=new Date();
-   await tx.commercialOffer.update({where:{id:offer.id},data:{state:'ACCEPTED',acceptedAt:at,acceptedBy:name}});
-   return {ok:true,acceptedAt:at,version:offer.version};
+   if(!offer)fail('OFFER_UNAVAILABLE',404);
+   return acceptOffer(tx,offer,email,name);
   }));
  }
 }

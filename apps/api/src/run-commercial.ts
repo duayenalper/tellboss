@@ -14,8 +14,8 @@ function outside(p:string){
 async function main(){
  if(existsSync('.env'))loadEnvFile('.env');
  const [action,id,email,file]=process.argv.slice(2).filter(x=>x!=='--');
- if(!['leads','draft','show','publish','withdraw','cost','costs','billing','bind','period','payment','cancel'].includes(action)||!id||!email)throw new CommercialError('commercial:manage -- ACTION ID OPERATOR_EMAIL [PRIVATE_JSON]');
- const input=['draft','cost','bind','period','payment'].includes(action)?JSON.parse(readFileSync(outside(file),'utf8')):null;
+ if(!['leads','draft','target','show','publish','withdraw','cost','costs','billing','bind','period','payment','cancel'].includes(action)||!id||!email)throw new CommercialError('commercial:manage -- ACTION ID OPERATOR_EMAIL [PRIVATE_JSON]');
+ const input=['draft','target','cost','bind','period','payment'].includes(action)?JSON.parse(readFileSync(outside(file),'utf8')):null;
  if(action==='publish'&&existsSync(outside(file)))throw new CommercialError('Yeni özel davet dosyası gerekli.');
  const db=new PrismaClient();
  try{

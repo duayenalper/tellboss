@@ -14,6 +14,8 @@ Yetkili işletmeci doğru ortamın shell erişimini kullanır; mevcut otel yöne
 pnpm commercial:manage -- leads - operator@example.invalid
 pnpm commercial:manage -- draft DEMO_ID operator@example.invalid /tmp/private/terms.json
 pnpm commercial:manage -- show OFFER_ID operator@example.invalid
+# Kurulu otele sunulacak taslak için (özel target.json: {"hotelId":"..."})
+pnpm commercial:manage -- target OFFER_ID operator@example.invalid /tmp/private/target.json
 pnpm commercial:manage -- publish OFFER_ID operator@example.invalid /tmp/private/offer-key.json
 pnpm commercial:manage -- withdraw OFFER_ID operator@example.invalid
 ```
@@ -31,7 +33,7 @@ Tam sunum alanları (gerçek tutarlar ve koşullar işletme kararıdır):
 | currency | Üç harfli para birimi kodu |
 | validUntil | Gelecek UTC tarih-saat (ISO 8601, Z) |
 
-Ödeme, abonelik, hizmet hakkı ve otel aktivasyonu bu pakette oluşmaz. Fiyatlar, para birimi, destek saatleri, SLA şartları ve paket süresi işletme sahibinden alınır; test değerleri satış varsayılanı değildir.
+R5 ile taslak teklif işletmeci tarafından açık otel kimliğine bağlanabilir; demo alıcısının o otelde aktif yönetici olması gerekir. Sunulan sürüm yalnız bu alıcıya Otel Ayarları → Teklif ve abonelik alanında görünür ve güncel oturumla kabul edilir. Kabul edilmiş sürümler aynı otelin yönetici görünümünde korunur; hedeflenmemiş eski teklifler mevcut özel bağlantı yolunu kullanır. Hedef ve fiyat sonradan değiştirilmez; yeni sürüm gerekir. Ödeme, abonelik, hizmet hakkı ve otel aktivasyonu bu pakette oluşmaz. Fiyatlar, para birimi, destek saatleri, SLA şartları ve paket süresi işletme sahibinden alınır; test değerleri satış varsayılanı değildir.
 
 ## İç maliyet
 
