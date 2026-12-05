@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffInvitationAcceptance, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind, RoomQrInput, RoomQrSnapshot } from '@tellboss/contracts';
+import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffInvitationAcceptance, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind, RoomQrInput, RoomQrSnapshot, GuestPresentationInput } from '@tellboss/contracts';
 import { staffApi, sessionCookie } from './api';
 import { errorMessage, type ActionState } from './messages';
 
@@ -133,4 +133,18 @@ export async function changeRoomQrAction(_: ActionState, form: FormData): Promis
   return { qrMessage: action === 'rotate' ? 'Eski QR iptal edildi; yeni kart etkin. Yeniden yazdırıp eski baskıyı kaldırın.'
     : action === 'revoke' ? 'Kart iptal edildi; eski baskı artık oda açılışı sağlamaz.'
     : 'Aktif kart hazır. Önizleme ve tekrar baskı anahtarı değiştirmez.' };
+}
+
+export async function savePresentationAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const roomId = text(form, 'roomId');
+  const input: GuestPresentationInput = {
+    hotelId: text(form, 'hotelId'), guestLanguage: text(form, 'guestLanguage') as GuestPresentationInput['guestLanguage'],
+    receptionInstruction: text(form, 'receptionInstruction').trim() || null,
+    expectedGuestLanguage: text(form, 'expectedGuestLanguage') as GuestPresentationInput['expectedGuestLanguage'],
+    expectedReceptionInstruction: text(form, 'expectedReceptionInstruction') || null,
+  };
+  const result = await staffApi<RoomQrSnapshot>('rooms/' + encodeURIComponent(roomId) + '/presentation', { method: 'POST', body: input });
+  if (!result.ok) return managementError(result.code);
+  refreshStaff();
+  return { saved: true };
 }

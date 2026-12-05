@@ -61,7 +61,7 @@ function newRequestKey(): string {
 
 export default function RoomOpening() {
   const [tracking, setTracking] = useState<GuestRequestReceipt['tracking']>(null);
-  const [language, setLanguage] = useGuestLanguage();
+  const [language, setLanguage, applyHotelLanguage] = useGuestLanguage();
   const [result, setResult] = useState<GuestRoomResult | null>(null);
   const [reload, setReload] = useState(0);
   const [categoryId, setCategoryId] = useState('');
@@ -106,6 +106,7 @@ export default function RoomOpening() {
       if (!alive || current !== generation) return;
       setResult(response);
       if (response.kind === 'OPEN') {
+        applyHotelLanguage(response.context.guestLanguage);
         setCategoryId((previous) => response.context.categories.some((category) => category.id === previous) ? previous : '');
       }
     }
@@ -200,6 +201,7 @@ export default function RoomOpening() {
       {result === null ? <Feedback kind="loading">{t.loading}</Feedback> :
         opened ? <>
           <div className="context-card"><strong>{opened.hotelName}</strong><span>{t.room} {opened.roomCode}</span></div>
+          {opened.receptionInstruction && <p>{opened.receptionInstruction}</p>}
           {phase === 'success' ? <>
             <Feedback kind="success"><strong>{t.saved}</strong><p>{t.savedHint}</p></Feedback>
             {tracking ? <><p>{t.keepTrack}</p><a className="action" href={'/guest/track?lang=' + language + '#' + tracking.key} target="_blank" rel="noopener noreferrer">{t.track}</a></>

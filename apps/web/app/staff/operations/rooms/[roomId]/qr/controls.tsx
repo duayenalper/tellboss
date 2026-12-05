@@ -8,7 +8,7 @@ import type { ActionState } from '../../../../messages';
 
 const initialState: ActionState = {};
 export function PrintRoomCard() {
-  return <Action onClick={() => window.print()}>Yeniden yazdır</Action>;
+  return <Action onClick={() => window.print()}>Yazdır / Yeniden yazdır</Action>;
 }
 
 export function RoomQrControls({ hotelId, roomId, roomActive, hasCard, keyConfigured }: {
@@ -18,7 +18,7 @@ export function RoomQrControls({ hotelId, roomId, roomActive, hasCard, keyConfig
   const [confirm, setConfirm] = useState<RoomQrInput['action'] | null>(null);
   useEffect(() => { if (state.qrMessage) setConfirm(null); }, [state]);
   return <section className="panel qr-management">
-    <h2>Kart işlemleri</h2>
+    <h2>{hasCard ? "Anahtar yönetimi" : "Kart oluşturma"}</h2>
     {!roomActive && <Feedback kind="error">Oda pasif. Yeni kart için önce odayı etkinleştirin; önceki kart geçersizdir.</Feedback>}
     {!keyConfigured && <Feedback kind="error">QR şifreleme anahtarı yapılandırılmadı. Yerel kurulumda pnpm room-qr:key çalıştırıp API'yi yeniden başlatın.</Feedback>}
     {!hasCard && roomActive && <form action={formAction}>

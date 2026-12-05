@@ -7737,6 +7737,184 @@
           }
         }
       }
+    },
+    "/staff/rooms/{roomId}/presentation": {
+      "post": {
+        "operationId": "staffSaveGuestPresentation",
+        "summary": "Seçili otelin misafir dili ve resepsiyon yönergesini güncelle; QR değişmez",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Yetkili oda kartı bağlamı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomQrSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SESSION_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "HOTEL_NOT_SELECTED",
+                        "ADMIN_REQUIRED",
+                        "HOTEL_ACCESS_DENIED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "OPERATION_NOT_FOUND"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DATABASE_UNAVAILABLE",
+                        "QR_CONFIG_REQUIRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "İşlem gerçekleştirilemedi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "OPERATION_CONFLICT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestPresentationInput"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8390,6 +8568,14 @@
               }
             ],
             "nullable": true
+          },
+          "guestLanguage": {
+            "$ref": "#/components/schemas/GuestRequestLanguage"
+          },
+          "receptionInstruction": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
           }
         },
         "required": [
@@ -8398,7 +8584,9 @@
           "roomCode",
           "roomActive",
           "keyConfigured",
-          "activeCard"
+          "activeCard",
+          "guestLanguage",
+          "receptionInstruction"
         ],
         "additionalProperties": false
       },
@@ -8459,13 +8647,23 @@
               "$ref": "#/components/schemas/GuestCategory"
             },
             "description": "Sadece odanın oteline ait aktif kategoriler; yönetici adları çevrilmeden gösterilir."
+          },
+          "guestLanguage": {
+            "$ref": "#/components/schemas/GuestRequestLanguage"
+          },
+          "receptionInstruction": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
           }
         },
         "required": [
           "hotelName",
           "roomCode",
           "context",
-          "categories"
+          "categories",
+          "guestLanguage",
+          "receptionInstruction"
         ],
         "additionalProperties": false
       },
@@ -11381,6 +11579,38 @@
           "departmentId",
           "activeRecipients",
           "pendingRecipients"
+        ],
+        "additionalProperties": false
+      },
+      "GuestPresentationInput": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "string"
+          },
+          "guestLanguage": {
+            "$ref": "#/components/schemas/GuestRequestLanguage"
+          },
+          "receptionInstruction": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "expectedGuestLanguage": {
+            "$ref": "#/components/schemas/GuestRequestLanguage"
+          },
+          "expectedReceptionInstruction": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "hotelId",
+          "guestLanguage",
+          "receptionInstruction",
+          "expectedGuestLanguage",
+          "expectedReceptionInstruction"
         ],
         "additionalProperties": false
       }

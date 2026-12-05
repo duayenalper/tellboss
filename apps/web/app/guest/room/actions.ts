@@ -46,6 +46,8 @@ export async function getGuestRoomContext(form: FormData): Promise<GuestRoomResu
       return { kind: 'OPEN', context: {
         hotelName: data.hotelName, roomCode: data.roomCode, context: data.context,
         categories: data.categories.map((c) => ({ id: c.id as string, name: c.name as string })),
+        guestLanguage: 'guestLanguage' in data && data.guestLanguage === 'en' ? 'en' : 'tr',
+        receptionInstruction: 'receptionInstruction' in data && typeof data.receptionInstruction === 'string' ? data.receptionInstruction : null,
       } };
     }
     return { kind: 'ERROR' };

@@ -25,6 +25,12 @@ export class RoomQrController {
   }
 
   @Header('Cache-Control', 'no-store')
+  @Post('staff/rooms/:roomId/presentation') @HttpCode(200)
+  savePresentation(@Headers('authorization') auth: string | undefined, @Param('roomId') roomId: string, @Body() input: unknown) {
+    return execute(() => this.qr.savePresentation(auth, roomId, input));
+  }
+
+  @Header('Cache-Control', 'no-store')
   @Post('guest/room-context') @HttpCode(200)
   guest(@Body() input: unknown) { return execute(() => this.qr.guestContext(input)); }
 }

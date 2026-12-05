@@ -3,10 +3,11 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import QRCode from 'qrcode';
 import { Feedback } from '../../../../../demo/components';
-import { staffContext, staffRoomQr, confirmStaffScope } from '../../../../api';
+import { staffContext, staffRoomQr, staffOperations, confirmStaffScope } from '../../../../api';
 import { errorMessage } from '../../../../messages';
 import { guestRoomUrl } from '../../../../room-qr-url';
 import { PrintRoomCard, RoomQrControls } from './controls';
+import { RoomPresentation } from './presentation';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Oda QR kartı · Tellboss', referrer: 'no-referrer' };
@@ -19,7 +20,7 @@ export default async function RoomQrPage({ params }: { params: Promise<{ roomId:
   if (!context.value.selected) redirect('/staff');
   if (!context.value.permissions.includes('operations.manage')) return <main className="demo-shell guest-shell"><h1>Oda QR kartı</h1><Feedback kind="error">Seçili otelde yönetici yetkisi gerekiyor.</Feedback><Link href="/staff">Personel alanı</Link></main>;
   const hotelId = context.value.selected.hotelId;
-  const result = await staffRoomQr(hotelId, roomId);
+  const [result, operations] = await Promise.all([staffRoomQr(hotelId, roomId), staffOperations(hotelId)]);
   if (!result.ok && result.status === 401) redirect('/staff/login');
   if (!result.ok && result.status === 403) redirect('/staff');
   if (!result.ok) return <main className="demo-shell guest-shell"><h1>Oda QR kartı</h1><Feedback kind="error">{errorMessage(result.code)}</Feedback><Link href="/staff/operations">Operasyon tanımlarına dön</Link></main>;
@@ -45,6 +46,8 @@ export default async function RoomQrPage({ params }: { params: Promise<{ roomId:
         <img src={image} width={480} height={480} alt="Odaya özel talep açılışı QR kodu" className="room-qr-image" />
         <p>Telefonunuzun kamerasıyla kodu okutun. Odanıza ait talep sayfası açılır.</p>
         <p lang="en">Scan the code with your phone camera to open your room’s request page.</p>
+        <p>Varsayılan dil / Default language: {card.guestLanguage === "en" ? "English" : "Türkçe"}</p>
+        {card.receptionInstruction && <p>{card.receptionInstruction}</p>}
       </article>
       <div className="qr-management panel">
         <PrintRoomCard />
@@ -52,6 +55,7 @@ export default async function RoomQrPage({ params }: { params: Promise<{ roomId:
         <p><a href={url} target="_blank" rel="noreferrer">Misafir açılışını kontrol et</a></p>
       </div>
     </>}
+    <RoomPresentation key={JSON.stringify([hotelId, roomId, card.guestLanguage, card.receptionInstruction])} hotelId={hotelId} card={{ roomId: card.roomId, hotelName: card.hotelName, roomCode: card.roomCode, roomActive: card.roomActive, guestLanguage: card.guestLanguage, receptionInstruction: card.receptionInstruction }} operations={operations.ok ? operations.value : null} />
     <RoomQrControls key={hotelId + ':' + roomId} hotelId={hotelId} roomId={roomId} roomActive={card.roomActive} hasCard={Boolean(card.activeCard)} keyConfigured={card.keyConfigured} />
   </main>;
 }

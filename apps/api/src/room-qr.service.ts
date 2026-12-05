@@ -18,7 +18,7 @@ export class RoomQrService {
   private async snapshot(db: Db, hotelId: string, roomId: string): Promise<RoomQrSnapshot> {
     const room = await db.room.findFirst({
       where: { hotelId, id: roomId },
-      select: { id: true, code: true, active: true, hotel: { select: { name: true } } },
+      select: { id: true, code: true, active: true, hotel: { select: { name: true, guestLanguage: true, receptionInstruction: true } } },
     });
     if (!room) fail('OPERATION_NOT_FOUND', 404);
     const card = room.active ? await db.roomQr.findFirst({
@@ -27,6 +27,7 @@ export class RoomQrService {
     }) : null;
     return {
       roomId: room.id, hotelName: room.hotel.name, roomCode: room.code, roomActive: room.active,
+      guestLanguage: room.hotel.guestLanguage === 'en' ? 'en' : 'tr', receptionInstruction: room.hotel.receptionInstruction,
       keyConfigured: qrKeyConfigured(),
       activeCard: card ? { key: decryptRoomQr(card.encryptedKey, card.keyHash, hotelId, roomId), createdAt: card.createdAt.toISOString() } : null,
     };
@@ -67,6 +68,23 @@ export class RoomQrService {
     });
   }
 
+  async savePresentation(authorization: string | undefined, roomId: string, value: unknown): Promise<RoomQrSnapshot> {
+    const v = value as Record<string, unknown> | null;
+    const language = (x: unknown): x is 'tr' | 'en' => x === 'tr' || x === 'en';
+    const instruction = (x: unknown): x is string | null => x === null || typeof x === 'string' && x.length <= 300 && !x.includes('\u0000');
+    if (typeof v?.hotelId !== 'string' || !v.hotelId || !roomId || !language(v.guestLanguage) ||
+        !language(v.expectedGuestLanguage) || !instruction(v.receptionInstruction) || !instruction(v.expectedReceptionInstruction)) fail('INVALID_INPUT', 400);
+    const hotelId = v.hotelId, guestLanguage = v.guestLanguage, receptionInstruction = v.receptionInstruction?.trim() || null;
+    const expectedGuestLanguage = v.expectedGuestLanguage, expectedReceptionInstruction = v.expectedReceptionInstruction;
+    return this.staff.withScope(authorization, 'operations.manage', hotelId, async (db, scope) => {
+      if (!await db.room.findFirst({ where: { hotelId: scope.hotelId, id: roomId }, select: { id: true } })) fail('OPERATION_NOT_FOUND', 404);
+      const updated = await db.hotel.updateMany({ where: { id: scope.hotelId, guestLanguage: expectedGuestLanguage, receptionInstruction: expectedReceptionInstruction },
+        data: { guestLanguage, receptionInstruction } });
+      if (!updated.count) fail('OPERATION_CONFLICT', 409);
+      return this.snapshot(db, scope.hotelId, roomId);
+    });
+  }
+
   async guestContext(value: unknown): Promise<GuestRoomContext> {
     const key = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>).key : undefined;
     return this.prisma.$transaction(async (tx) => {
@@ -74,8 +92,9 @@ export class RoomQrService {
       if (resolved.kind === 'INVALID') fail('QR_INVALID', 404);
       if (resolved.kind !== 'OPEN') fail('QR_UNAVAILABLE', 410);
       const categories = await availableCategories(tx, resolved.hotelId);
+      const hotel = await tx.hotel.findUniqueOrThrow({ where: { id: resolved.hotelId }, select: { guestLanguage: true, receptionInstruction: true } });
       // Public projection only. No room/hotel internal IDs, target, staff or history.
-      return { hotelName: resolved.hotelName, roomCode: resolved.roomCode, context: 'CREATE_REQUEST', categories };
+      return { hotelName: resolved.hotelName, roomCode: resolved.roomCode, context: 'CREATE_REQUEST', categories, guestLanguage: hotel.guestLanguage === 'en' ? 'en' : 'tr', receptionInstruction: hotel.receptionInstruction };
     }, { isolationLevel: 'RepeatableRead' });
   }
 }

@@ -105,6 +105,8 @@ Yerel yönetici otel seçtikten sonra **Operasyon tanımlarını yönet** ekran�
 
 ### Oda QR kartı
 
+Otel Ayarları → Odalar ve QR → oda kartında misafir dili ve resepsiyon yönergesi düzenlenebilir; bunlar otel genelinde geçerlidir. Örnek kategori seçimi güncel birincil hedefi, resepsiyon yedeğini ve uygun aktif görevli sayısını gösterir; önizleme kayıt üretmez. Yazdırma ve yeniden yazdırma aynı anahtarı kullanır. Oda etiketi veya misafir ayarı değiştiğinde kart anahtarı korunur; eski fiziksel baskının metni değişmez, gerekirse yeniden yazdırılır.
+
 Mevcut yerel kurulumda migration ve `pnpm room-qr:key` çalıştırın, API'yi yeniden başlatın. Komut yalnız yerel geliştirmede API'nin Git dışında tutulan `.env` dosyasına rastgele şifreleme anahtarı oluşturur; mevcut geçerli anahtarı değiştirmez. Üretimde `ROOM_QR_ENCRYPTION_KEY` güvenli yapılandırmadan sağlanır ve yedeklenir. Anahtarı değiştirmek mevcut baskıları yeniden üretilemez yapabilir; mevcut QR doğrulaması kayıtlı özet üzerinden çalışır.
 
 `apps/web/.env.local` içindeki `GUEST_WEB_ORIGIN` basılı QR'ın web kök adresidir; web sunucusunu değişiklikten sonra yeniden başlatın. Yerel bilgisayarda `http://localhost:3000` uygundur. **Fiziksel telefonda localhost telefonun kendisidir.** Aynı yerel ağda erişilebilen geliştirme bilgisayarı adresini (ör. `http://192.168.1.10:3000`, gerçek LAN IP'nizi kullanın) veya yetkili HTTPS test adresini yapılandırın. Üretimde HTTPS origin gerekir. QR'ı ağdan erişilebildiğini doğrulamadan fiziksel baskıya vermeyin.

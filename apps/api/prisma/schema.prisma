@@ -17,6 +17,8 @@ enum MembershipRole {
 model Hotel {
   id          String       @id @default(cuid())
   name        String
+  guestLanguage String @default("tr")
+  receptionInstruction String?
   objectionWindowMinutes Int?
   timeZone String @default("UTC")
   servicePackage String?

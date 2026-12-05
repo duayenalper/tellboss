@@ -91,3 +91,5 @@ export type CommercialOfferView = paths['/commercial/offer']['post']['responses'
 export type SupportView = paths['/staff/hotel-management/support']['get']['responses'][200]['content']['application/json'];
 
 export type StaffInvitationAcceptance = components['schemas']['StaffInvitationAcceptance'];
+
+export type GuestPresentationInput = components['schemas']['GuestPresentationInput'];

@@ -49,7 +49,7 @@ export default async function OperationsPage() {
       {rooms.map((room) => <details className="scenario-panel" key={room.id}>
         <summary>Oda {room.code} · {room.active ? 'Aktif' : 'Pasif'}</summary>
         <OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="rooms" record={{ id: room.id, label: room.code, active: room.active }} />
-        <p><Link prefetch={false} href={'/staff/operations/rooms/' + encodeURIComponent(room.id) + '/qr'}>Oda QR kartı / önizleme</Link></p>
+        <p><Link prefetch={false} href={'/staff/operations/rooms/' + encodeURIComponent(room.id) + '/qr'}>Oda QR kartı · Önizle / Yazdır</Link></p>
       </details>)}
       <details className="scenario-panel"><summary>Yeni oda</summary><OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="rooms" /></details>
     </section>
