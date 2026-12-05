@@ -199,7 +199,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Seçili otel operasyon kayıtları ve etkin yönlendirmeler */
+        /**
+         * Seçili otel operasyon kayıtları ve etkin yönlendirmeler
+         * @description Yeni talep yönlendirmesi: aktif birincil departmanda görev almaya yetkili aktif hesap aranır; yoksa uygun resepsiyon yedeği. İkisi de yoksa kategori yeni talebe kapalıdır. Yönetim yanıtı kapalı kategorileri ve düzeltme için mevcut tanımları korur.
+         */
         get: operations["staffOperations"];
         put?: never;
         post?: never;
@@ -270,7 +273,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Oda QR anahtarından yalnız misafir talep açılış bağlamını çöz */
+        /**
+         * Oda QR anahtarından yalnız misafir talep açılış bağlamını çöz
+         * @description Yalnız aktif ve uygun görevli bulunan birincil veya resepsiyon yedeği hedefi olan kategoriler listelenir.
+         */
         post: operations["resolveGuestRoomQr"];
         delete?: never;
         options?: never;
@@ -577,7 +583,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Resepsiyon aktif oda ve kategori seçenekleri */
+        /**
+         * Resepsiyon aktif oda ve kategori seçenekleri
+         * @description Yalnız aktif ve uygun görevli bulunan birincil veya resepsiyon yedeği hedefi olan kategoriler listelenir.
+         */
         get: operations["receptionRequestOptions"];
         put?: never;
         /** Telefon/yüz yüze talebi oda adına kaydet */
@@ -951,6 +960,7 @@ export interface components {
             role: components["schemas"]["StaffRole"];
             departmentScope?: string | null;
             hotelId: string;
+            /** @description DEPARTMENT_STAFF rolünde aktif aynı otel departmanı zorunludur (departmentScope eski ad seçeneği). */
             departmentId?: string | null;
         };
         StaffInvitation: {

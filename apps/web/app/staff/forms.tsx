@@ -85,9 +85,9 @@ export function CreateInvitationForm({ hotelId, departments }: { hotelId: string
         {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
     </Field>
-    {role === 'DEPARTMENT_STAFF' && <Field id="department-scope" label="Departman kapsamı (isteğe bağlı)" hint="Yalnız bu otelin aktif departmanları seçilebilir.">
-      <select id="department-scope" name="departmentId" aria-describedby="department-scope-hint" defaultValue="">
-        <option value="">Kapsam seçilmedi</option>
+    {role === 'DEPARTMENT_STAFF' && <Field id="department-scope" label="Departman kapsamı (zorunlu)" hint="Yalnız bu otelin aktif departmanları seçilebilir.">
+      <select required id="department-scope" name="departmentId" aria-describedby="department-scope-hint" defaultValue="">
+        <option value="">Departman seçin</option>
         {departments.filter((d) => d.active).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
       </select>
     </Field>}

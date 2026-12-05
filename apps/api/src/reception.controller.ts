@@ -1,3 +1,4 @@
+import { availableCategories } from './operation-routing';
 import { Body, Controller, Get, Header, Headers, HttpCode, HttpException, Param, Post, Query } from '@nestjs/common';
 import type { ReceptionOptions, ReceptionRequestReceipt } from '@tellboss/contracts';
 import { StaffService } from './staff.service';
@@ -30,7 +31,7 @@ export class ReceptionController {
     if (!validId(hotelId)) fail('INVALID_INPUT', 400);
     return execute(() => this.staff.withScope(auth, 'requests.openReception', hotelId, async (db, scope) => ({
       rooms: await db.room.findMany({ where: { hotelId: scope.hotelId, active: true }, select: { id: true, code: true }, orderBy: { codeKey: 'asc' } }),
-      categories: await db.category.findMany({ where: { hotelId: scope.hotelId, active: true }, select: { id: true, name: true }, orderBy: { nameKey: 'asc' } }),
+      categories: await availableCategories(db, scope.hotelId),
     })));
   }
 

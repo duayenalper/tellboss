@@ -6,7 +6,8 @@ import { StaffService } from './staff.service';
 import { Prisma } from '@prisma/client';
 import { createTracking, trackingReceipt } from './request-tracking';
 import { snapshotTiming } from './request-timing';
-import { resolveCategoryTarget } from './operation-routing';
+import { resolveCategoryTarget, routingInputs } from './operation-routing';
+import { eligibleForDepartment } from './staff-policy';
 import { isToken, tokenHash } from './staff-credentials';
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
@@ -147,12 +148,15 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
       // or the same hotel's reception fallback rather than reopening into a dead queue.
       let targetDepartmentId = row.targetDepartmentId;
       if (action === 'dispute') {
-        const current = await db.department.findFirst({ where: { hotelId: row.hotelId, id: targetDepartmentId, active: true }, select: { id: true } });
-        if (!current) {
+        const { departments, members } = await routingInputs(db, row.hotelId);
+        const current = departments.find(d => d.id === targetDepartmentId);
+        if (!current || !members.some(m => eligibleForDepartment(m, current))) {
           const route = await resolveCategoryTarget(db, row.hotelId, row.categoryId);
-          const fallback = route.departmentId ?? (await db.department.findFirst({ where: { hotelId: row.hotelId, active: true, isReception: true }, select: { id: true } }))?.id;
-          if (!fallback) fail('TARGET_UNAVAILABLE', 409);
-          targetDepartmentId = fallback;
+          const fallback = route.departmentId ?? departments.find(d => d.isReception && members.some(m => eligibleForDepartment(m, d)))?.id;
+          if (fallback) targetDepartmentId = fallback;
+          else if (!current) fail('TARGET_UNAVAILABLE', 409);
+          // An existing active queue remains available to supervisors for an
+          // existing dispute even when it temporarily has no eligible worker.
         }
       }
       const changed = await db.request.updateMany({ where: { ...where, version: expected, status: 'RESOLVED', OR: [{ objectionDeadline: null }, { objectionDeadline: { gt: now } }] },

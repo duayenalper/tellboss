@@ -19,6 +19,7 @@ export default async function InvitationsPage() {
   return <main className="demo-shell guest-shell" key={context.value.selected.hotelId}>
     <Link className="back-link" prefetch={false} href="/staff">Personel alanına dön</Link> · <Link href="/staff/settings" prefetch={false}>Otel Ayarları</Link>
     <h1>Personel davetleri</h1>
+    {context.value.permissions.includes('memberships.read') && <p><Link href="/staff/memberships" prefetch={false}>Aktif ve pasif üyelikleri gör</Link></p>}
     <p>Seçili otel: <strong>{context.value.selected.hotelName}</strong></p>
     {result.ok ? <>
       {context.value.permissions.includes('invitations.create') && <section className="panel"><h2>Yeni davet</h2><p className="muted">Bağlantı 48 saat geçerli, tek kullanımlıktır.</p>{operations.ok ? <CreateInvitationForm hotelId={context.value.selected.hotelId} departments={operations.value.departments} key={context.value.selected.hotelId} /> : <Feedback kind="error">{errorMessage(operations.code)}</Feedback>}</section>}

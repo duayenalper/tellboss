@@ -26,6 +26,7 @@ export default async function MembershipsPage() {
     <p>Seçili otel: <strong>{hotel.hotelName}</strong></p>
     <section className="panel">
       <h2>Üyelikler</h2>
+      {context.value.permissions.includes('invitations.read') && <p><Link prefetch={false} href="/staff/invitations">Bekleyen davetleri gör ve personel davet et</Link></p>}
       <p className="muted">Pasifleştirme yalnız bu otelde geçerlidir; hesap ve geçmiş kayıtlar silinmez.</p>
       {result.ok
         ? result.value.length ? <ul className="staff-invite-list">

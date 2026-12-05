@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { StaffRequestRow, StaffClaimResult, StaffRequestDetail, StaffResolveResult, StaffHandoverResult, StaffHandoverEvent, StaffWaitResult } from '@tellboss/contracts';
 import { calculateRequestTiming } from './request-timing';
 import { StaffService } from './staff.service';
-import { scopeFor, type PolicyScope, type PolicyMembership } from './staff-policy';
+import { scopeFor, eligibleForDepartment, type PolicyScope, type PolicyMembership } from './staff-policy';
 
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
 
@@ -68,11 +68,7 @@ type Db = Prisma.TransactionClient;
 type TargetDepartment = { id: string; name: string; isReception: boolean; active: boolean };
 type TargetMember = PolicyMembership & { user: { displayName: string } };
 
-export function eligibleForDepartment(member: PolicyMembership, department: TargetDepartment): boolean {
-  const scope = scopeFor(member, 'requests.resolve');
-  return department.active && scope !== null && scope.responsibleUserId === member.userId &&
-    (scope.departmentId === department.id || (scope.queueKind === 'RECEPTION' && department.isReception));
-}
+export { eligibleForDepartment } from './staff-policy';
 
 export function parseHandover(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('INVALID_INPUT', 400);

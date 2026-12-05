@@ -1405,7 +1405,8 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "description": "Yeni talep yönlendirmesi: aktif birincil departmanda görev almaya yetkili aktif hesap aranır; yoksa uygun resepsiyon yedeği. İkisi de yoksa kategori yeni talebe kapalıdır. Yönetim yanıtı kapalı kategorileri ve düzeltme için mevcut tanımları korur."
       }
     },
     "/staff/operations/{kind}": {
@@ -2157,7 +2158,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Yalnız aktif ve uygun görevli bulunan birincil veya resepsiyon yedeği hedefi olan kategoriler listelenir."
       }
     },
     "/guest/requests": {
@@ -5274,7 +5276,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Yalnız aktif ve uygun görevli bulunan birincil veya resepsiyon yedeği hedefi olan kategoriler listelenir."
       },
       "post": {
         "operationId": "openReceptionRequest",
@@ -7948,7 +7951,8 @@
           },
           "departmentId": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "DEPARTMENT_STAFF rolünde aktif aynı otel departmanı zorunludur (departmentScope eski ad seçeneği)."
           }
         },
         "required": [

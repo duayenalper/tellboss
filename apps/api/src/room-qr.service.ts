@@ -1,3 +1,4 @@
+import { availableCategories } from './operation-routing';
 import { HttpException, Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { GuestRoomContext, RoomQrSnapshot } from '@tellboss/contracts';
@@ -72,10 +73,7 @@ export class RoomQrService {
       const resolved = await resolveRoomQr(tx, key);
       if (resolved.kind === 'INVALID') fail('QR_INVALID', 404);
       if (resolved.kind !== 'OPEN') fail('QR_UNAVAILABLE', 410);
-      const categories = await tx.category.findMany({
-        where: { hotelId: resolved.hotelId, active: true },
-        select: { id: true, name: true }, orderBy: { nameKey: 'asc' },
-      });
+      const categories = await availableCategories(tx, resolved.hotelId);
       // Public projection only. No room/hotel internal IDs, target, staff or history.
       return { hotelName: resolved.hotelName, roomCode: resolved.roomCode, context: 'CREATE_REQUEST', categories };
     }, { isolationLevel: 'RepeatableRead' });

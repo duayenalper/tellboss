@@ -82,3 +82,14 @@ const currentPermissions: StaffPermission[] = [
 export function permissionsFor(membership: PolicyMembership | null): StaffPermission[] {
   return currentPermissions.filter((action) => scopeFor(membership, action) !== null);
 }
+
+
+// A queue recipient must be able to see, claim and resolve its work.
+export function eligibleForDepartment(member: PolicyMembership, department: { id: string; active: boolean; isReception: boolean; hotelId?: string }): boolean {
+  if (!department.active || (department.hotelId && department.hotelId !== member.hotelId)) return false;
+  const matches = (scope: PolicyScope | null) => scope !== null &&
+    (!scope.departmentId || scope.departmentId === department.id) &&
+    (!scope.queueKind || department.isReception);
+  return matches(scopeFor(member, 'requests.read')) && matches(scopeFor(member, 'requests.claim')) &&
+    matches(scopeFor(member, 'requests.resolve'));
+}

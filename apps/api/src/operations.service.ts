@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { eligibleForDepartment } from './request-queue.service';
+import { eligibleForDepartment } from './staff-policy';
 import { HttpException, Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { OperationKind, OperationSnapshot } from '@tellboss/contracts';
@@ -38,7 +38,7 @@ export class OperationsService {
       })),
       receptionFallback: displayDepartments.find((d) => d.active && d.isReception) ?? null,
       categories: categories.map(({ hotelId: _, ...c }) => ({
-        ...c, effectiveTarget: resolveRouting({ ...c, hotelId }, departments),
+        ...c, effectiveTarget: resolveRouting({ ...c, hotelId }, departments, members),
       })),
     };
   }

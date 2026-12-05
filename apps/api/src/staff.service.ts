@@ -199,6 +199,7 @@ export class StaffService {
     if (input.departmentId != null && (typeof input.departmentId !== 'string' || !input.departmentId || input.departmentId.length > 128)) fail('INVALID_INPUT', 400);
     const departmentId = typeof input.departmentId === 'string' ? input.departmentId : null;
     if ((departmentScope || departmentId) && role !== 'DEPARTMENT_STAFF') fail('INVALID_INPUT', 400);
+    if (role === 'DEPARTMENT_STAFF' && !departmentScope && !departmentId) fail('DEPARTMENT_INVALID', 400);
     const token = newToken();
     return this.transaction(async (tx) => {
       const scope = await this.authorize(tx, authorization, 'invitations.create');

@@ -24,15 +24,17 @@ export function SetupSummary({ snapshot }: { snapshot: OperationSnapshot }) {
     {categories.length ? <ul>{categories.map(category => {
       const target = category.effectiveTarget;
       const recipients = queue(target.departmentId);
+      const primary = snapshot.departments.find(d => d.id === category.primaryDepartmentId);
+      const primaryQueue = queue(primary?.id ?? null);
+      const pending = (primaryQueue?.pendingRecipients ?? 0) + (fallback?.id !== primary?.id ? queue(fallback?.id ?? null)?.pendingRecipients ?? 0 : 0);
       return <li key={category.id}>
-        <strong>{category.name}:</strong> {target.departmentName ?? 'Hedef yok'}{target.kind === 'FALLBACK' ? ' (resepsiyon yedeği)' : ''}
+        <strong>{category.name}:</strong> Birincil: {primary?.name ?? 'Tanımsız'} · Etkin hedef: {target.departmentName ?? 'Yönlendirilemez'}{target.kind === 'FALLBACK' ? ' (resepsiyon yedeği)' : ''}
         {recipients?.activeRecipients ? ` · ${recipients.activeRecipients} uygun aktif görevli · tamam` : <>
-          {' · Uygun aktif görevli yok.'}
-          {recipients?.pendingRecipients ? ` ${recipients.pendingRecipients} uygun davet kabul bekliyor.` : ''}
-          {target.departmentId && fallback && fallbackCount > 0 && fallback.id !== target.departmentId &&
-            ` ${fallback.name} yedeğinde ${fallbackCount} uygun aktif görevli var; mevcut hedef otomatik değişmez.`}
-          {' '}{!target.departmentId || (!recipients?.pendingRecipients && fallbackCount > 0 && fallback?.id !== target.departmentId) ? action('/staff/operations#categories-heading', 'Hedef yönlendirmeyi düzelt') : action('/staff/invitations', 'Ekip davetlerini yönet')}
+          {' · Yeni talep alınamaz; uygun aktif görevli yok.'}
+          {pending > 0 ? ` ${pending} uygun davet kabul bekliyor.` : ''}
+          {' '}{primary?.active || fallback ? action('/staff/invitations', 'Ekip davetlerini yönet') : action('/staff/operations#categories-heading', 'Hedef yönlendirmeyi düzelt')}
         </>}
+        {target.kind === 'FALLBACK' && primary?.active && !primaryQueue?.activeRecipients && <> · Birincil ekipte uygun görevli yok{primaryQueue?.pendingRecipients ? `; ${primaryQueue.pendingRecipients} davet bekliyor` : ''}. {action('/staff/invitations', 'Birincil ekibi yönet')}</>}
       </li>;
     })}</ul> : <p>Yönlendirilecek aktif kategori yok.</p>}
     <p><strong>{rooms.length && ready.length ? 'İlk talep için oda ve uygun alıcı bulunan kategori mevcut.' : 'İlk talep için aktif oda ve uygun alıcı bulunan kategori gerekli.'}</strong> {ready.length}/{categories.length} kategori uygun aktif görevliye bağlı.</p>

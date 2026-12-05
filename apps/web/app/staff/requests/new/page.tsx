@@ -16,6 +16,6 @@ export default async function NewRequestPage() {
   if (!options.ok && options.status === 403) redirect('/staff');
   if (!options.ok && options.status === 401) redirect('/staff/login');
   return <main className="demo-shell guest-shell"><Link className="back-link" href="/staff/requests">İş kuyruğuna dön</Link><h1>Oda adına talep aç</h1><p>Otel: {hotel.hotelName}</p>
-    {options.ok ? <ReceptionForm hotelId={hotel.hotelId} options={options.value} /> : <Feedback kind="error">Oda ve kategoriler yüklenemedi.</Feedback>}
+    {options.ok ? (!options.value.rooms.length || !options.value.categories.length ? <Feedback kind="empty">Talep açmak için aktif oda ve yetkili görevliye yönlendirilebilen kategori gerekli. Otel yöneticinizden oda ve ekip ayarlarını kontrol etmesini isteyin.</Feedback> : <ReceptionForm key={hotel.hotelId} hotelId={hotel.hotelId} options={options.value} />) : <Feedback kind="error">Oda ve kategoriler yüklenemedi.</Feedback>}
   </main>;
 }
