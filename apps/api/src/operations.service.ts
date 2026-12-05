@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { eligibleForDepartment } from './request-queue.service';
 import { HttpException, Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { OperationKind, OperationSnapshot } from '@tellboss/contracts';
@@ -12,17 +14,28 @@ export class OperationsService {
   constructor(private readonly staff: StaffService) {}
 
   private async snapshot(db: Db, hotelId: string): Promise<OperationSnapshot> {
-    const [rooms, departments, categories] = await Promise.all([
+    const [rooms, departments, categories, members, pending] = await Promise.all([
       db.room.findMany({ where: { hotelId }, orderBy: [{ active: 'desc' }, { codeKey: 'asc' }],
         select: { id: true, code: true, active: true } }),
       db.department.findMany({ where: { hotelId }, orderBy: [{ active: 'desc' }, { nameKey: 'asc' }],
         select: { id: true, hotelId: true, name: true, active: true, isReception: true } }),
       db.category.findMany({ where: { hotelId }, orderBy: [{ active: 'desc' }, { nameKey: 'asc' }],
         select: { id: true, hotelId: true, name: true, active: true, primaryDepartmentId: true } }),
+      db.membership.findMany({ where: { hotelId, active: true, user: { email: { not: null }, passwordHash: { not: null } } },
+        select: { userId: true, hotelId: true, active: true, role: true, departmentId: true, departmentScope: true } }),
+      db.staffInvitation.findMany({ where: { hotelId, acceptedAt: null, expiresAt: { gt: new Date() } },
+        select: { id: true, hotelId: true, role: true, departmentId: true, departmentScope: true } }),
     ]);
     const displayDepartments = departments.map(({ hotelId: _, ...d }) => d);
     return {
       rooms, departments: displayDepartments,
+      revision: createHash('sha256').update(JSON.stringify([rooms, departments, categories])).digest('hex'),
+      activeMembers: members.length, pendingInvitations: pending.length,
+      setupQueues: departments.filter(d => d.active).map(d => ({
+        departmentId: d.id,
+        activeRecipients: members.filter(m => eligibleForDepartment(m, d)).length,
+        pendingRecipients: pending.filter(i => eligibleForDepartment({ ...i, userId: i.id, active: true }, d)).length,
+      })),
       receptionFallback: displayDepartments.find((d) => d.active && d.isReception) ?? null,
       categories: categories.map(({ hotelId: _, ...c }) => ({
         ...c, effectiveTarget: resolveRouting({ ...c, hotelId }, departments),
@@ -51,6 +64,10 @@ export class OperationsService {
     const expectedHotelId = input.hotelId;
     return this.staff.withScope(authorization, 'operations.manage', expectedHotelId, async (db, scope) => {
       const hotelId = scope.hotelId;
+      if (id || (resource === 'departments' && input.isReception === true)) {
+        if (typeof input.expectedRevision !== 'string' ||
+            input.expectedRevision !== (await this.snapshot(db, hotelId)).revision) fail('OPERATION_CONFLICT', 409);
+      }
       const key = await operationKey(db, label);
       if (resource === 'rooms') {
         if (id && !await db.room.findFirst({ where: { hotelId, id }, select: { id: true } })) fail('OPERATION_NOT_FOUND', 404);

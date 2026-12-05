@@ -48,10 +48,10 @@ export default async function OperationsPage() {
       {!rooms.length && <Feedback kind="empty">Oda kaydı yok.</Feedback>}
       {rooms.map((room) => <details className="scenario-panel" key={room.id}>
         <summary>Oda {room.code} · {room.active ? 'Aktif' : 'Pasif'}</summary>
-        <OperationForm hotelId={hotel.hotelId} kind="rooms" record={{ id: room.id, label: room.code, active: room.active }} />
+        <OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="rooms" record={{ id: room.id, label: room.code, active: room.active }} />
         <p><Link prefetch={false} href={'/staff/operations/rooms/' + encodeURIComponent(room.id) + '/qr'}>Oda QR kartı / önizleme</Link></p>
       </details>)}
-      <details className="scenario-panel"><summary>Yeni oda</summary><OperationForm hotelId={hotel.hotelId} kind="rooms" /></details>
+      <details className="scenario-panel"><summary>Yeni oda</summary><OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="rooms" /></details>
     </section>
     <section className="panel" aria-labelledby="departments-heading">
       <h2 id="departments-heading">Departmanlar</h2>
@@ -63,10 +63,10 @@ export default async function OperationsPage() {
           <summary>{department.name} · {department.active ? 'Aktif' : 'Pasif'}{department.isReception ? ' · Resepsiyon yedeği' : ''}</summary>
           {affected.length > 0 && <p className="hint">{department.active ? 'Pasifleştirilirse yedeğe yönlenecek (yedek yoksa yönlendirilemez)' : 'Pasif birincil hedefe bağlı kategoriler'}: {affected.map((c) => c.name).join(', ')}</p>}
           {department.isReception && <p className="hint">Bu yedek pasif veya işaretsiz olursa başka aktif yedek seçilene kadar birincil hedefi olmayan kategoriler yönlendirilemez.</p>}
-          <OperationForm hotelId={hotel.hotelId} kind="departments" record={{ id: department.id, label: department.name, active: department.active, isReception: department.isReception }} />
+          <OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="departments" record={{ id: department.id, label: department.name, active: department.active, isReception: department.isReception }} />
         </details>;
       })}
-      <details className="scenario-panel"><summary>Yeni departman</summary><OperationForm hotelId={hotel.hotelId} kind="departments" /></details>
+      <details className="scenario-panel"><summary>Yeni departman</summary><OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="departments" /></details>
     </section>
     <section className="panel" aria-labelledby="categories-heading">
       <h2 id="categories-heading">Hizmet kategorileri</h2>
@@ -78,10 +78,10 @@ export default async function OperationsPage() {
           <summary>{category.name} → {target(category)}</summary>
           <p>Durum: {category.active ? 'Aktif' : 'Pasif'}</p>
           <p>Birincil eşleme: {primary ? primary.name + (primary.active ? '' : ' (pasif)') : 'Yok'}</p>
-          <OperationForm hotelId={hotel.hotelId} kind="categories" record={{ id: category.id, label: category.name, active: category.active, primaryDepartmentId: category.primaryDepartmentId }} departments={departments} />
+          <OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="categories" record={{ id: category.id, label: category.name, active: category.active, primaryDepartmentId: category.primaryDepartmentId }} departments={departments} />
         </details>;
       })}
-      <details className="scenario-panel"><summary>Yeni kategori</summary><OperationForm hotelId={hotel.hotelId} kind="categories" departments={departments} /></details>
+      <details className="scenario-panel"><summary>Yeni kategori</summary><OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="categories" departments={departments} /></details>
     </section>
   </main>;
 }

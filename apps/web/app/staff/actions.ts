@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind, RoomQrInput, RoomQrSnapshot } from '@tellboss/contracts';
+import type { StaffContext, StaffLoginInput, StaffLoginResponse, StaffSelectInput, StaffInvitationInput, StaffInvitationLink, StaffAcceptInput, StaffInvitationAcceptance, StaffRole, StaffSuccess, StaffDeactivateInput, OperationInput, OperationSnapshot, OperationKind, RoomQrInput, RoomQrSnapshot } from '@tellboss/contracts';
 import { staffApi, sessionCookie } from './api';
 import { errorMessage, type ActionState } from './messages';
 
@@ -34,6 +34,11 @@ export async function loginAction(_: ActionState, form: FormData): Promise<Actio
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax',
     path: '/', expires: new Date(result.value.expiresAt),
   });
+  const invitedHotel = text(form, 'invitedHotelId');
+  if (invitedHotel && result.value.context.memberships.some(m => m.hotelId === invitedHotel && m.role === 'HOTEL_ADMIN')) {
+    const selection = await staffApi<StaffContext>('select-hotel', { method: 'POST', body: { hotelId: invitedHotel } });
+    if (selection.ok) { refreshStaff(); redirect('/staff/settings'); }
+  }
   redirect('/staff');
 }
 
@@ -46,7 +51,7 @@ export async function selectHotelAction(_: ActionState, form: FormData): Promise
     return error(result.code);
   }
   refreshStaff();
-  redirect('/staff');
+  redirect(text(form, 'destination') === 'settings' ? '/staff/settings' : '/staff');
 }
 
 export async function logoutAction(_: ActionState): Promise<ActionState> {
@@ -64,7 +69,7 @@ export async function createInvitationAction(_: ActionState, form: FormData): Pr
   };
   const result = await staffApi<StaffInvitationLink>('invitations', { method: 'POST', body: input });
   if (!result.ok) return managementError(result.code);
-  revalidatePath('/staff/invitations');
+  refreshStaff();
   return { link: '/staff/invite#' + result.value.token };
 }
 
@@ -73,7 +78,7 @@ export async function renewInvitationAction(_: ActionState, form: FormData): Pro
   if (!id || id.length > 128) return error('INVALID_INPUT');
   const result = await staffApi<StaffInvitationLink>('invitations/' + encodeURIComponent(id) + '/renew', { method: 'POST' });
   if (!result.ok) return managementError(result.code);
-  revalidatePath('/staff/invitations');
+  refreshStaff();
   return { link: '/staff/invite#' + result.value.token };
 }
 
@@ -82,9 +87,9 @@ export async function acceptInvitationAction(_: ActionState, form: FormData): Pr
     token: text(form, 'token'), email: text(form, 'email'), password: text(form, 'password'),
     displayName: text(form, 'displayName'),
   };
-  const result = await staffApi<StaffSuccess>('invitations/accept', { method: 'POST', body: input, authenticated: false });
+  const result = await staffApi<StaffInvitationAcceptance>('invitations/accept', { method: 'POST', body: input, authenticated: false });
   if (!result.ok) return error(result.code);
-  return { accepted: true };
+  return { accepted: true, acceptanceHotelId: result.value.hotelId, acceptanceAdmin: result.value.role === 'HOTEL_ADMIN' };
 }
 
 export async function deactivateMembershipAction(_: ActionState, form: FormData): Promise<ActionState> {
@@ -104,7 +109,7 @@ export async function saveOperationAction(_: ActionState, form: FormData): Promi
   if (!['rooms', 'departments', 'categories'].includes(kind)) return { message: 'Kayıt türü geçerli değil.' };
   const id = text(form, 'id');
   const input: OperationInput = {
-    hotelId: text(form, 'hotelId'), label: text(form, 'label'), active: text(form, 'active') === 'true',
+    hotelId: text(form, 'hotelId'), expectedRevision: text(form, 'expectedRevision'), label: text(form, 'label'), active: text(form, 'active') === 'true',
     ...(kind === 'departments' ? { isReception: form.get('isReception') === 'on' } : {}),
     ...(kind === 'categories' ? { primaryDepartmentId: text(form, 'primaryDepartmentId') || null } : {}),
   };

@@ -16,9 +16,10 @@ function Message({ state }: { state: ActionState }) {
   return state.message ? <Feedback kind="error">{state.message}</Feedback> : null;
 }
 
-export function LoginForm() {
+export function LoginForm({ invitedHotelId }: { invitedHotelId?: string } = {}) {
   const [state, action, pending] = useActionState(loginAction, initial);
   return <form action={action} aria-busy={pending}>
+    <input type="hidden" name="invitedHotelId" value={invitedHotelId ?? ''} />
     <Field id="login-email" label="E-posta">
       <input id="login-email" name="email" type="email" required maxLength={254} autoComplete="username" />
     </Field>
@@ -30,10 +31,11 @@ export function LoginForm() {
   </form>;
 }
 
-export function HotelSelection({ context }: { context: StaffContext }) {
+export function HotelSelection({ context, destination }: { context: StaffContext; destination?: 'settings' }) {
   const [state, action, pending] = useActionState(selectHotelAction, initial);
   if (!context.memberships.length) return <Feedback kind="empty">Aktif otel üyeliğiniz yok. Yöneticinizle görüşün.</Feedback>;
   return <form action={action} aria-busy={pending}>
+    <input type="hidden" name="destination" value={destination ?? ''} />
     <Field id="staff-hotel" label={context.selected ? 'Otel değiştir' : 'Çalışacağınız oteli seçin'}>
       <select id="staff-hotel" name="hotelId" required defaultValue={context.selected?.hotelId ?? ''} key={context.selected?.hotelId ?? 'none'}>
         <option value="" disabled>Otel seçin</option>
@@ -123,7 +125,7 @@ export function AcceptInvitationForm() {
       window.history.replaceState(null, '', window.location.pathname);
     } else setToken('');
   }, []);
-  if (state.accepted) return <Feedback kind="success">Davet kabul edildi. Aynı hesabınızla <Link href="/staff/login">giriş yapın</Link>.</Feedback>;
+  if (state.accepted) return <Feedback kind="success">Davet kabul edildi. Aynı hesabınızla <Link href={state.acceptanceAdmin && state.acceptanceHotelId ? "/staff/login?invitedHotelId=" + encodeURIComponent(state.acceptanceHotelId) : "/staff/login"}>giriş yapın{state.acceptanceAdmin ? " ve kuruluma devam edin" : ""}</Link>.</Feedback>;
   if (token === null) return <Feedback kind="loading">Davet bağlantısı okunuyor…</Feedback>;
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return <Feedback kind="error">Davet bağlantısı eksik veya geçersiz. Yöneticinizin paylaştığı bağlantıyı yeniden açın.</Feedback>;
   return <form action={action} aria-busy={pending}>
@@ -138,6 +140,7 @@ export function AcceptInvitationForm() {
       <input id="accept-password" name="password" type="password" required minLength={12} maxLength={128} aria-describedby="accept-password-hint" autoComplete="current-password" />
     </Field>
     <Message state={state} />
+    {state.message && <p><Link href="/staff/login">Mevcut hesabımla giriş yap</Link> · Geçersiz veya süresi dolan davet için yöneticinizden yeni bağlantı isteyin.</p>}
     <Action type="submit" disabled={pending}>{pending ? 'Davet kabul ediliyor…' : 'Daveti kabul et'}</Action>
   </form>;
 }

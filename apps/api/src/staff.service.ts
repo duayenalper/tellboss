@@ -2,7 +2,7 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { Prisma, type StaffInvitation as DbInvitation } from '@prisma/client';
 import type {
   StaffContext, StaffInvitation, StaffInvitationLink, StaffLoginResponse, StaffMembership,
-  StaffRole, StaffSuccess, StaffMember,
+  StaffRole, StaffSuccess, StaffMember, StaffInvitationAcceptance,
 } from '@tellboss/contracts';
 import { PrismaService } from './prisma.service';
 import { permissionsFor, scopeFor, type PolicyAction, type PolicyScope, type PolicyMembership } from './staff-policy';
@@ -291,7 +291,7 @@ export class StaffService {
     });
   }
 
-  async acceptInvitation(value: unknown): Promise<StaffSuccess> {
+  async acceptInvitation(value: unknown): Promise<StaffInvitationAcceptance> {
     const input = body(value);
     const email = normalizedEmail(input.email);
     if (!email || !isToken(input.token) || !validPassword(input.password)) fail('INVALID_INPUT', 400);
@@ -330,7 +330,7 @@ export class StaffService {
         userId: user.id, hotelId: invite.hotelId, role: invite.role, departmentScope: invite.departmentScope, departmentId: invite.departmentId,
       } });
       if(invite.role==='HOTEL_ADMIN')await tx.hotelManagementEvent.create({data:{hotelId:invite.hotelId,actorUserId:user.id,kind:'ADMIN_ACCEPTED',reason:'Yönetici daveti kabul edildi',result:'ACTIVE'}});
-      return ok;
+      return { ok: true as const, hotelId: invite.hotelId, role: invite.role };
     });
   }
 }

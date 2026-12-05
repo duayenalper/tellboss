@@ -1026,6 +1026,10 @@ export interface components {
             departments: components["schemas"]["OperationDepartment"][];
             categories: components["schemas"]["OperationCategory"][];
             receptionFallback: components["schemas"]["OperationDepartment"] | null;
+            revision: string;
+            activeMembers: number;
+            pendingInvitations: number;
+            setupQueues: components["schemas"]["OperationSetupQueue"][];
         };
         OperationInput: {
             hotelId: string;
@@ -1035,6 +1039,8 @@ export interface components {
             isReception?: boolean;
             /** @description Kategori için aynı oteldeki birincil hedef veya null. Mevcut pasif eşleme korunabilir. */
             primaryDepartmentId?: string | null;
+            /** @description Mevcut kayıt düzenlenirken veya resepsiyon yedeği atanırken zorunlu güncel operasyon özeti sürümü. */
+            expectedRevision?: string;
         };
         RoomQrCard: {
             /** @description Yalnız yetkili kart önizlemesinde tekrar basım için; eksik şifreleme yapılandırmasında null. */
@@ -1740,6 +1746,17 @@ export interface components {
             version: number;
             state: string;
         };
+        StaffInvitationAcceptance: {
+            /** @enum {boolean} */
+            ok: true;
+            hotelId: string;
+            role: components["schemas"]["StaffRole"];
+        };
+        OperationSetupQueue: {
+            departmentId: string;
+            activeRecipients: number;
+            pendingRecipients: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -2292,7 +2309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffSuccess"];
+                    "application/json": components["schemas"]["StaffInvitationAcceptance"];
                 };
             };
             /** @description İşlem gerçekleştirilemedi */
@@ -2651,7 +2668,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "ROOM_CODE_EXISTS" | "DEPARTMENT_NAME_EXISTS" | "CATEGORY_NAME_EXISTS";
+                        code: "ROOM_CODE_EXISTS" | "DEPARTMENT_NAME_EXISTS" | "CATEGORY_NAME_EXISTS" | "OPERATION_CONFLICT";
                     };
                 };
             };
@@ -2750,7 +2767,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        code: "ROOM_CODE_EXISTS" | "DEPARTMENT_NAME_EXISTS" | "CATEGORY_NAME_EXISTS";
+                        code: "ROOM_CODE_EXISTS" | "DEPARTMENT_NAME_EXISTS" | "CATEGORY_NAME_EXISTS" | "OPERATION_CONFLICT";
                     };
                 };
             };

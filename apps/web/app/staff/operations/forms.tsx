@@ -13,10 +13,11 @@ type InitialRecord = {
 const initialState: ActionState = {};
 const labels: Record<OperationKind, string> = { rooms: 'Oda kodu', departments: 'Departman adı', categories: 'Kategori adı' };
 
-export function OperationForm({ hotelId, kind, record, departments = [] }: {
-  hotelId: string; kind: OperationKind; record?: InitialRecord; departments?: OperationDepartment[];
+export function OperationForm({ hotelId, kind, record, revision, departments = [] }: {
+  hotelId: string; kind: OperationKind; revision: string; record?: InitialRecord; departments?: OperationDepartment[];
 }) {
   const [state, action, pending] = useActionState(saveOperationAction, initialState);
+  const [expectedRevision] = useState(revision);
   const prefix = kind + '-' + (record?.id ?? 'new');
   const [label, setLabel] = useState(record?.label ?? '');
   const [active, setActive] = useState(String(record?.active ?? true));
@@ -35,6 +36,7 @@ export function OperationForm({ hotelId, kind, record, departments = [] }: {
   }, [state, record]);
   return <form action={action} aria-busy={pending}>
     <input type="hidden" name="hotelId" value={hotelId} />
+    <input type="hidden" name="expectedRevision" value={expectedRevision} />
     <input type="hidden" name="kind" value={kind} />
     <input type="hidden" name="id" value={record?.id ?? ''} />
     <Field id={prefix + '-label'} label={labels[kind]}>

@@ -875,7 +875,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffSuccess"
+                  "$ref": "#/components/schemas/StaffInvitationAcceptance"
                 }
               }
             }
@@ -1531,7 +1531,8 @@
                       "enum": [
                         "ROOM_CODE_EXISTS",
                         "DEPARTMENT_NAME_EXISTS",
-                        "CATEGORY_NAME_EXISTS"
+                        "CATEGORY_NAME_EXISTS",
+                        "OPERATION_CONFLICT"
                       ]
                     }
                   },
@@ -1689,7 +1690,8 @@
                       "enum": [
                         "ROOM_CODE_EXISTS",
                         "DEPARTMENT_NAME_EXISTS",
-                        "CATEGORY_NAME_EXISTS"
+                        "CATEGORY_NAME_EXISTS",
+                        "OPERATION_CONFLICT"
                       ]
                     }
                   },
@@ -8273,13 +8275,34 @@
               }
             ],
             "nullable": true
+          },
+          "revision": {
+            "type": "string"
+          },
+          "activeMembers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pendingInvitations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "setupQueues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationSetupQueue"
+            }
           }
         },
         "required": [
           "rooms",
           "departments",
           "categories",
-          "receptionFallback"
+          "receptionFallback",
+          "revision",
+          "activeMembers",
+          "pendingInvitations",
+          "setupQueues"
         ],
         "additionalProperties": false
       },
@@ -8306,6 +8329,10 @@
             "type": "string",
             "nullable": true,
             "description": "Kategori için aynı oteldeki birincil hedef veya null. Mevcut pasif eşleme korunabilir."
+          },
+          "expectedRevision": {
+            "type": "string",
+            "description": "Mevcut kayıt düzenlenirken veya resepsiyon yedeği atanırken zorunlu güncel operasyon özeti sürümü."
           }
         },
         "required": [
@@ -11307,6 +11334,51 @@
             "type": "string"
           }
         }
+      },
+      "StaffInvitationAcceptance": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "hotelId": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/StaffRole"
+          }
+        },
+        "required": [
+          "ok",
+          "hotelId",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "OperationSetupQueue": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string"
+          },
+          "activeRecipients": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pendingRecipients": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "departmentId",
+          "activeRecipients",
+          "pendingRecipients"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
