@@ -1,0 +1,4 @@
+# Existing host Caddy configuration: add only this virtual host.
+demo.duayenalper.com {
+    reverse_proxy 127.0.0.1:3300
+}
