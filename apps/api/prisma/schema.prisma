@@ -21,6 +21,9 @@ model Hotel {
   receptionInstruction String?
   objectionWindowMinutes Int?
   timeZone String @default("UTC")
+  timeZoneEffectiveAt DateTime?
+  shiftSchedule Json?
+  shiftEffectiveAt DateTime?
   servicePackage String?
   closureRequestedAt DateTime?
   closureRequestedBy String?
@@ -155,6 +158,7 @@ model Category {
   active Boolean @default(true)
   primaryDepartmentId String?
   priority RequestPriority @default(NORMAL)
+  priorityEffectiveAt DateTime?
   timingPolicies CategoryTimingPolicy[]
   hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
   primaryDepartment Department? @relation(fields: [hotelId, primaryDepartmentId], references: [hotelId, id], onDelete: Restrict)
@@ -190,6 +194,7 @@ model CategoryTimingPolicy {
   claimTargetMinutes Int?
   resolutionTargetMinutes Int?
   excludeWaiting Boolean @default(false)
+  effectiveAt DateTime?
   category Category @relation(fields: [hotelId, categoryId], references: [hotelId, id], onDelete: Restrict)
 
   @@id([hotelId, categoryId, priority])

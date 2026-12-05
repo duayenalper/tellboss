@@ -1,6 +1,7 @@
 'use server';
 
 import type { HotelTimingSettings, HotelTimingInput } from '@tellboss/contracts';
+import { revalidatePath } from 'next/cache';
 import { staffApi } from '../api';
 
 export async function saveTimingPolicy(form: FormData) {
@@ -8,12 +9,17 @@ export async function saveTimingPolicy(form: FormData) {
   const claim = form.get('claimTargetMinutes'), resolution = form.get('resolutionTargetMinutes');
   if (typeof hotelId !== 'string') return { ok: false as const };
   let body: HotelTimingInput;
-  if (typeof timeZone === 'string') body = { hotelId, timeZone };
+  const shifts = form.get('shifts');
+  if (typeof shifts === 'string') {
+    try { body = { hotelId, shifts: JSON.parse(shifts) }; } catch { return { ok: false as const }; }
+  } else if (typeof timeZone === 'string') body = { hotelId, timeZone };
   else {
     if (typeof categoryId !== 'string' || (priority !== 'NORMAL' && priority !== 'HIGH') ||
       typeof claim !== 'string' || typeof resolution !== 'string' || (claim !== '' && !/^\d+$/.test(claim)) || (resolution !== '' && !/^\d+$/.test(resolution))) return { ok: false as const };
     body = { hotelId, categoryId, priority, claimTargetMinutes: claim === '' ? null : Number(claim),
-      resolutionTargetMinutes: resolution === '' ? null : Number(resolution), excludeWaiting: form.get('excludeWaiting') === 'on' };
+      resolutionTargetMinutes: resolution === '' ? null : Number(resolution), excludeWaiting: form.get('excludeWaiting') === 'on', activatePriority: form.get('activatePriority') === 'on' };
   }
-  return staffApi<HotelTimingSettings>('timing-policy', { method: 'POST', body });
+  const result = await staffApi<HotelTimingSettings>('timing-policy', { method: 'POST', body });
+  if (result.ok) revalidatePath('/staff/settings');
+  return result;
 }

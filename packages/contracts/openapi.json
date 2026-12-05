@@ -9663,13 +9663,19 @@
           },
           "excludeWaiting": {
             "type": "boolean"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "required": [
           "priority",
           "claimTargetMinutes",
           "resolutionTargetMinutes",
-          "excludeWaiting"
+          "excludeWaiting",
+          "effectiveAt"
         ],
         "additionalProperties": false
       },
@@ -9697,6 +9703,11 @@
             "items": {
               "$ref": "#/components/schemas/CategoryTimingRule"
             }
+          },
+          "priorityEffectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "required": [
@@ -9704,7 +9715,8 @@
           "name",
           "active",
           "priority",
-          "rules"
+          "rules",
+          "priorityEffectiveAt"
         ],
         "additionalProperties": false
       },
@@ -9719,11 +9731,38 @@
             "items": {
               "$ref": "#/components/schemas/CategoryTimingSettings"
             }
+          },
+          "timeZoneEffectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "shiftEffectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "shifts": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/components/schemas/ShiftDefinition"
+            }
+          },
+          "handoverContacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftContact"
+            }
           }
         },
         "required": [
           "timeZone",
-          "categories"
+          "categories",
+          "timeZoneEffectiveAt",
+          "shiftEffectiveAt",
+          "shifts",
+          "handoverContacts"
         ],
         "additionalProperties": false
       },
@@ -9760,6 +9799,17 @@
           },
           "excludeWaiting": {
             "type": "boolean"
+          },
+          "shifts": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/components/schemas/ShiftDefinition"
+            }
+          },
+          "activatePriority": {
+            "type": "boolean",
+            "description": "False yalnız seçili önceliğin kuralını kaydeder; true yeni taleplerde bu önceliği seçer."
           }
         },
         "required": [
@@ -11611,6 +11661,54 @@
           "receptionInstruction",
           "expectedGuestLanguage",
           "expectedReceptionInstruction"
+        ],
+        "additionalProperties": false
+      },
+      "ShiftDefinition": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "startsAt": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+          },
+          "endsAt": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+          },
+          "contactUserId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "startsAt",
+          "endsAt",
+          "contactUserId"
+        ],
+        "additionalProperties": false
+      },
+      "ShiftContact": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/StaffRole"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "role"
         ],
         "additionalProperties": false
       }

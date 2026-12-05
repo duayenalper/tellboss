@@ -1338,6 +1338,8 @@ export interface components {
             claimTargetMinutes: number | null;
             resolutionTargetMinutes: number | null;
             excludeWaiting: boolean;
+            /** Format: date-time */
+            effectiveAt: string | null;
         };
         CategoryTimingSettings: {
             id: string;
@@ -1346,10 +1348,18 @@ export interface components {
             /** @enum {string} */
             priority: "NORMAL" | "HIGH";
             rules: components["schemas"]["CategoryTimingRule"][];
+            /** Format: date-time */
+            priorityEffectiveAt: string | null;
         };
         HotelTimingSettings: {
             timeZone: string;
             categories: components["schemas"]["CategoryTimingSettings"][];
+            /** Format: date-time */
+            timeZoneEffectiveAt: string | null;
+            /** Format: date-time */
+            shiftEffectiveAt: string | null;
+            shifts: components["schemas"]["ShiftDefinition"][];
+            handoverContacts: components["schemas"]["ShiftContact"][];
         };
         HotelTimingInput: {
             hotelId: string;
@@ -1360,6 +1370,9 @@ export interface components {
             claimTargetMinutes?: number | null;
             resolutionTargetMinutes?: number | null;
             excludeWaiting?: boolean;
+            shifts?: components["schemas"]["ShiftDefinition"][];
+            /** @description False yalnız seçili önceliğin kuralını kaydeder; true yeni taleplerde bu önceliği seçer. */
+            activatePriority?: boolean;
         };
         TimingMetric: {
             elapsedMs: number;
@@ -1794,6 +1807,17 @@ export interface components {
             receptionInstruction: string | null;
             expectedGuestLanguage: components["schemas"]["GuestRequestLanguage"];
             expectedReceptionInstruction: string | null;
+        };
+        ShiftDefinition: {
+            name: string;
+            startsAt: string;
+            endsAt: string;
+            contactUserId: string | null;
+        };
+        ShiftContact: {
+            userId: string;
+            name: string;
+            role: components["schemas"]["StaffRole"];
         };
     };
     responses: never;

@@ -15,6 +15,7 @@ const sections: SettingSection[] = [
     { label: 'Departmanlar', href: '/staff/operations#departments-heading', permission: 'operations.manage' },
     { label: 'Personel davetlerini yönet', href: '/staff/invitations', permission: 'invitations.read' },
     { label: 'Personel üyeliklerini yönet', href: '/staff/memberships', permission: 'memberships.read' },
+    { label: 'Vardiya saatleri ve devir muhatapları', href: '/staff/operations#shift-policy', permission: 'operations.manage' },
     { label: 'Vardiya ve açık iş görünümü', href: '/staff/manager', permission: 'reports.read' },
   ] },
   { title: 'Talep kuralları', description: 'Kategori eşlemeleri, hedef süre, saat dilimi, gecikme ve kapanış kuralları.', links: [
