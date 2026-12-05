@@ -40,9 +40,7 @@ export default async function HotelSettingsPage() {
       <section className="panel"><h2>Kurulum özeti</h2><Feedback kind="error">Kurulum bilgileri okunamadı. {errorMessage(setup.code)}</Feedback><Link prefetch={false} href="/staff/settings">Yeniden dene</Link></section>)}
     {sections.filter(section => section.title !== 'Kurulum özeti' || !setup).map(section => <section className="panel" key={section.title}>
       <h2>{section.title}</h2><p>{section.description}</p>
-      {section.links.map((link, index) => <p key={link.href}>
-        <Link className={index === 0 ? 'action' : 'action action-secondary'} href={link.href} prefetch={false}>{link.label}</Link>
-      </p>)}
+      {section.links.map(link => <Link key={link.href} className="settings-link" href={link.href} prefetch={false}>{link.label}</Link>)}
     </section>)}
   </main>;
 }

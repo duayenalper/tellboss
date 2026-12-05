@@ -8,12 +8,12 @@ import { getGuestRoomContext, submitGuestRequest, type GuestRoomResult, type Gue
 
 const copy = {
   tr: {
-    language: 'Dil', title: 'Oda talep sayfası', loading: 'Oda kartı doğrulanıyor…',
+    language: 'Dil', title: 'Size nasıl yardımcı olabiliriz?', loading: 'Oda kartı doğrulanıyor…',
     room: 'Oda', ready: 'Oda bağlamınız doğrulandı.',
     invalid: 'Bu oda kartı artık geçerli değil veya tanınmıyor.',
     error: 'Oda kartı şu anda doğrulanamadı.', reception: 'Yardım için otelinizin resepsiyonuna başvurun.',
     retry: 'Yeniden dene', empty: 'Şu anda talep kabul edebilen hizmet kategorisi bulunmuyor.',
-    category: 'Talep türü (zorunlu)', choose: 'Kategori seçin', required: 'Lütfen bir kategori seçin.',
+    category: 'Talep veya şikayet türü', choose: 'Kategori seçin', required: 'Lütfen bir kategori seçin.',
     note: 'Açıklama (isteğe bağlı)', noteHint: 'En fazla 500 karakter. Kişisel veya hassas bilgi paylaşmayın.',
     send: 'Talebi gönder', sending: 'Gönderiliyor…',
     saved: 'Talebiniz kaydedildi.', savedHint: 'Talebiniz otelin ilgili kuyruğuna alındı.',
@@ -29,7 +29,7 @@ const copy = {
     },
   },
   en: {
-    language: 'Language', title: 'Room request page', loading: 'Verifying room card…',
+    language: 'Language', title: 'How can we help?', loading: 'Verifying room card…',
     room: 'Room', ready: 'Your room context has been verified.',
     invalid: 'This room card is no longer valid or is not recognized.',
     error: 'The room card could not be verified right now.', reception: 'Contact your hotel reception for assistance.',

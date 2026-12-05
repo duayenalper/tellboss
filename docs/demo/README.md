@@ -1,6 +1,6 @@
 # Tellboss 2.0 · Sentetik müşteri demosu
 
-**05.12.2026 · Kod:** R5-FINAL aday kodu `f7a6440`, kapanış `3d62b08`. Görseller izole PostgreSQL staging ortamında gerçek Next.js/NestJS ekranlarından alınmıştır; 2880 px masaüstü ve 780 px mobil (2×), ilgili uzun sayfalar tam boy veya bölüm olarak çekildi. Gerçek müşteri/ödeme yoktur.
+**05.12.2026 · Mobil arayüz güncellemesi.** Görseller bağımsız sentetik PostgreSQL veritabanında gerçek Next.js/NestJS ekranlarından yeniden alındı. Masaüstü 1440×1000, mobil 390×844 CSS piksel, 2× çözünürlük. QR ve takip bağlantıları yalnız yerel sentetik provaya aittir. R5 kabul referansı: `3d62b08`. Gerçek müşteri/ödeme yoktur.
 
 ## Ekranlar
 
@@ -36,7 +36,7 @@ Departman listesi ve ekleme formu.
 
 ### 06 — Personel yönetimi
 
-Sentetik ekip üyelikleri ve rol kapsamı; e-posta alanları maskeli.
+Sentetik ekip üyelikleri ve rol kapsamı; yalnız sentetik example.invalid adresleri.
 
 ![Personel yönetimi](screenshots/06-personel.png)
 

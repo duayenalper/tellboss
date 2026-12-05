@@ -152,7 +152,7 @@ export function MembershipRow({ member, hotelId }: { member: StaffMember; hotelI
     <strong>{member.displayName}</strong>
     <p>{member.email}</p>
     <p>{roleLabels[member.role]}{member.departmentScope ? ' · ' + member.departmentScope : ''}</p>
-    <p>Durum: <strong>{member.active ? 'Aktif' : 'Pasif'}</strong></p>
+    <p>Durum: <span className="activity-state" data-active={member.active}>{member.active ? 'Aktif' : 'Pasif'}</span></p>
     {member.canDeactivate && member.active && !state.deactivated && (
       confirming ? <form action={action}>
         <input type="hidden" name="userId" value={member.userId} />

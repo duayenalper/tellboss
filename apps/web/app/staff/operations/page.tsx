@@ -47,7 +47,7 @@ export default async function OperationsPage() {
       <p className="muted">Kod aynı otelde benzersizdir. Pasif oda yeni işlemlerde seçilmez.</p>
       {!rooms.length && <Feedback kind="empty">Oda kaydı yok.</Feedback>}
       {rooms.map((room) => <details className="scenario-panel" key={room.id}>
-        <summary>Oda {room.code} · {room.active ? 'Aktif' : 'Pasif'}</summary>
+        <summary>Oda {room.code} · <span className="activity-state" data-active={room.active}>{room.active ? 'Aktif' : 'Pasif'}</span></summary>
         <OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="rooms" record={{ id: room.id, label: room.code, active: room.active }} />
         <p><Link prefetch={false} href={'/staff/operations/rooms/' + encodeURIComponent(room.id) + '/qr'}>Oda QR kartı · Önizle / Yazdır</Link></p>
       </details>)}
@@ -60,7 +60,7 @@ export default async function OperationsPage() {
       {departments.map((department) => {
         const affected = categories.filter((c) => c.active && c.primaryDepartmentId === department.id);
         return <details className="scenario-panel" key={department.id}>
-          <summary>{department.name} · {department.active ? 'Aktif' : 'Pasif'}{department.isReception ? ' · Resepsiyon yedeği' : ''}</summary>
+          <summary>{department.name} · <span className="activity-state" data-active={department.active}>{department.active ? 'Aktif' : 'Pasif'}</span>{department.isReception ? ' · Resepsiyon yedeği' : ''}</summary>
           {affected.length > 0 && <p className="hint">{department.active ? 'Pasifleştirilirse uygun görevli bulunan yedeğe yönlenecek (yoksa yeni talep alınmaz)' : 'Pasif birincil hedefe bağlı kategoriler'}: {affected.map((c) => c.name).join(', ')}</p>}
           {department.isReception && <p className="hint">Bu yedek pasif veya işaretsiz olursa uygun görevli bulunan başka aktif yedek seçilene kadar uygun birincil hedefi olmayan kategoriler yönlendirilemez.</p>}
           <OperationForm key={result.value.revision} revision={result.value.revision} hotelId={hotel.hotelId} kind="departments" record={{ id: department.id, label: department.name, active: department.active, isReception: department.isReception }} />
@@ -76,7 +76,7 @@ export default async function OperationsPage() {
         const primary = departments.find((d) => d.id === category.primaryDepartmentId);
         return <details className="scenario-panel" key={category.id}>
           <summary>{category.name} → {target(category)}</summary>
-          <p>Durum: {category.active ? 'Aktif' : 'Pasif'}</p>
+          <p>Durum: <span className="activity-state" data-active={category.active}>{category.active ? 'Aktif' : 'Pasif'}</span></p>
           <p>Birincil eşleme: {primary ? primary.name + (primary.active ? '' : ' (pasif)') : 'Yok'} · {result.value.setupQueues.find(q => q.departmentId === primary?.id)?.activeRecipients ?? 0} uygun aktif görevli</p>
           <p>Etkin hedef: {target(category)} · {result.value.setupQueues.find(q => q.departmentId === category.effectiveTarget.departmentId)?.activeRecipients ?? 0} uygun aktif görevli</p>
           {category.active && category.effectiveTarget.kind === 'UNAVAILABLE' && <Feedback kind="error">Yeni talep alınamaz. <Link href="/staff/invitations" prefetch={false}>Ekip davetlerini yönetin</Link> veya birincil eşlemeyi düzeltin.</Feedback>}

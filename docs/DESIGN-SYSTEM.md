@@ -23,3 +23,10 @@ Bu belge ekran geliştirmelerinde kullanılacak davranış sözleşmesini kayded
 - **Operasyon zamanı.** Otel saat dilimiyle zamanı göster. Talep yaşı, ilk üstlenme ve çözümü ayrı anlamlarla adlandır. Filtreli rapordan kuyruğa geçişte tarih aralığı ve kapsamı koru.
 
 Koşullu native istemci yolu, yürürlükteki kullanıcı akışlarını aynı ürün sözleşmesine bağlar. İlk cihaz ve görsel davranış doğrulamasının yeri ilgili roadmap'in FINAL aşamasıdır. [Ana plan](MASTER-PLAN.md) · [Güncel iş sırası](../ROADMAP.md)
+
+## Mobil web arayüzü
+
+- Tellboss paleti indigo, nötr yüzeyler ve semantik durum renklerinden oluşur. Yeşil işaret kayıt etkinliğini belirtir; çevrimiçi olma göstergesi değildir.
+- Personel menüsü dar ekranda güvenli ekran alanını gözeten alt navigasyondur; bölümler mevcut otel ve rol yetkilerine göre görünür. Misafir QR ile doğrudan talep formuna ulaşır.
+- Personel web uygulaması ana ekrana kurulabilir. Statik dosyalar önbelleğe alınır; özel sayfalar ve işlem yanıtları önbelleğe alınmaz. Çevrimdışıyken bağlantı uyarısı gösterilir. Talep gönderme ve görev güncelleme bağlantı ister.
+- Tasarım referansı: [Emil Kowalski / apple-design](https://github.com/emilkowalski/skills/tree/main/skills/apple-design).
