@@ -30,6 +30,7 @@ const sections: SettingSection[] = [
     { label: 'Yönetici devri', href: '/staff/hotel-management#admin-transfer', permission: 'operations.manage' },
     { label: 'Veri teslimi ve otel kapanışı', href: '/staff/hotel-management#data-and-closure', permission: 'operations.manage' },
     { label: 'Veri ve gizlilik', href: '/staff/privacy', permission: 'export.read' },
+    { label: 'Otel irtibatları ve pilot kapsamı', href: '/staff/settings/pilot', permission: 'operations.manage' },
     { label: 'Destek ve müdahale kayıtları', href: '/staff/hotel-management/support', permission: 'operations.manage' },
   ] },
 ];

@@ -93,3 +93,5 @@ export type SupportView = paths['/staff/hotel-management/support']['get']['respo
 export type StaffInvitationAcceptance = components['schemas']['StaffInvitationAcceptance'];
 
 export type GuestPresentationInput = components['schemas']['GuestPresentationInput'];
+
+export type PilotSettings = components['schemas']['PilotSettings'];

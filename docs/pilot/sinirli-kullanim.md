@@ -33,3 +33,26 @@ Komut yalnız `tellboss-staging-device` Compose projesi ve `tellboss_device` tes
 | Vardiya gözlemi | [Ölçüm kartı](olcum.md) saha satırına gerçek kullanım, aksaklık, QR ve tekrar giriş sayısı; vardiya sonunda sorumlu rolü, tarih/saat, değerlendirme ve gerekirse yeniden gözlem koşulu | Yetkili değerlendirmesi, sorunların sınıflandırılması ve açık işlerin kaydı |
 
 Gerçek kanıtlar yetkili işletim alanında saklanır; repodaki R3-FINAL'a yalnız anonim kapsam, sonuç, tarih ve özel kanıt referansı aktarılır. Ham QR/takip bağlantısı, kişisel iletişim bilgisi, kimlik veya misafir kaydı eklenmez. Eksik kanıtı beklemede bırak. Giriş kanıtları tamamlanmadan gerçek vardiya başlatılmaz. Vardiya sonunda R3.Y3.A2 kapsamında yöneticinin devam/uzat/sonlandır kararını ve ikinci otele taşınabilir kurulum tarifini gerekçesiyle kaydet.
+
+## R5 müşteri demosu · sentetik, normal ekranlar
+
+Mevcut cihaz provasını yukarıdaki start komutuyla aç; çalışıyorsa yeniden başlatma. Bu prova gerçek pilot değildir. İşletmeci ayrı terminalde **yalnız** cihaz provasının özel state dosyasını kullanır; günlük veya pilot DB kullanılmaz:
+
+```sh
+# Aynı TELLBOSS_DEVICE_STATE_DIR değerini kullan (varsayılan $HOME/.local/state/tellboss-device).
+set -a
+source "${TELLBOSS_DEVICE_STATE_DIR:-$HOME/.local/state/tellboss-device}/staging.env"
+set +a
+[[ "$POSTGRES_DB" == tellboss_device && "$POSTGRES_USER" == device ]] || exit 2
+export DATABASE_URL="postgresql://device:$POSTGRES_PASSWORD@127.0.0.1:55439/tellboss_device"
+umask 077
+mkdir -p /tmp/tellboss-demo-private
+pnpm hotel:setup -- r5-demo-otel "Sentetik Demo Oteli" r5-demo-admin@example.invalid local-admin@example.invalid /tmp/tellboss-demo-private/admin-invite.json
+```
+
+1. **İşletmeci:** özel davet dosyasından mevcut web kökündeki /staff/invite bağlantısını yetkili kişiye verir; ham anahtar repoya/loga yazılmaz. Aynı kurulum kimliği devam eder; kayıp veya süresi dolmuş kabul edilmemiş davet için [kurulum yordamını](../HOTEL-SETUP.md) kullan.
+2. **Yönetici:** daveti kabul eder, /staff/login → /staff/settings; oda 304 ekle, ekip davetlerinde Kat hizmetleri için departman personeli ve ayrı resepsiyon hesabı oluştur. Havlu kategorisini doğru ekibe bağla; görevli davetleri ayrı tarayıcı oturumlarında kabul edilir. Kurulum özetinden alıcı ve yedeği kontrol et. Oda QR kartı önizlemesinden etkin hedefi seç, aktif kart yoksa oluştur; varsa yeniden yazdır. Gerekirse vardiya ve isteğe bağlı kuralları ayarla, /staff/settings/pilot üzerinden örnek kapsamı kaydet ve onayla.
+3. **Misafir:** kart üzerindeki gerçek QR bağlantısını ayrı oturumda aç, havlu isteğini gönder ve takip bağlantısını sakla. **Resepsiyon:** kendi hesabıyla /staff/requests/new üzerinden ayrı telefon kaydı açabilir. **Departman personeli:** /staff/requests içinde işi üstlenir, detayda çözüm mesajını yazar ve çözer. **Misafir:** aynı /guest/track bağlantısında sonucu görür; **yönetici:** /staff/manager ve destek ekranında sonucu izler.
+4. Tekrar gösterimde aynı otel/oda/QR ve mevcut hesapları kullan; davet kabul edilmişse yeniden davet üretme, normal giriş yap. Yeni talep açık bir yeni eylemle oluşturulur; önceki geçmiş silinmez. Sıfırdan bağımsız gösterim gerekiyorsa farklı sentetik kurulum kimliği ve farklı yönetici e-postası seç; mevcut otelleri sıfırlama.
+
+Kapsam onayı yalnız uygulama içindeki sürümü onaylar. Gerçek R3 cihaz/kart, gerçek uyarı alıcısı, vardiya ve müdür kararı; R4 işletme onayı, yayın ve gerçek ödeme bu demo ile tamamlanmış sayılmaz.

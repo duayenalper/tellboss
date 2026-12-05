@@ -40,6 +40,10 @@ model Hotel {
   servicePeriods ServicePeriod[]
   supportPolicy SupportPolicy?
   supportCases SupportCase[]
+  primaryContactUserId String?
+  backupContactUserId String?
+  contactsUpdatedAt DateTime?
+  pilotScopes PilotScopeVersion[]
   escalationDelayMinutes Int?
   delayStageOneUserId String?
   delayStageTwoUserId String?
@@ -608,4 +612,18 @@ model SupportDevelopment {
   createdAt DateTime @default(now())
   incident SupportCase @relation(fields:[hotelId,caseId],references:[hotelId,id],onDelete:Restrict)
   @@unique([hotelId,caseId])
+}
+
+model PilotScopeVersion {
+  hotelId String
+  version Int
+  scope Json
+  createdBy String
+  createdAt DateTime @default(now())
+  approvedBy String?
+  approvedByName String?
+  approvedAt DateTime?
+  hotel Hotel @relation(fields:[hotelId],references:[id],onDelete:Restrict)
+
+  @@id([hotelId,version])
 }

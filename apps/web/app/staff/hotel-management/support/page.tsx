@@ -18,7 +18,7 @@ export default async function SupportPage({searchParams}:{searchParams:Promise<{
  const {policy,cases}=result.value;
  return <main className="demo-shell home-shell" key={id}><Link href="/staff/hotel-management">Otel yönetimi</Link><h1>Destek ve müdahale kayıtları</h1><p>{context.value.selected.hotelName}</p>
  {q.result&&<p role="status">{q.result==='ok'?'İşlem kaydedildi.':q.result==='conflict'?'İşlem uygun değil veya kayıt değişti; güncel kaydı kontrol edin.':'İşlem tamamlanamadı.'}</p>}
- <section className="panel"><h2>Destek koşulları</h2><p>{policy?.approved?'Onaylanmış destek koşulları':'Destek koşulları onay bekliyor; aşağıdaki değerler taahhüt değildir.'}</p>
+ <section className="panel"><h2>Tellboss destek koşulları</h2><p><Link href="/staff/settings/pilot" prefetch={false}>Otelin ana/yedek irtibatları ve pilot kapsamı</Link></p><p>{policy?.approved?'Onaylanmış destek koşulları':'Destek koşulları onay bekliyor; aşağıdaki değerler taahhüt değildir.'}</p>
  <p>Sorumlu: {policy?.owner??'Belirlenmedi'}</p><p>Kapsam: {policy?.scope??'Belirlenmedi'}</p><p>Kanal: {policy?.channel??'Belirlenmedi'}</p><p>Saatler: {policy?.hours??'Belirlenmedi'}</p><p>Öncelik ilkeleri: {policy?.priorities??'Belirlenmedi'}</p></section>
  <section className="panel"><h2>Destek bildirimi aç</h2><SupportOpenForm key={id} hotelId={id} initialKey={randomUUID()}/></section>
  {!cases.length&&<p>Destek kaydı yok.</p>}

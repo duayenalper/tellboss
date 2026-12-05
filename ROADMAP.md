@@ -2,7 +2,7 @@
 
 **İlerleme bu dosyada tutulur.** Her adımın G1–G3 işleri ve FINAL ölçütü [ana planda](docs/MASTER-PLAN.md) aynı kimlikle bulunur. Güncel uygulama kararları [karar kaydında](docs/DECISIONS.md) izlenir. Yeni oturumun başlangıç noktası [AGENTS.md](AGENTS.md).
 
-**Sıradaki adım** R5.Y4.A2 · Destek ve pilot hazırlığı. R3 saha kanıtları ve R4-FINAL işletme onayları ayrıca açık · Teknik kabul GEÇ, ticari kabul DIŞ KANIT BEKLİYOR. [K07](docs/DECISIONS.md): R3 saha kabulünü ürün sahibi en sona erteledi; R4 teknik geliştirmesi devam eder. R3-FINAL DIŞ KANIT BEKLİYOR: fiziksel QR/telefon, gerçek yetkili kapsamı, dış uyarı alıcısı ve vardiya/karar teyidi açık; [saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md).
+**Sıradaki adım** R5-FINAL · Müşteri demosuna teknik hazırlık. R3 saha kanıtları ve R4-FINAL işletme onayları ayrıca açık · Teknik kabul GEÇ, ticari kabul DIŞ KANIT BEKLİYOR. [K07](docs/DECISIONS.md): R3 saha kabulünü ürün sahibi en sona erteledi; R4 teknik geliştirmesi devam eder. R3-FINAL DIŞ KANIT BEKLİYOR: fiziksel QR/telefon, gerçek yetkili kapsamı, dış uyarı alıcısı ve vardiya/karar teyidi açık; [saha kanıtı teslimi](docs/pilot/sinirli-kullanim.md).
 
 **Tabloyu güncelleme.** Bir adımda üç görev tamamlanınca durum ve teknik kontrolü aynı satıra işle. Yalnız bir alt görev tamamlandıysa kimliğini not et, adımı açık tut. Kanıt olarak kodu içeren önceki commit veya aynı commit için Git geçmişinde bulunabilen benzersiz paket mesajı kullanılabilir. Sonraki adımı hazır önkoşullar arasından seç. Roadmap geçişleri aşağıdaki FINAL kararına bağlıdır. İlk adım değiştiğinde üstteki devir bilgisini aynı değişiklikte güncelle.
 
@@ -78,7 +78,7 @@
 | `R5.Y3.A1` | Vardiya ve süre politikası | R5.Y1.A2 + R5.Y2.A1 | UYGULANDI | Otel saat dilimi, gece vardiyası ve mevcut yetkili muhatap, bağımsız öncelik hedefleri, örnek süre ve yürürlük; R2.Y2.A1 sözleşmesi genişledi, geçmiş talep hedefleri korunur. FAST şema/OpenAPI/API/web/belge ve izole 25 migration geçti; R5-FINAL kabulü ayrı. |
 | `R5.Y3.A2` | Gecikme, itiraz ve kapanış | R5.Y3.A1 | UYGULANDI | Otel ayarlarında yetkili kademe alıcıları, opsiyonel itiraz ve otomatik kapanış, örnek etki/yürürlük; yeni talep/çözüm koşulları sabit, eski kayıtlar korunur. R2.Y1.A2 ve R2.Y2.A2 sözleşmesi genişledi. FAST şema/OpenAPI/API/web/belge, ilgili birim testleri ve izole 26 migration; kapsamlı R5-FINAL ayrı. |
 | `R5.Y4.A1` | Abonelik, teklif ve veri işlemleri | R5.Y1.A1 + R4 ticari ve ayrılış akışları | UYGULANDI | Ayarlarda otel/alıcı kapsamlı teklif sürümü ve kabul, ödeme geçmişi ve tekil inceleme/yenileme isteği, mevcut iptal/devir/export/kapanış yolları. R4.Y2.A1–A2 sözleşmesi genişledi; işletmeci fiyat/teyit yetkisi ve eski kayıtlar korunur. FAST şema/OpenAPI/API/web/belge, izole 27 migration geçti; R5-FINAL ayrı. |
-| `R5.Y4.A2` | Destek ve pilot hazırlığı | R5.Y2.A2 + R5.Y3.A2 + R5.Y4.A1 | PLANLANDI | — |
+| `R5.Y4.A2` | Destek ve pilot hazırlığı | R5.Y2.A2 + R5.Y3.A2 + R5.Y4.A1 | UYGULANDI | /staff/settings/pilot: otel irtibatı, ayrı destek koşulları ve mevcut kayıtlar, sürümlü kapsam/onay geçmişi; sentetik normal ekran demo yordamı. R3.Y2.A1–A2 ve R4.Y3.A1 bağlamı genişledi, dış kanıtlar değişmedi. FAST şema/OpenAPI/API/web/belge, izole 28 migration; R5-FINAL ayrı. |
 
 ## Kapanış kararları
 
