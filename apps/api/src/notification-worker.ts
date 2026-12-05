@@ -11,7 +11,7 @@ const timingTypes = ['WAIT_STARTED', 'WAIT_ENDED', 'RESOLVED', 'DISPUTED'] as co
 export const notificationRequestSelect = {
   id: true, hotelId: true, targetDepartmentId: true, responsibleUserId: true, status: true, resolutionCycle: true,
   openedAt: true, firstClaimedAt: true, resolvedAt: true, priority: true, claimTargetMinutes: true, resolutionTargetMinutes: true,
-  excludeWaiting: true, escalationDelayMinutes: true, hotel: { select: { timeZone: true } },
+  excludeWaiting: true, escalationDelayMinutes: true, delayRecipientsConfigured: true, delayStageOneUserId: true, delayStageTwoUserId: true, hotel: { select: { timeZone: true } },
   targetDepartment: { select: { id: true, name: true, active: true, isReception: true } },
   events: { where: { type: { in: [...triggerTypes, ...timingTypes] } },
     orderBy: [{ occurredAt: 'asc' }, { decisionVersion: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }],
@@ -34,11 +34,13 @@ export function delayCandidates(row: NotificationRequest, now: Date): Prisma.Not
   const jobs: Prisma.NotificationJobCreateManyInput[] = [];
   for (const { kind, metric, period } of entries) {
     if (metric.targetMs === null || metric.state === 'FINISHED' || metric.result !== 'EXCEEDED') continue;
-    const thresholds = [{ stage: 1, ms: metric.targetMs }];
-    if (row.escalationDelayMinutes !== null) thresholds.push({ stage: 2, ms: metric.targetMs + row.escalationDelayMinutes * 60000 });
-    for (const { stage, ms } of thresholds) {
+    const thresholds: { stage: number; ms: number; userId: string | null }[] = [];
+    if (!row.delayRecipientsConfigured || row.delayStageOneUserId) thresholds.push({ stage: 1, ms: metric.targetMs, userId: row.delayStageOneUserId });
+    if (row.escalationDelayMinutes !== null && (!row.delayRecipientsConfigured || (row.delayStageOneUserId && row.delayStageTwoUserId)))
+      thresholds.push({ stage: 2, ms: metric.targetMs + row.escalationDelayMinutes * 60000, userId: row.delayStageTwoUserId });
+    for (const { stage, ms, userId } of thresholds) {
       if (metric.elapsedMs <= ms) continue;
-      jobs.push({ hotelId: row.hotelId, requestId: row.id, kind, period, stage, thresholdMs: BigInt(ms),
+      jobs.push({ hotelId: row.hotelId, requestId: row.id, kind, period, stage, thresholdMs: BigInt(ms), targetUserId: userId,
         dedupeKey: 'delay:' + kind + ':' + period + ':' + stage + ':' + ms });
     }
   }
@@ -60,7 +62,7 @@ export function relevant(work: Work, row: NotificationRequest, now: Date): boole
 export function recipientEligible(work: Work, row: NotificationRequest, member: PolicyMembership): boolean {
   const read = scopeFor(member, 'requests.read');
   if (!read || read.hotelId !== row.hotelId || (read.departmentId && read.departmentId !== row.targetDepartmentId)) return false;
-  if (isDelay(work.kind)) return work.stage === 1 ? member.role === 'SHIFT_SUPERVISOR' : member.role === 'HOTEL_ADMIN';
+  if (isDelay(work.kind)) return (!row.delayRecipientsConfigured || work.targetUserId === member.userId) && (work.stage === 1 ? member.role === 'SHIFT_SUPERVISOR' : member.role === 'HOTEL_ADMIN');
   if (work.targetUserId !== null && member.userId !== work.targetUserId) return false;
   return eligibleForDepartment(member, row.targetDepartment);
 }
@@ -122,7 +124,12 @@ export class NotificationWorker implements OnModuleInit, OnModuleDestroy {
         orderBy: { id: 'asc' }, take: 100, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}), select: notificationRequestSelect,
       });
       const now = new Date();
-      const jobs = page.flatMap((row) => delayCandidates(row, now).filter(job => !fence || row.openedAt > fence.restoredAt || (job.kind === 'RESOLUTION_LATE' && row.events.some(e => e.type === 'DISPUTED' && e.occurredAt > fence.restoredAt))));
+      const hotelIds = [...new Set(page.map(row => row.hotelId))];
+      const members = await db.membership.findMany({ where: { hotelId: { in: hotelIds }, active: true, user: { email: { not: null }, passwordHash: { not: null } } },
+        select: { userId: true, hotelId: true, active: true, role: true, departmentId: true, departmentScope: true } });
+      const jobs = page.flatMap((row) => delayCandidates(row, now).filter(job =>
+        (!row.delayRecipientsConfigured || members.some(m => m.hotelId === row.hotelId && m.userId === job.targetUserId && (job.stage === 1 ? m.role === 'SHIFT_SUPERVISOR' : m.role === 'HOTEL_ADMIN') && scopeFor(m, 'requests.read'))) &&
+        ( !fence || row.openedAt > fence.restoredAt || (job.kind === 'RESOLUTION_LATE' && row.events.some(e => e.type === 'DISPUTED' && e.occurredAt > fence.restoredAt)))));
       if (jobs.length) await db.notificationJob.createMany({ data: jobs, skipDuplicates: true });
       return page;
       });

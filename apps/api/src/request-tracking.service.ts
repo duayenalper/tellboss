@@ -13,23 +13,24 @@ import { isToken, tokenHash } from './staff-credentials';
 function fail(code: string, status: number): never { throw new HttpException({ code }, status); }
 
 const selected = { id: true, hotelId: true, roomId: true, categoryId: true, targetDepartmentId: true, language: true, version: true, resolutionCycle: true,
-  category: { select: { name: true } }, hotel: { select: { timeZone: true } }, status: true, updatedAt: true, guestMessage: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
+  category: { select: { name: true } }, hotel: { select: { timeZone: true } }, status: true, updatedAt: true, guestMessage: true, objectionDeadline: true, resolutionAutoClose: true } as const satisfies Prisma.RequestSelect;
 type Tracked = Prisma.RequestGetPayload<{ select: typeof selected }>;
 type Db = Prisma.TransactionClient;
 type GuestAction = GuestTrackingView['actions'][number];
 
-export function guestActions(status: Tracked['status'], deadline: Date | null, now: Date): GuestAction[] {
+export function guestActions(status: Tracked['status'], deadline: Date | null, now: Date, autoClose = true): GuestAction[] {
   const overdue = deadline !== null && deadline <= now;
-  if (status === 'RESOLVED') return overdue ? ['newRequest'] : ['approve', 'dispute'];
+  if (status === 'RESOLVED') return overdue ? (autoClose ? ['newRequest'] : ['approve','newRequest']) : ['approve', 'dispute'];
   return status === 'CLOSED' && overdue ? ['newRequest'] : [];
 }
 function view(row: Tracked, now = new Date()): GuestTrackingView {
   return { category: row.category.name, timeZone: row.hotel.timeZone, status: row.status, updatedAt: row.updatedAt.toISOString(), guestMessage: row.guestMessage,
     decisionVersion: row.version, objectionDeadline: row.objectionDeadline?.toISOString() ?? null,
-    actions: guestActions(row.status, row.objectionDeadline, now) };
+    autoCloseEnabled: row.objectionDeadline !== null && row.resolutionAutoClose !== false, actions: guestActions(row.status, row.objectionDeadline, now, row.resolutionAutoClose !== false) };
 }
 
 async function closeAuto(db: Db, row: Tracked, now: Date) {
+  if (row.resolutionAutoClose === false) return false;
   const changed = await db.request.updateMany({ where: { id: row.id, hotelId: row.hotelId, version: row.version, status: 'RESOLVED', objectionDeadline: { lte: now } },
     data: { status: 'CLOSED', closedAt: now, responsibleUserId: null, updatedAt: now, version: { increment: 1 } } });
   if (changed.count === 1) await db.requestEvent.create({ data: { hotelId: row.hotelId, requestId: row.id, type: 'CLOSED_AUTO', occurredAt: now,
@@ -71,7 +72,7 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
   }
 
   async closeExpired(): Promise<number> {
-    const due = await this.prisma.request.findMany({ where: { hotel: { accessEndedAt: null }, status: 'RESOLVED', objectionDeadline: { lte: new Date() } },
+    const due = await this.prisma.request.findMany({ where: { hotel: { accessEndedAt: null }, status: 'RESOLVED', objectionDeadline: { lte: new Date() }, OR: [{ resolutionAutoClose: null }, { resolutionAutoClose: true }] },
       select: { id: true, hotelId: true }, orderBy: { objectionDeadline: 'asc' }, take: 100 });
     let closed = 0;
     for (const candidate of due) {
@@ -120,7 +121,7 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
         if (existing) return result('ALREADY_APPLIED', row, trackingReceipt(existing.tracking, row.hotelId, existing.id));
       }
       if (row.version !== expected) return result('STALE', row);
-      if (!guestActions(row.status, row.objectionDeadline, now).includes(action)) {
+      if (!guestActions(row.status, row.objectionDeadline, now, row.resolutionAutoClose !== false).includes(action)) {
         if (row.status === 'RESOLVED' && row.objectionDeadline && row.objectionDeadline <= now) {
           await closeAuto(db, row, now); row = await latest();
         }
@@ -128,7 +129,7 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
       }
       if (action === 'newRequest') {
         if (row.status === 'RESOLVED') { await closeAuto(db, row, now); row = await latest(); }
-        if (row.status !== 'CLOSED') return result('STALE', row);
+        if (row.status !== 'CLOSED' && !(row.status === 'RESOLVED' && row.resolutionAutoClose === false && row.objectionDeadline && row.objectionDeadline <= now)) return result('STALE', row);
         const room = await db.room.findFirst({ where: { hotelId: row.hotelId, id: row.roomId, active: true }, select: { id: true } });
         if (!room) fail('ROOM_UNAVAILABLE', 409);
         const category = await db.category.findFirst({ where: { hotelId: row.hotelId, id: row.categoryId, active: true }, select: { id: true } });
@@ -159,9 +160,9 @@ export class RequestTrackingService implements OnModuleInit, OnModuleDestroy {
           // existing dispute even when it temporarily has no eligible worker.
         }
       }
-      const changed = await db.request.updateMany({ where: { ...where, version: expected, status: 'RESOLVED', OR: [{ objectionDeadline: null }, { objectionDeadline: { gt: now } }] },
+      const changed = await db.request.updateMany({ where: { ...where, version: expected, status: 'RESOLVED', OR: [{ objectionDeadline: null }, { objectionDeadline: { gt: now } }, ...(action === 'approve' ? [{ resolutionAutoClose: false }] : [])] },
         data: action === 'approve' ? { status: 'CLOSED', closedAt: now, responsibleUserId: null, updatedAt: now, version: { increment: 1 } } :
-          { status: 'OPEN', targetDepartmentId, responsibleUserId: null, resolvedAt: null, objectionDeadline: null, guestMessage: null, internalNote: null,
+          { status: 'OPEN', targetDepartmentId, responsibleUserId: null, resolvedAt: null, objectionDeadline: null, resolutionAutoClose: null, guestMessage: null, internalNote: null,
             resolutionCycle: { increment: 1 }, updatedAt: now, version: { increment: 1 } } });
       if (changed.count === 1) await db.requestEvent.create({ data: { hotelId: row.hotelId, requestId: row.id, type: action === 'approve' ? 'CLOSED_APPROVED' : 'DISPUTED',
         occurredAt: now, decisionVersion: expected, resolutionCycle: row.resolutionCycle, reason: action === 'dispute' ? reason : null, objectionDeadline: row.objectionDeadline, ...(action === 'dispute' ? { fromDepartmentId: row.targetDepartmentId, toDepartmentId: targetDepartmentId } : {}) } });

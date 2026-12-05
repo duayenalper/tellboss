@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, HttpException, Post, Query } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import type { HotelClosurePolicy } from '@tellboss/contracts';
 import { StaffService } from './staff.service';
 
@@ -10,6 +11,10 @@ async function execute<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+async function closurePolicy(db: Prisma.TransactionClient, hotelId: string): Promise<HotelClosurePolicy> {
+  const h = await db.hotel.findUniqueOrThrow({ where: { id: hotelId }, select: { objectionWindowMinutes: true, autoCloseEnabled: true, closureEffectiveAt: true } });
+  return { objectionWindowMinutes: h.objectionWindowMinutes, autoCloseEnabled: h.objectionWindowMinutes !== null && h.autoCloseEnabled, effectiveAt: h.closureEffectiveAt?.toISOString() ?? null };
+}
 @Controller('staff/closure-policy')
 export class ClosurePolicyController {
   constructor(private readonly staff: StaffService) {}
@@ -17,7 +22,7 @@ export class ClosurePolicyController {
   @Get()
   read(@Headers('authorization') auth: string | undefined, @Query('hotelId') hotelId?: string): Promise<HotelClosurePolicy> {
     if (!hotelId) throw new HttpException({ code: 'INVALID_INPUT' }, 400);
-    return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, (db, scope) => db.hotel.findUniqueOrThrow({ where: { id: scope.hotelId }, select: { objectionWindowMinutes: true } })));
+    return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, (db, scope) => closurePolicy(db, scope.hotelId)));
   }
   @Header('Cache-Control', 'no-store')
   @Post() @HttpCode(200)
@@ -26,6 +31,13 @@ export class ClosurePolicyController {
     const minutes = input.objectionWindowMinutes;
     if (typeof input.hotelId !== 'string' || !input.hotelId || !(minutes === null || typeof minutes === 'number' && Number.isInteger(minutes) && minutes >= 1 && minutes <= 525600)) throw new HttpException({ code: 'INVALID_INPUT' }, 400);
     const hotelId = input.hotelId;
-    return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, (db, scope) => db.hotel.update({ where: { id: scope.hotelId }, data: { objectionWindowMinutes: minutes }, select: { objectionWindowMinutes: true } })));
+    if (input.autoCloseEnabled !== undefined && typeof input.autoCloseEnabled !== 'boolean') throw new HttpException({ code: 'INVALID_INPUT' }, 400);
+    const autoCloseEnabled = minutes !== null && input.autoCloseEnabled !== false;
+    return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, async (db, scope) => {
+      const current = await closurePolicy(db, scope.hotelId);
+      if (current.objectionWindowMinutes === minutes && current.autoCloseEnabled === autoCloseEnabled && current.effectiveAt) return current;
+      await db.hotel.update({ where: { id: scope.hotelId }, data: { objectionWindowMinutes: minutes, autoCloseEnabled, closureEffectiveAt: new Date() } });
+      return closurePolicy(db, scope.hotelId);
+    }));
   }
 }

@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, HttpException, Param, Post, Query } from '@nestjs/common';
 import type { NotificationPolicy, NotificationSnapshot, StaffSuccess } from '@tellboss/contracts';
+import type { Prisma } from '@prisma/client';
+import { scopeFor } from './staff-policy';
 import { StaffService } from './staff.service';
 import { requestBoundary } from './request-queue.service';
 import { notificationRequestSelect, relevant, recipientEligible } from './notification-worker';
@@ -11,6 +13,15 @@ async function execute<T>(fn: () => Promise<T>): Promise<T> {
     if (error instanceof HttpException) throw error;
     return fail('DATABASE_UNAVAILABLE', 503);
   }
+}
+async function notificationPolicy(db: Prisma.TransactionClient, hotelId: string): Promise<NotificationPolicy> {
+  const hotel = await db.hotel.findUniqueOrThrow({ where: { id: hotelId }, select: {
+    escalationDelayMinutes: true, delayStageOneUserId: true, delayStageTwoUserId: true, delayEffectiveAt: true } });
+  const members = await db.membership.findMany({ where: { hotelId, active: true, role: { in: ['SHIFT_SUPERVISOR','HOTEL_ADMIN'] }, user: { email: { not: null }, passwordHash: { not: null } } },
+    select: { userId: true, role: true, hotelId: true, active: true, departmentId: true, departmentScope: true, user: { select: { displayName: true } } } });
+  const recipients = members.filter(m => scopeFor(m, 'requests.read')).map(m => ({ userId: m.userId, name: m.user.displayName, role: m.role }));
+  return { escalationDelayMinutes: hotel.escalationDelayMinutes, delayStageOneUserId: hotel.delayStageOneUserId, delayStageTwoUserId: hotel.delayStageTwoUserId,
+    effectiveAt: hotel.delayEffectiveAt?.toISOString() ?? null, recipients };
 }
 @Controller('staff')
 export class NotificationsController {
@@ -69,15 +80,23 @@ export class NotificationsController {
   policy(@Headers('authorization') auth: string | undefined, @Query('hotelId') hotelId?: string): Promise<NotificationPolicy> {
     if (!validId(hotelId)) fail('INVALID_INPUT', 400);
     return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, (db, scope) =>
-      db.hotel.findUniqueOrThrow({ where: { id: scope.hotelId }, select: { escalationDelayMinutes: true } })));
+      notificationPolicy(db, scope.hotelId)));
   }
   @Header('Cache-Control', 'no-store')
   @Post('notification-policy') @HttpCode(200)
   savePolicy(@Headers('authorization') auth: string | undefined, @Body() value: unknown): Promise<NotificationPolicy> {
     const input = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
     const { hotelId, escalationDelayMinutes } = input;
+    const first = input.delayStageOneUserId ?? null, second = input.delayStageTwoUserId ?? null;
+    if (!(first === null || validId(first)) || !(second === null || validId(second))) fail('INVALID_INPUT', 400);
     if (!validId(hotelId) || !(escalationDelayMinutes === null || typeof escalationDelayMinutes === 'number' && Number.isInteger(escalationDelayMinutes) && escalationDelayMinutes >= 1 && escalationDelayMinutes <= 525600)) fail('INVALID_INPUT', 400);
-    return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, (db, scope) =>
-      db.hotel.update({ where: { id: scope.hotelId }, data: { escalationDelayMinutes }, select: { escalationDelayMinutes: true } })));
+    return execute(() => this.staff.withScope(auth, 'operations.manage', hotelId, async (db, scope) => {
+      const policy = await notificationPolicy(db, scope.hotelId);
+      if (first && !policy.recipients.some(r => r.userId === first && r.role === 'SHIFT_SUPERVISOR') ||
+          second && !policy.recipients.some(r => r.userId === second && r.role === 'HOTEL_ADMIN')) fail('INVALID_INPUT', 400);
+      if (policy.escalationDelayMinutes === escalationDelayMinutes && policy.delayStageOneUserId === first && policy.delayStageTwoUserId === second && policy.effectiveAt) return policy;
+      await db.hotel.update({ where: { id: scope.hotelId }, data: { escalationDelayMinutes, delayStageOneUserId: first, delayStageTwoUserId: second, delayEffectiveAt: new Date() } });
+      return notificationPolicy(db, scope.hotelId);
+    }));
   }
 }

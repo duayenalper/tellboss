@@ -72,6 +72,7 @@ export default function Tracking() {
             <dt>{t.updated}</dt><dd><time dateTime={result.view.updatedAt}>{new Date(result.view.updatedAt).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: result.view.timeZone, timeZoneName: 'short' })}</time></dd>
             {result.view.guestMessage && <><dt>{t.message}</dt><dd>{result.view.guestMessage}</dd></>}
           </dl>
+          {result.view.status === 'RESOLVED' && <p>{language === 'tr' ? (result.view.autoCloseEnabled ? 'Süre sonunda otomatik kapanır.' : 'Otomatik kapanış kapalı.') : (result.view.autoCloseEnabled ? 'Closes automatically at the deadline.' : 'Automatic closure is off.')}</p>}
           {result.view.objectionDeadline && <p>{t.deadline}: <time dateTime={result.view.objectionDeadline}>{new Date(result.view.objectionDeadline).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: result.view.timeZone, timeZoneName: 'short' })}</time></p>}
           {result.view.actions.includes('newRequest') && !newKey && <p>{t.closed}</p>}
           {result.view.actions.some((a) => a !== 'approve') && !newKey && <Field id="tracking-reason" label={t.reason}>

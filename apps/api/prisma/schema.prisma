@@ -20,6 +20,8 @@ model Hotel {
   guestLanguage String @default("tr")
   receptionInstruction String?
   objectionWindowMinutes Int?
+  autoCloseEnabled Boolean @default(true)
+  closureEffectiveAt DateTime?
   timeZone String @default("UTC")
   timeZoneEffectiveAt DateTime?
   shiftSchedule Json?
@@ -38,6 +40,9 @@ model Hotel {
   supportPolicy SupportPolicy?
   supportCases SupportCase[]
   escalationDelayMinutes Int?
+  delayStageOneUserId String?
+  delayStageTwoUserId String?
+  delayEffectiveAt DateTime?
   memberships Membership[]
   invitations StaffInvitation[]
   sessions    StaffSession[]
@@ -246,6 +251,9 @@ model Request {
   resolutionTargetMinutes Int?
   excludeWaiting Boolean?
   escalationDelayMinutes Int?
+  delayRecipientsConfigured Boolean @default(false)
+  delayStageOneUserId String?
+  delayStageTwoUserId String?
   channel RequestChannel @default(QR)
   openedByUserId String?
   openedBy Membership? @relation("RequestOpener", fields: [openedByUserId, hotelId], references: [userId, hotelId], onDelete: Restrict)
@@ -258,6 +266,7 @@ model Request {
   internalNote String?
   resolvedAt DateTime?
   objectionDeadline DateTime?
+  resolutionAutoClose Boolean?
   closedAt DateTime?
   waitingSince DateTime?
   waitingReason String?

@@ -12,9 +12,9 @@ export type TimingSource = {
 // Capture once, inside the same transaction as opening; legacy rows stay null.
 export async function snapshotTiming(db: Db, hotelId: string, categoryId: string) {
   const category = await db.category.findUniqueOrThrow({ where: { hotelId_id: { hotelId, id: categoryId } }, select: { priority: true } });
-  const hotel = await db.hotel.findUniqueOrThrow({ where: { id: hotelId }, select: { escalationDelayMinutes: true } });
+  const hotel = await db.hotel.findUniqueOrThrow({ where: { id: hotelId }, select: { escalationDelayMinutes: true, delayStageOneUserId: true, delayStageTwoUserId: true } });
   const rule = await db.categoryTimingPolicy.findUnique({ where: { hotelId_categoryId_priority: { hotelId, categoryId, priority: category.priority } } });
-  return { priority: category.priority, escalationDelayMinutes: hotel.escalationDelayMinutes, claimTargetMinutes: rule?.claimTargetMinutes ?? null,
+  return { priority: category.priority, escalationDelayMinutes: hotel.escalationDelayMinutes, delayRecipientsConfigured: true, delayStageOneUserId: hotel.delayStageOneUserId, delayStageTwoUserId: hotel.delayStageTwoUserId, claimTargetMinutes: rule?.claimTargetMinutes ?? null,
     resolutionTargetMinutes: rule?.resolutionTargetMinutes ?? null, excludeWaiting: rule?.excludeWaiting ?? false };
 }
 

@@ -22,7 +22,7 @@ export const requestQueueSelect = {
   responsible: { select: { user: { select: { displayName: true } } } },
 } as const satisfies Prisma.RequestSelect;
 type QueueRow = Prisma.RequestGetPayload<{ select: typeof requestQueueSelect }>;
-const detailSelect = { ...requestQueueSelect, note: true, language: true, guestMessage: true, internalNote: true, updatedAt: true, waitingSince: true, waitingReason: true, closedAt: true, objectionDeadline: true } as const satisfies Prisma.RequestSelect;
+const detailSelect = { ...requestQueueSelect, note: true, language: true, guestMessage: true, internalNote: true, updatedAt: true, waitingSince: true, waitingReason: true, closedAt: true, objectionDeadline: true, resolutionAutoClose: true, delayRecipientsConfigured: true, delayStageOneUserId: true, delayStageTwoUserId: true, escalationDelayMinutes: true } as const satisfies Prisma.RequestSelect;
 type DetailRow = Prisma.RequestGetPayload<{ select: typeof detailSelect }>;
 
 export function parseResolution(value: unknown) {
@@ -116,7 +116,9 @@ async function detail(db: Db, hotelId: string, row: DetailRow, claim: PolicyScop
     select: { type: true, occurredAt: true, actor: { select: { user: { select: { displayName: true } } } }, reason: true, guestMessage: true, internalNote: true, objectionDeadline: true },
   });
   return { ...requestQueueView(row, claim), openedByUserId: row.openedByUserId, waitingSince: row.waitingSince?.toISOString() ?? null, waitingReason: row.waitingReason,
-    closedAt: row.closedAt?.toISOString() ?? null, objectionDeadline: row.objectionDeadline?.toISOString() ?? null,
+    closedAt: row.closedAt?.toISOString() ?? null, objectionDeadline: row.objectionDeadline?.toISOString() ?? null, autoCloseEnabled: row.objectionDeadline !== null && row.resolutionAutoClose !== false,
+    delayStageOneEnabled: (row.claimTargetMinutes !== null || row.resolutionTargetMinutes !== null) && (!row.delayRecipientsConfigured || !!row.delayStageOneUserId),
+    delayStageTwoEnabled: (row.claimTargetMinutes !== null || row.resolutionTargetMinutes !== null) && row.escalationDelayMinutes !== null && (!row.delayRecipientsConfigured || !!(row.delayStageOneUserId && row.delayStageTwoUserId)),
     canWait: row.status === 'IN_PROGRESS' && own(wait), canResume: row.status === 'WAITING' && own(resume),
     lifecycleHistory: lifecycle.map(({ actor, type, occurredAt, objectionDeadline, ...fields }) => ({
       ...fields, type: type as StaffRequestDetail['lifecycleHistory'][number]['type'], actorName: actor?.user.displayName ?? null,
@@ -162,13 +164,13 @@ export class RequestQueueService {
       const before = await db.request.findFirst({ where, select: detailSelect });
       if (!before) fail('REQUEST_NOT_FOUND', 404);
       const now = new Date();
-      const hotel = await db.hotel.findUniqueOrThrow({ where: { id: scope.hotelId }, select: { objectionWindowMinutes: true } });
+      const hotel = await db.hotel.findUniqueOrThrow({ where: { id: scope.hotelId }, select: { objectionWindowMinutes: true, autoCloseEnabled: true } });
       const deadline = hotel.objectionWindowMinutes === null ? null : new Date(now.getTime() + hotel.objectionWindowMinutes * 60000);
       // R1 callers without a version are compatible only in the original resolution cycle.
       const matches = input.expectedVersion === undefined ? before.resolutionCycle === 0 : input.expectedVersion === before.version;
       const changed = matches ? await db.request.updateMany({
         where: { ...where, version: before.version, status: 'IN_PROGRESS', resolvedAt: null },
-        data: { status: 'RESOLVED', resolvedAt: now, objectionDeadline: deadline, updatedAt: now, version: { increment: 1 }, guestMessage: input.guestMessage, internalNote: input.internalNote },
+        data: { status: 'RESOLVED', resolvedAt: now, objectionDeadline: deadline, resolutionAutoClose: deadline !== null && hotel.autoCloseEnabled, updatedAt: now, version: { increment: 1 }, guestMessage: input.guestMessage, internalNote: input.internalNote },
       }) : { count: 0 };
       if (changed.count === 1) {
         await db.requestEvent.create({ data: { hotelId: scope.hotelId, requestId, type: 'RESOLVED', actorUserId: scope.userId, occurredAt: now,

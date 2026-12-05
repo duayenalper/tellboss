@@ -1,0 +1,2 @@
+ALTER TABLE "Hotel" ADD COLUMN "autoCloseEnabled" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "closureEffectiveAt" TIMESTAMP(3), ADD COLUMN "delayStageOneUserId" TEXT, ADD COLUMN "delayStageTwoUserId" TEXT, ADD COLUMN "delayEffectiveAt" TIMESTAMP(3);
+ALTER TABLE "Request" ADD COLUMN "delayRecipientsConfigured" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "delayStageOneUserId" TEXT, ADD COLUMN "delayStageTwoUserId" TEXT, ADD COLUMN "resolutionAutoClose" BOOLEAN;

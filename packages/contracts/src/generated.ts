@@ -1140,6 +1140,7 @@ export interface components {
             objectionDeadline: string | null;
             actions: ("approve" | "dispute" | "newRequest")[];
             timeZone: string;
+            autoCloseEnabled: boolean;
         };
         StaffRequestRow: {
             id: string;
@@ -1233,6 +1234,9 @@ export interface components {
                 reason: string | null;
             } | null;
             openedByUserId: string | null;
+            autoCloseEnabled: boolean;
+            delayStageOneEnabled: boolean;
+            delayStageTwoEnabled: boolean;
         };
         StaffResolveInput: {
             hotelId: string;
@@ -1325,10 +1329,14 @@ export interface components {
         };
         HotelClosurePolicy: {
             objectionWindowMinutes: number | null;
+            autoCloseEnabled: boolean;
+            /** Format: date-time */
+            effectiveAt: string | null;
         };
         HotelClosurePolicyInput: {
             hotelId: string;
             objectionWindowMinutes: number | null;
+            autoCloseEnabled?: boolean;
         };
         /** @enum {string} */
         TimingPriority: "NORMAL" | "HIGH";
@@ -1440,10 +1448,17 @@ export interface components {
         };
         NotificationPolicy: {
             escalationDelayMinutes: number | null;
+            delayStageOneUserId: string | null;
+            delayStageTwoUserId: string | null;
+            /** Format: date-time */
+            effectiveAt: string | null;
+            recipients: components["schemas"]["DelayRecipient"][];
         };
         NotificationPolicyInput: {
             hotelId: string;
             escalationDelayMinutes: number | null;
+            delayStageOneUserId?: string | null;
+            delayStageTwoUserId?: string | null;
         };
         /** @enum {string} */
         RequestChannel: "QR" | "TRACKING" | "PHONE" | "IN_PERSON";
@@ -1815,6 +1830,11 @@ export interface components {
             contactUserId: string | null;
         };
         ShiftContact: {
+            userId: string;
+            name: string;
+            role: components["schemas"]["StaffRole"];
+        };
+        DelayRecipient: {
             userId: string;
             name: string;
             role: components["schemas"]["StaffRole"];

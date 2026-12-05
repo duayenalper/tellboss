@@ -8,7 +8,7 @@ const at = (ms: number) => new Date(openedAt.getTime() + ms);
 const row: NotificationRequest = {
   id: 'r', hotelId: 'h', targetDepartmentId: 'd', responsibleUserId: null, status: 'OPEN', resolutionCycle: 0,
   openedAt, firstClaimedAt: null, resolvedAt: null, priority: 'NORMAL', claimTargetMinutes: 5, resolutionTargetMinutes: 10,
-  excludeWaiting: true, escalationDelayMinutes: 5, hotel: { timeZone: 'UTC' },
+  excludeWaiting: true, escalationDelayMinutes: 5, delayRecipientsConfigured: false, delayStageOneUserId: null, delayStageTwoUserId: null, hotel: { timeZone: 'UTC' },
   targetDepartment: { id: 'd', name: 'Teknik', active: true, isReception: false },
   events: [{ id: 'open', type: 'OPENED', occurredAt: openedAt }],
 };
@@ -20,6 +20,15 @@ test('strict target boundary, optional escalation and no-target policy', () => {
   assert.deepEqual(delayCandidates(row, at(600001)).map((j) => [j.kind, j.stage]), [['CLAIM_LATE',1],['CLAIM_LATE',2],['RESOLUTION_LATE',1]]);
   assert.equal(delayCandidates({ ...row, escalationDelayMinutes: null }, at(999999)).filter((j) => j.stage === 2).length, 0);
   assert.equal(delayCandidates({ ...row, claimTargetMinutes: null, resolutionTargetMinutes: null }, at(999999)).length, 0);
+});
+
+test('configured stages require explicit recipients and second threshold', () => {
+  const configured = { ...row, delayRecipientsConfigured: true };
+  assert.equal(delayCandidates(configured, at(999999)).length, 0);
+  const first = { ...configured, delayStageOneUserId: 'shift' };
+  assert.ok(delayCandidates(first, at(999999)).every(j => j.stage === 1 && j.targetUserId === 'shift'));
+  const both = { ...first, delayStageTwoUserId: 'admin' };
+  assert.ok(delayCandidates(both, at(999999)).some(j => j.stage === 2 && j.targetUserId === 'admin'));
 });
 
 test('paused clock and resolved or newly claimed job are re-evaluated; cycle changes key', () => {

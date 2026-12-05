@@ -15,7 +15,7 @@ function project(value: unknown): GuestTrackingView | null {
     (data.objectionDeadline !== null && (typeof data.objectionDeadline !== 'string' || !Number.isFinite(Date.parse(data.objectionDeadline)))) ||
     !Array.isArray(data.actions) || !data.actions.every((action) => ['approve','dispute','newRequest'].includes(action))) return null;
   return { category: data.category, timeZone: data.timeZone, status: data.status as GuestTrackingView['status'], updatedAt: data.updatedAt, guestMessage: data.guestMessage,
-    decisionVersion: data.decisionVersion, objectionDeadline: data.objectionDeadline, actions: data.actions };
+    decisionVersion: data.decisionVersion, objectionDeadline: data.objectionDeadline, autoCloseEnabled: data.autoCloseEnabled === true, actions: data.actions };
 }
 
 async function call(path: string, body: unknown) {

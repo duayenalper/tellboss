@@ -8811,6 +8811,9 @@
           },
           "timeZone": {
             "type": "string"
+          },
+          "autoCloseEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -8821,7 +8824,8 @@
           "decisionVersion",
           "objectionDeadline",
           "actions",
-          "timeZone"
+          "timeZone",
+          "autoCloseEnabled"
         ],
         "additionalProperties": false
       },
@@ -9176,6 +9180,15 @@
           "openedByUserId": {
             "type": "string",
             "nullable": true
+          },
+          "autoCloseEnabled": {
+            "type": "boolean"
+          },
+          "delayStageOneEnabled": {
+            "type": "boolean"
+          },
+          "delayStageTwoEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -9212,7 +9225,10 @@
           "channel",
           "openedByName",
           "lastHandover",
-          "openedByUserId"
+          "openedByUserId",
+          "autoCloseEnabled",
+          "delayStageOneEnabled",
+          "delayStageTwoEnabled"
         ],
         "additionalProperties": false
       },
@@ -9606,10 +9622,20 @@
             "nullable": true,
             "minimum": 1,
             "maximum": 525600
+          },
+          "autoCloseEnabled": {
+            "type": "boolean"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "required": [
-          "objectionWindowMinutes"
+          "objectionWindowMinutes",
+          "autoCloseEnabled",
+          "effectiveAt"
         ],
         "additionalProperties": false
       },
@@ -9624,6 +9650,9 @@
             "nullable": true,
             "minimum": 1,
             "maximum": 525600
+          },
+          "autoCloseEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -10099,10 +10128,33 @@
             "nullable": true,
             "minimum": 1,
             "maximum": 525600
+          },
+          "delayStageOneUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "delayStageTwoUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DelayRecipient"
+            }
           }
         },
         "required": [
-          "escalationDelayMinutes"
+          "escalationDelayMinutes",
+          "delayStageOneUserId",
+          "delayStageTwoUserId",
+          "effectiveAt",
+          "recipients"
         ],
         "additionalProperties": false
       },
@@ -10117,6 +10169,14 @@
             "nullable": true,
             "minimum": 1,
             "maximum": 525600
+          },
+          "delayStageOneUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "delayStageTwoUserId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -11693,6 +11753,26 @@
         "additionalProperties": false
       },
       "ShiftContact": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/StaffRole"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "DelayRecipient": {
         "type": "object",
         "properties": {
           "userId": {

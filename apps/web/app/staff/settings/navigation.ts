@@ -20,6 +20,8 @@ const sections: SettingSection[] = [
   ] },
   { title: 'Talep kuralları', description: 'Kategori eşlemeleri, hedef süre, saat dilimi, gecikme ve kapanış kuralları.', links: [
     { label: 'Hizmet kategorileri', href: '/staff/operations#categories-heading', permission: 'operations.manage' },
+    { label: 'Gecikme ve bildirim kademeleri', href: '/staff/operations#delay-policy', permission: 'operations.manage' },
+    { label: 'İtiraz ve otomatik kapanış', href: '/staff/operations#closure-policy', permission: 'operations.manage' },
     { label: 'Süre ve kapanış ayarları', href: '/staff/operations#request-rules', permission: 'operations.manage' },
   ] },
   { title: 'Abonelik, veri ve destek', description: 'Hizmet durumunu, veri işlemlerini ve destek kayıtlarını görün.', links: [

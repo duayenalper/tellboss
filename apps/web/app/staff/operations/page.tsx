@@ -39,9 +39,9 @@ export default async function OperationsPage() {
       ? <Feedback kind="success">Aktif resepsiyon yedeği: {receptionFallback.name} · {result.value.setupQueues.find(q => q.departmentId === receptionFallback.id)?.activeRecipients ?? 0} uygun görevli</Feedback>
       : <Feedback kind="error">Aktif resepsiyon yedeği yok. Departmanlar bölümünde bir aktif departmanı resepsiyon yedeği olarak işaretleyip kaydedin.</Feedback>}
     <h2 id="request-rules">Talep kuralları</h2>
-    {closure.ok ? <ClosurePolicy hotelId={hotel.hotelId} initial={closure.value.objectionWindowMinutes} /> : <Feedback kind="error">Kapanış ayarı okunamadı.</Feedback>}
+    {closure.ok ? <ClosurePolicy hotelId={hotel.hotelId} initial={closure.value} /> : <Feedback kind="error">Kapanış ayarı okunamadı.</Feedback>}
     {timing.ok ? <TimingPolicy key={hotel.hotelId + timing.value.categories.map((c) => c.id + c.name + c.active).join()} hotelId={hotel.hotelId} initial={timing.value} /> : <Feedback kind="error">Hedef ayarları okunamadı.</Feedback>}
-    {notifications.ok ? <NotificationPolicy hotelId={hotel.hotelId} initial={notifications.value.escalationDelayMinutes} /> : <Feedback kind="error">Yükseltme ayarı okunamadı.</Feedback>}
+    {notifications.ok ? <NotificationPolicy hotelId={hotel.hotelId} initial={notifications.value} /> : <Feedback kind="error">Yükseltme ayarı okunamadı.</Feedback>}
     <section className="panel" aria-labelledby="rooms-heading">
       <h2 id="rooms-heading">Odalar</h2>
       <p className="muted">Kod aynı otelde benzersizdir. Pasif oda yeni işlemlerde seçilmez.</p>

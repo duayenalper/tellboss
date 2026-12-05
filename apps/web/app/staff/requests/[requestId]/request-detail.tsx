@@ -91,6 +91,8 @@ export default function RequestDetail({ hotelId, hotelName, initial, canShareRec
         <dt>İlk üstlenme</dt><dd>{date(row.firstClaimedAt)}</dd>
         <dt>Çözüm zamanı</dt><dd>{date(row.resolvedAt)}</dd>
         <dt>İtiraz son tarihi</dt><dd>{date(row.objectionDeadline)}</dd>
+        <dt>Otomatik kapanış (kayıtlı)</dt><dd>{row.status === 'RESOLVED' || row.status === 'CLOSED' ? (row.autoCloseEnabled ? 'Etkin' : 'Kapalı') : 'Çözümde belirlenir'}</dd>
+        <dt>Gecikme kademeleri (açılışta sabitlenen)</dt><dd>1: {row.delayStageOneEnabled ? 'Tanımlı' : 'Kapalı'} · 2: {row.delayStageTwoEnabled ? 'Tanımlı' : 'Kapalı'}</dd>
         <dt>Kapanış zamanı</dt><dd>{date(row.closedAt)}</dd>
         {row.waitingSince && <><dt>Bekleme başlangıcı</dt><dd>{date(row.waitingSince)}</dd><dt>Sonraki sorumlu</dt><dd>{row.responsible ?? 'Sahipsiz'}</dd><dt>İç bekleme gerekçesi</dt><dd>{row.waitingReason}</dd><dt>Misafire açık açıklama</dt><dd>{row.guestMessage}</dd></>}
       </dl>

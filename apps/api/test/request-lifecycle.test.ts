@@ -14,6 +14,7 @@ test('deadline boundary is exclusive; only explicit new linked action after dead
   const deadline = new Date('2026-12-01T12:00:00Z');
   assert.deepEqual(guestActions('RESOLVED', deadline, new Date(deadline.getTime()-1)), ['approve','dispute']);
   assert.deepEqual(guestActions('RESOLVED', deadline, deadline), ['newRequest']);
+  assert.deepEqual(guestActions('RESOLVED', deadline, deadline, false), ['approve','newRequest']);
   assert.deepEqual(guestActions('CLOSED', deadline, deadline), ['newRequest']);
   assert.deepEqual(guestActions('OPEN', deadline, deadline), []);
 });
