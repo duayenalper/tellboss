@@ -25,7 +25,7 @@ const newWays = [
 
 const steps = [
   { n: '01', title: 'Çevir', text: 'PDF’yi ücretsiz dijital menüye dönüştürün.' },
-  { n: '02', title: 'Yayınla', text: 'Menü-only QR ile paylaşın (Standart).' },
+  { n: '02', title: 'Önizle', text: 'Menü-only görünümü kontrol edin (Standart).' },
   { n: '03', title: 'Yükselt', text: 'Plus: sipariş veya oda istekleri · Premium: portal.' },
 ]
 
@@ -149,8 +149,8 @@ export function Home() {
             <p className="eyebrow">Herkese ücretsiz</p>
             <h2 className="display display-lg">Menüyü dijitale çevirin</h2>
             <p className="lede">
-              PDF yükleyin; kategori ve kartlara ayrılmış premium menüyü görün. İndirip bize mail atın — yayınlamayı
-              biz tamamlarız.
+              PDF yükleyin; kategori ve kartlara ayrılmış menüyü görün. İndirip bize mail atın — canlı yayını biz
+              kurarız.
             </p>
           </Reveal>
           <Reveal>
