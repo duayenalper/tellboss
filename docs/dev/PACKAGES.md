@@ -19,6 +19,6 @@ Kaynak: `docs/architecture/MASTER-PLAN.md` §14. Satış kapıları §15.
 | P12 | Premium Cafe | P07 | **R4-PREMIUM** |
 | P13 | B2B abonelik | P02 + satış | **R5-REVENUE** |
 | P14 | Ops kalite / ölçek | sürekli | — |
-| P15 | Guest / Loyalty | kanıt sonrası | ayrı ADR |
+| P15 | Guest / Loyalty | kanıt sonrası | **ADR-007 Accepted** · GEÇ |
 
-Aktif paket: `docs/dev/STATE.md`.
+Aktif paket: `docs/dev/STATE.md` (P00–P15 tamam).

@@ -2,22 +2,21 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P15` |
-| **Durum** | `in_progress` |
-| **Branch** | `cursor/p13-billing-sync-d5c4` |
+| **Aktif paket** | — (P00–P15 tamam) |
+| **Durum** | `ready` |
+| **Branch** | `cursor/p15-guest-otp-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P14` GEÇ · P15 dilim 1–3 |
-| **Sonraki paket** | — |
+| **Önceki tamamlanan** | `P15` GEÇ (ADR-007 Accepted) |
+| **Sonraki paket** | post-MVP backlog (puan / `/sadakat` UI / emit) |
 
 ## Şimdi ne yapılıyor?
 
-P15 dilim 3: `loyalty` FeatureFlag + Premium plan matrisi.
+P15 kapısı kapatıldı: Guest/Loyalty omurgası (events + `loyalty` flag + OTP) Accepted.
 
 ## Sıradaki somut adım
 
-1. CI yeşil
-2. P15 dilim 4: GuestAccount OTP (güvenlik gözden geçirme)  
-   veya ADR-007’yi Accepted kilitle / P15 kapısı (ürün sahibi)
+1. PR #9 merge
+2. İsteğe bağlı post-MVP: puan stub, guest `/sadakat` UI, order/request → `VenueEvent`
 
 ## Kısa komut
 
