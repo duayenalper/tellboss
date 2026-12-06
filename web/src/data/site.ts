@@ -13,26 +13,28 @@ export const plans = [
     name: 'Standart',
     priceMonthly: 'Ücretsiz',
     priceYearly: 'Ücretsiz',
-    detail: 'Kafe veya küçük işletme · menü + temel istek',
+    detail: 'Herkese açık · PDF’yi premium görünümlü dijital menüye çevir',
     points: [
-      'Dijital menü + masa / oda QR',
-      'Menü dijitalleştirici (PDF → dijital menü)',
-      'Menü-only (sipariş kapalı kalabilir)',
+      'Menü dijitalleştirici herkese ücretsiz',
+      'Premium görünümlü dijital menü (kategori → kart)',
+      'Masa / oda QR ile menü-only yayın',
+      'Sipariş kapalı — misafir yalnızca gezer',
       'İstek formu → işletme maili',
-      'Sınırlı markalama (tek şablon)',
+      'Tek şablon markalama',
     ],
     featured: true,
-    cta: 'Ücretsiz başvur',
+    cta: 'Ücretsiz menüye başla',
   },
   {
     id: 'premium',
     name: 'Premium',
     priceMonthly: 'Ücretli',
     priceYearly: 'Ücretli',
-    detail: 'Sipariş, oda servisi ve tam markalı portal',
+    detail: 'Masadan veya kasadan QR ile sipariş',
     points: [
       'Standart’taki her şey',
-      'Masadan / odadan sipariş (hesapsız)',
+      'Masa QR → hesapsız sipariş',
+      'Kasa / POS QR → hızlı sipariş hattı',
       'Sipariş kodu + durum takibi',
       'Canlı sipariş tahtası + sold-out',
       'Günün fırsatı',
@@ -41,16 +43,17 @@ export const plans = [
       'Tam markalı misafir arayüzü',
     ],
     featured: false,
-    cta: 'Premium başvur',
+    cta: 'Premium sipariş aç',
   },
 ]
 
 export const featureMatrix = [
-  { name: 'Dijital menü + QR', standart: true, premium: true },
-  { name: 'Menü dijitalleştirici (PDF → dijital menü)', standart: true, premium: true },
-  { name: 'Menü-only (sipariş kapalı)', standart: true, premium: true },
+  { name: 'Menü dijitalleştirici (herkese ücretsiz)', standart: true, premium: true },
+  { name: 'Premium görünümlü dijital menü', standart: true, premium: true },
+  { name: 'Menü-only QR (sipariş kapalı)', standart: true, premium: true },
   { name: 'İstek → işletme maili', standart: true, premium: true },
-  { name: 'Masadan / odadan sipariş', standart: false, premium: true },
+  { name: 'Masadan QR sipariş', standart: false, premium: true },
+  { name: 'Kasadan / POS QR sipariş', standart: false, premium: true },
   { name: 'Sipariş kodu + durum', standart: false, premium: true },
   { name: 'Canlı sipariş tahtası', standart: false, premium: true },
   { name: 'Sold-out / günün fırsatı', standart: false, premium: true },
@@ -63,18 +66,18 @@ export const featureMatrix = [
 /** Planlanan ürün yetenekleri — özellikler sayfası */
 export const plannedFeatures = [
   {
-    title: 'QR menü',
-    text: 'Masa veya oda token’ı ile dijital menü. Misafir uygulama indirmez.',
-    tag: 'Standart',
-  },
-  {
     title: 'Menü dijitalleştirici',
-    text: 'PDF’den ürün + görsel ayırır; tıklanabilir menüyü önizler, indirip bize iletirsiniz.',
+    text: 'Herkese ücretsiz: PDF’yi premium görünümlü, kategorili dijital menüye çevirir.',
     tag: 'Standart',
   },
   {
-    title: 'Hesapsız sipariş',
-    text: 'Masadan veya odadan sipariş; TellBoss ödeme almaz — kasada / odaya yazdır etiketi.',
+    title: 'QR menü',
+    text: 'Masa veya oda QR ile menü-only yayın. Sipariş kapalı kalır; görünüm premium.',
+    tag: 'Standart',
+  },
+  {
+    title: 'Masadan / kasadan sipariş',
+    text: 'Premium’da masa QR veya kasa/POS QR ile hesapsız sipariş; tahsilat sizde.',
     tag: 'Premium',
   },
   {
@@ -113,8 +116,9 @@ export const plannedFeatures = [
 export const serviceCatalog = [
   { id: 'digital-menu', label: 'Dijital menü', group: 'Kafe & ortak' },
   { id: 'menu-digitizer', label: 'Menü dijitalleştirici', group: 'Kafe & ortak' },
-  { id: 'table-qr', label: 'Masa QR', group: 'Kafe & ortak' },
+  { id: 'table-qr', label: 'Masa QR (menü)', group: 'Kafe & ortak' },
   { id: 'table-order', label: 'Masadan sipariş', group: 'Kafe & ortak' },
+  { id: 'pos-qr-order', label: 'Kasa / POS QR sipariş', group: 'Kafe & ortak' },
   { id: 'order-board', label: 'Canlı sipariş tahtası', group: 'Kafe & ortak' },
   { id: 'sold-out', label: 'Sold-out / günün fırsatı', group: 'Kafe & ortak' },
   { id: 'call-waiter', label: 'Garson çağır / hesap iste', group: 'Kafe & ortak' },
@@ -132,15 +136,15 @@ export const solutions = [
   {
     slug: 'qr-menu',
     title: 'QR menü',
-    eyebrow: 'Kafe · Standart',
-    summary: 'Masa QR ile dijital menü. Sipariş kapalı da kalabilir.',
-    hero: 'Menüyü cebine indir, siparişi sonra aç.',
+    eyebrow: 'Kafe · Ücretsiz',
+    summary: 'PDF’yi premium dijital menüye çevir; masa QR ile yayınla. Sipariş kapalı.',
+    hero: 'Önce menüyü güzelleştir — siparişi sonra aç.',
   },
   {
     slug: 'masa-siparis',
-    title: 'Masadan sipariş',
+    title: 'Masadan / kasadan sipariş',
     eyebrow: 'Kafe · Premium',
-    summary: 'Hesapsız sipariş, kod + durum, kasada ödeme etiketi.',
+    summary: 'Masa QR veya kasa/POS QR ile hesapsız sipariş; kod + durum, tahsilat sizde.',
     hero: 'Misafir tarar, mutfak tahtaya düşer, kasa tahsil eder.',
   },
   {
@@ -218,10 +222,19 @@ export const blogPosts = [
 export const changelog = [
   {
     date: '2026-12-06',
+    title: 'Ücretsiz menü · ücretli sipariş',
+    items: [
+      'Menü dijitalleştirici herkese ücretsiz konumlandı',
+      'Standart = premium görünümlü menü-only QR',
+      'Premium = masa veya kasa/POS QR sipariş',
+    ],
+  },
+  {
+    date: '2026-12-06',
     title: 'Menü dijitalleştirici',
     items: [
       'PDF’den ürün + görsel eşleme',
-      'Tıklanabilir menü önizlemesi',
+      'Kategori → alt kategori → kart hiyerarşisi',
       'Menü indir → TellBoss’a mail ile ilet',
     ],
   },
@@ -243,20 +256,20 @@ export const changelog = [
 
 export const homeFaqs = [
   {
+    q: 'Menü aracı gerçekten ücretsiz mi?',
+    a: 'Evet. PDF’yi herkes dijital menüye çevirebilir; premium görünümlü menü-only yayını Standart’ta ücretsizdir.',
+  },
+  {
     q: 'Üye olmam gerekiyor mu?',
-    a: 'Hayır. Standart veya Premium için formu doldurursunuz; başvuru bize e-posta olarak gelir. Hesap açmadan ilerleriz.',
+    a: 'Hayır. Formu doldurursunuz; başvuru bize e-posta olarak gelir. Hesap açmadan ilerleriz.',
   },
   {
     q: 'TellBoss ödeme alır mı?',
     a: 'Hayır. Misafir siparişinde kart/gateway yok. Tahsilat kasada veya otelin kendi sürecinde.',
   },
   {
-    q: 'Kafe ve otel aynı ürün mü?',
-    a: 'Evet. Tek omurga; paket ve özelliklerle açılır. Ayrı ürün yok.',
-  },
-  {
     q: 'Standart ile Premium farkı nedir?',
-    a: 'Standart: menü + QR + istek maili + menü dijitalleştirici. Premium: sipariş, tahta, departman kuyruğu, otel portalı.',
+    a: 'Standart: ücretsiz dijital menü + menü-only QR. Premium: masa veya kasa/POS QR ile sipariş, tahta, kuyruk.',
   },
   {
     q: 'Menümü nasıl ileteyim?',

@@ -235,13 +235,13 @@ export function MenuAraci() {
     <>
       <Seo title="Menü dijitalleştirici" />
       <PageHero
-        eyebrow="Standart araç"
-        title="PDF’yi dijital menüye çevirin"
-        text="Menü PDF’inizi yükleyin. Araç kategorileri, alt kategorileri ve ürün kartlarını ayırır; misafir menüsünü Apple-tasarım önizlemede görün. Sonra indirip bize mail atın."
+        eyebrow="Herkese ücretsiz"
+        title="Menüyü dijitale çevirin"
+        text="PDF’yi premium görünümlü menüye dönüştürün — kategori, alt kategori, ürün kartları. Yayın ücretsiz; sipariş isterseniz Premium’da masa veya kasa QR açılır."
         primaryTo="#arac"
         primaryLabel="PDF yükle"
-        secondaryTo="/kayit"
-        secondaryLabel="Başvuru"
+        secondaryTo="/fiyatlandirma"
+        secondaryLabel="Paketler"
       />
 
       {toast ? (

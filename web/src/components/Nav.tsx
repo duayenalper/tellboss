@@ -66,8 +66,8 @@ export function Nav() {
           <Link className="nav__login" to="/giris">
             Premium
           </Link>
-          <Link className="btn btn--primary nav__cta" to="/kayit">
-            Ücretsiz başvur
+          <Link className="btn btn--primary nav__cta" to="/menu-araci">
+            Ücretsiz menü
           </Link>
           <button
             type="button"

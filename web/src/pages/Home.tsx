@@ -18,15 +18,15 @@ const oldWays = [
 ]
 
 const newWays = [
-  { title: 'QR ile giriş', text: 'Masa veya oda token’ı; hesap yok.' },
-  { title: 'Sipariş veya istek', text: 'Menü, sipariş kodu veya departman kuyruğu.' },
+  { title: 'Ücretsiz dijital menü', text: 'PDF → premium kart menü; herkes deneyebilir.' },
+  { title: 'QR ile yayın', text: 'Menü-only QR ücretsiz; sipariş Premium’da açılır.' },
   { title: 'Siz tahsil edersiniz', text: 'TellBoss kart almaz; kasa / odaya yazdır.' },
 ]
 
 const steps = [
-  { n: '01', title: 'Tara', text: 'Misafir QR’ı açar — uygulama indirmez.' },
-  { n: '02', title: 'İlet', text: 'Sipariş veya istek kayda düşer.' },
-  { n: '03', title: 'İşlet', text: 'Personel tahtada ilerletir; tahsilat sizde.' },
+  { n: '01', title: 'Çevir', text: 'PDF’yi ücretsiz dijital menüye dönüştürün.' },
+  { n: '02', title: 'Yayınla', text: 'Premium görünümlü menü-only QR ile paylaşın.' },
+  { n: '03', title: 'Sipariş aç', text: 'Hazır olunca masa veya kasa QR ile Premium’a geçin.' },
 ]
 
 export function Home() {
@@ -34,7 +34,7 @@ export function Home() {
 
   return (
     <>
-      <Seo title="QR sipariş ve misafir istekleri" />
+      <Seo title="Ücretsiz dijital menü · QR sipariş" />
       <section className="hero">
         <div className="hero__stage">
           <motion.div
@@ -46,17 +46,17 @@ export function Home() {
             <p className="wordmark wordmark--hero">
               Tell<span>Boss</span>
             </p>
-            <h1 className="display display-xl">Tara, ilet, işlet.</h1>
+            <h1 className="display display-xl">Menüyü dijitale çevir.</h1>
             <p className="lede">
-              Küçük kafe ve oteller için hesapsız QR sipariş + misafir istekleri. Üyelik yok; Standart paket ücretsiz
-              başvuru ile başlar.
+              PDF’yi herkese ücretsiz, premium görünümlü menüye dönüştürün. Sipariş istediğinizde masa veya kasa QR
+              ile Premium’a geçin — üyelik yok.
             </p>
             <div className="hero__actions">
-              <Link className="btn btn--primary" to="/kayit">
-                Ücretsiz başvur
+              <Link className="btn btn--primary" to="/menu-araci">
+                Ücretsiz menü aracını aç
               </Link>
-              <Link className="btn btn--ghost" to="/demo">
-                Demo’yu aç
+              <Link className="btn btn--ghost" to="/fiyatlandirma">
+                Paketleri gör
               </Link>
             </div>
           </motion.div>
@@ -146,10 +146,11 @@ export function Home() {
       <section className="section surface" id="menu-araci">
         <div className="container">
           <Reveal className="section-head">
-            <p className="eyebrow">Kurulum kolaylığı</p>
-            <h2 className="display display-lg">Menüyü PDF’den ürün listesine çevirin</h2>
+            <p className="eyebrow">Herkese ücretsiz</p>
+            <h2 className="display display-lg">Menüyü dijitale çevirin</h2>
             <p className="lede">
-              PDF’yi dijital menüye çevirin, önizlemeyi görün, menüyü indirip bize mail atın — sisteme biz ekleriz.
+              PDF yükleyin; kategori ve kartlara ayrılmış premium menüyü görün. İndirip bize mail atın — yayınlamayı
+              biz tamamlarız.
             </p>
           </Reveal>
           <Reveal>
@@ -183,8 +184,10 @@ export function Home() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Paketler</p>
-            <h2 className="display display-lg">Standart ve Premium</h2>
-            <p className="lede">Ücretsiz menü + istek maili ile başlayın. Sipariş ve portal Premium’da.</p>
+            <h2 className="display display-lg">Ücretsiz menü · ücretli sipariş</h2>
+            <p className="lede">
+              Standart’ta herkese açık dijital menü. Premium’da masa veya kasa QR ile sipariş.
+            </p>
           </Reveal>
 
           <div className="plan-grid plan-grid--two">

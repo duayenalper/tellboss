@@ -193,7 +193,9 @@ export function MenuGuestPreview({
               <h4>{sheet.name}</h4>
               {sheet.description ? <p>{sheet.description}</p> : null}
               <strong className="guest-menu__price">{formatPrice(sheet.price)}</strong>
-              <p className="guest-menu__hint">Standart’ta sipariş kapalı — misafir yalnızca menüyü gezer.</p>
+              <p className="guest-menu__hint">
+                Ücretsiz menü-only görünüm — sipariş masa veya kasa QR ile Premium’da açılır.
+              </p>
               <button type="button" className="btn btn--primary guest-menu__close" onClick={() => setSheet(null)}>
                 Kapat
               </button>

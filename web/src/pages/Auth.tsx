@@ -20,11 +20,11 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
     () => new Set(serviceCatalog.map((s) => s.id)),
   )
 
-  const title = pkg === 'standart' ? 'Ücretsiz Standart başvuru' : 'Premium başvuru'
+  const title = pkg === 'standart' ? 'Ücretsiz dijital menü başvurusu' : 'Premium sipariş başvurusu'
   const lede =
     pkg === 'standart'
-      ? 'Üye olmadan ilerleriz. Menü aracında önizlemeyi görün, menüyü indirip mailinize ekleyin — sisteme biz ekleriz. Ham PDF şart değil.'
-      : 'Üye olmadan Premium siparişini iletin. İstediğiniz hizmetleri bırakın; menü dosyanız varsa mailinize ekleyin.'
+      ? 'Üye olmadan ilerleriz. Menü aracında PDF’yi premium menüye çevirin, indirip mailinize ekleyin — yayınlamayı biz tamamlarız.'
+      : 'Masadan veya kasadan QR sipariş için başvurun. Menü dosyanız varsa ekleyin; hizmet seçiminiz teklifi şekillendirir.'
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof serviceCatalog>()
@@ -95,14 +95,14 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
               className={pkg === 'standart' ? 'is-on' : ''}
               onClick={() => setPkg('standart')}
             >
-              Standart · ücretsiz
+              Menü · ücretsiz
             </button>
             <button
               type="button"
               className={pkg === 'premium' ? 'is-on' : ''}
               onClick={() => setPkg('premium')}
             >
-              Premium · ücretli
+              Sipariş · Premium
             </button>
           </div>
 

@@ -9,15 +9,15 @@ import { featureMatrix, plans } from '../data/site'
 const pricingFaqs = [
   {
     q: 'Standart gerçekten ücretsiz mi?',
-    a: 'Evet. Form ile başvurursunuz; üyelik açılmaz. Menü + QR + istek maili + menü dijitalleştirici.',
+    a: 'Evet. Menü dijitalleştirici herkese açık; premium görünümlü menü-only QR ve istek maili ücretsizdir.',
   },
   {
     q: 'Menümü nasıl hazırlarım?',
     a: 'Menü aracında PDF yükleyin, dijital menüyü önizleyin, indirip bize mail atın. Sisteme biz ekleriz.',
   },
   {
-    q: 'Premium ücreti nasıl?',
-    a: 'Başvuru sonrası birlikte netleştirilir. Formdaki hizmet seçiminiz teklifi şekillendirir.',
+    q: 'Premium’da ne açılır?',
+    a: 'Masadan veya kasadan / POS QR ile sipariş, canlı tahta, kod + durum. Başvuru sonrası ücret netleşir.',
   },
   {
     q: 'Ödeme TellBoss üzerinden mi?',
@@ -31,12 +31,12 @@ export function Fiyatlandirma() {
       <Seo title="Fiyatlandırma" />
       <PageHero
         eyebrow="Fiyatlandırma"
-        title="İki paket: Standart ve Premium"
-        text="Ücretsiz Standart ile başlayın. Sipariş ve portal için Premium’a geçin. Üyelik yok — başvuru formu yeterli."
-        primaryTo="/kayit"
-        primaryLabel="Ücretsiz başvur"
+        title="Ücretsiz menü, ücretli sipariş"
+        text="Herkes PDF’yi premium dijital menüye çevirebilir. Siparişi masa veya kasa QR ile Premium’da açarsınız — üyelik yok."
+        primaryTo="/menu-araci"
+        primaryLabel="Ücretsiz menü aracı"
         secondaryTo="/giris"
-        secondaryLabel="Premium başvur"
+        secondaryLabel="Premium sipariş"
       />
 
       <section className="section">
@@ -107,7 +107,10 @@ export function Fiyatlandirma() {
         </div>
       </section>
 
-      <FinalCta title="Ücretsiz Standart ile başlayın" text="Formu doldurun; menü ve hizmet seçiminiz mail olarak gelsin." />
+      <FinalCta
+        title="Önce menüyü dijitale çevirin"
+        text="Ücretsiz araçla başlayın. Sipariş istediğinizde masa veya kasa QR için Premium başvurun."
+      />
     </>
   )
 }

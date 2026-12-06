@@ -3,8 +3,8 @@ import { Reveal } from './Reveal'
 import { CONTACT_EMAIL } from '../data/site'
 
 export function FinalCta({
-  title = 'Ücretsiz Standart ile başlayın',
-  text = 'Üyelik yok. Formu doldurun; başvuru bize e-posta olarak gelsin.',
+  title = 'Menüyü dijitale çevirin — ücretsiz',
+  text = 'PDF’yi premium menüye dönüştürün. Sipariş istediğinizde masa veya kasa QR için Premium’a geçin.',
 }: {
   title?: string
   text?: string
@@ -16,8 +16,8 @@ export function FinalCta({
           <h2 className="display display-lg">{title}</h2>
           <p className="lede">{text}</p>
           <div className="cta__actions">
-            <Link className="btn btn--light" to="/kayit">
-              Ücretsiz başvur
+            <Link className="btn btn--light" to="/menu-araci">
+              Ücretsiz menü aracı
             </Link>
             <a className="btn btn--ghost-light" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
