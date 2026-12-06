@@ -26,9 +26,13 @@ describe('entitlements matrix', () => {
   it('premium unlocks vertical extras', () => {
     expect(hasFeature('premium', 'cafe', 'sold_out')).toBe(true)
     expect(hasFeature('premium', 'cafe', 'i18n')).toBe(true)
+    expect(hasFeature('premium', 'cafe', 'loyalty')).toBe(true)
     expect(hasFeature('premium', 'hotel', 'guest_portal')).toBe(true)
     expect(hasFeature('premium', 'hotel', 'room_service')).toBe(true)
+    expect(hasFeature('premium', 'hotel', 'loyalty')).toBe(true)
     expect(hasFeature('premium', 'hotel', 'ordering')).toBe(false)
+    expect(hasFeature('plus', 'cafe', 'loyalty')).toBe(false)
+    expect(hasFeature('standart', 'cafe', 'loyalty')).toBe(false)
   })
 
   it('featuresMatchPlan rejects drift and accepts exact matrix', () => {

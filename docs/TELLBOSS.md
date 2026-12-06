@@ -283,9 +283,9 @@ Kaynak: `packages/domain` `FeatureFlag`.
 Standart: `menu`, `email_feedback`.  
 Plus cafe: `ordering`, `kitchen_board`, `request_queue`.  
 Plus hotel: `room_requests`, `request_queue`, `department_queue`.  
-Premium cafe: `sold_out`, `deal`, `call_waiter`, `bill_request`, `season_menu`, `table_labels`, `full_branding`, `i18n`.  
-Premium hotel: `guest_portal`, `room_service`, `full_branding`, `i18n`.  
-(`loyalty` P15 / ayrı ADR — henüz flag değil.)
+Premium cafe: `sold_out`, `deal`, `call_waiter`, `bill_request`, `season_menu`, `table_labels`, `full_branding`, `i18n`, `loyalty`.  
+Premium hotel: `guest_portal`, `room_service`, `full_branding`, `i18n`, `loyalty`.  
+(`loyalty` P15 / ADR-007 — Premium; puan motoru / OTP sonra.)
 
 ---
 

@@ -13,4 +13,11 @@ describe('EntitlementsService', () => {
     expect(svc.assert('plus', 'hotel', 'room_service')).toBe(false)
     expect(svc.assert('premium', 'cafe', 'room_service')).toBe(false)
   })
+
+  it('allows loyalty only on premium (both verticals)', () => {
+    expect(svc.assert('premium', 'cafe', 'loyalty')).toBe(true)
+    expect(svc.assert('premium', 'hotel', 'loyalty')).toBe(true)
+    expect(svc.assert('plus', 'cafe', 'loyalty')).toBe(false)
+    expect(svc.assert('standart', 'hotel', 'loyalty')).toBe(false)
+  })
 })

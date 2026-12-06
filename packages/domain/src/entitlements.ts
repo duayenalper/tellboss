@@ -19,6 +19,7 @@ export type FeatureFlag =
   | 'table_labels'
   | 'full_branding'
   | 'i18n'
+  | 'loyalty'
 
 const STANDART: FeatureFlag[] = ['menu', 'email_feedback']
 
@@ -46,6 +47,7 @@ const PREMIUM_CAFE: FeatureFlag[] = [
   'table_labels',
   'full_branding',
   'i18n',
+  'loyalty',
 ]
 
 const PREMIUM_HOTEL: FeatureFlag[] = [
@@ -54,6 +56,7 @@ const PREMIUM_HOTEL: FeatureFlag[] = [
   'room_service',
   'full_branding',
   'i18n',
+  'loyalty',
 ]
 
 export function featuresFor(plan: PlanId, vertical: Vertical): ReadonlySet<FeatureFlag> {

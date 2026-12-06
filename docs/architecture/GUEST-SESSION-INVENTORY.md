@@ -8,7 +8,7 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p13-billing-sync-d5c4`
 | --- | --- | --- |
 | `GuestSession` Prisma modeli | **Yok** | `schema.prisma` — yok |
 | `GuestAccount` / OTP | **Yok** | — |
-| `loyalty` FeatureFlag | **Yok** (rezerve; TELLBOSS notu) | `packages/domain` entitlements |
+| `loyalty` FeatureFlag | **Var** — Premium cafe+hotel | `packages/domain` entitlements |
 | `VenueEvent` append log | **Var** (dilim 2) | `schema.prisma` + `EventsService` |
 | QR bağlamı | **`?sp=<servicePointId>`** query | Guest Menu / Portal / Request / RoomService / Feedback |
 | ServicePoint | `table` \| `counter` \| `room` | Sipariş / istek / oda servisi kilidi |
