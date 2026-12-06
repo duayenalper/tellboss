@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
 import { AuthService } from '../identity/auth.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
+import { EventsService } from '../events/events.service'
 import { OrdersService } from './orders.service'
 import {
   BadRequestException,
@@ -29,7 +30,7 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
 
   beforeAll(async () => {
     await prisma.$connect()
-    orders = new OrdersService(prisma as never, entitlements)
+    orders = new OrdersService(prisma as never, entitlements, new EventsService(prisma as never))
     const auth = new AuthService(prisma as never)
     const ts = Date.now()
 
@@ -83,6 +84,10 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     expect(first.replayed).toBe(false)
     expect(first.order.status).toBe('RECEIVED')
     expect(first.order.version).toBe(1)
+    const createdEvents = await prisma.venueEvent.findMany({
+      where: { venueId, aggregateId: first.order.id, type: 'order.created' },
+    })
+    expect(createdEvents).toHaveLength(1)
 
     const second = await orders.createPublic({
       slug,
@@ -92,6 +97,11 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     })
     expect(second.replayed).toBe(true)
     expect(second.order.id).toBe(first.order.id)
+    expect(
+      await prisma.venueEvent.count({
+        where: { venueId, aggregateId: first.order.id, type: 'order.created' },
+      }),
+    ).toBe(1)
 
     const prep = await orders.transition({
       venueId,
@@ -102,6 +112,11 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     })
     expect(prep.status).toBe('PREPARING')
     expect(prep.version).toBe(2)
+    expect(
+      await prisma.venueEvent.count({
+        where: { venueId, aggregateId: first.order.id, type: 'order.status_changed' },
+      }),
+    ).toBe(1)
 
     await expect(
       orders.transition({

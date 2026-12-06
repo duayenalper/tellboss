@@ -31,8 +31,8 @@ Anonim kimlik: tarayıcıda kalıcı guest cookie **yok**; her ziyaret URL + `sp
 
 | Olay | Domain sabiti | Üretiliyor mu? | Venue bağlı? |
 | --- | --- | --- | --- |
-| `order.created` / status | `VENUE_EVENTS` | Domain adı sabit; henüz `VenueEvent` emit yok | Evet (kaynak: `VenueOrder`) |
-| `request.created` / geçişler | `VENUE_EVENTS` | Domain adı sabit; henüz emit yok | Evet |
+| `order.created` / status | `VENUE_EVENTS` | **Evet** — `OrdersService` create/transition | Evet |
+| `request.created` / geçişler | `VENUE_EVENTS` | **Evet** — `RequestsService` create/transition | Evet |
 | `feedback.received` | `VENUE_EVENTS` | Domain adı sabit; henüz emit yok | Evet |
 | `visit.opened` | `VENUE_EVENTS.VISIT_OPENED` | **Evet** — `POST …/visits` + MenuPage beacon | Evet |
 | `loyalty.*` | — | Hayır | — |

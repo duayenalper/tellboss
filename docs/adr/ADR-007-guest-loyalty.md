@@ -26,7 +26,7 @@
 | 3 | `loyalty` FeatureFlag + Premium matrisi | GEÇ |
 | 4 | GuestAccount e-posta OTP + güvenlik notları | GEÇ |
 
-Post-MVP: puan motoru, `/sadakat` UI, order/request emit → `VenueEvent`.
+Post-MVP: puan motoru, `/sadakat` UI. Order/request → `VenueEvent` emit **yapıldı**. `feedback.received` emit hâlâ sonra.
 
 ## Reddedilenler
 

@@ -6,10 +6,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
-import { canTransitionOrder, type OrderStatus } from '@tellboss/domain'
+import { canTransitionOrder, VENUE_EVENTS, type OrderStatus } from '@tellboss/domain'
 import type { VenueOrderStatus } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
+import { EventsService } from '../events/events.service'
 
 export type CreateOrderItemInput = {
   name: string
@@ -30,6 +31,7 @@ export class OrdersService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
+    @Inject(EventsService) private readonly events: EventsService,
   ) {}
 
   async createPublic(input: CreateOrderInput) {
@@ -105,6 +107,14 @@ export class OrdersService {
           },
         },
         include: { items: { orderBy: { sortOrder: 'asc' } } },
+      })
+      await this.events.append({
+        venueId: venue.id,
+        type: VENUE_EVENTS.ORDER_CREATED,
+        servicePointId: sp.id,
+        aggregateType: 'order',
+        aggregateId: order.id,
+        payload: { status: order.status, itemCount: order.items.length },
       })
       return { order, replayed: false }
     } catch (err) {
@@ -192,10 +202,19 @@ export class OrdersService {
     })
     if (updated.count !== 1) throw new ConflictException('version_conflict')
 
-    return this.prisma.venueOrder.findUniqueOrThrow({
+    const fresh = await this.prisma.venueOrder.findUniqueOrThrow({
       where: { id: order.id },
       include: { items: { orderBy: { sortOrder: 'asc' } } },
     })
+    await this.events.append({
+      venueId: input.venueId,
+      type: VENUE_EVENTS.ORDER_STATUS_CHANGED,
+      servicePointId: fresh.servicePointId,
+      aggregateType: 'order',
+      aggregateId: fresh.id,
+      payload: { from, to: fresh.status, version: fresh.version },
+    })
+    return fresh
   }
 
   /** Cafe kitchen_board or premium hotel room_service staff access. */
