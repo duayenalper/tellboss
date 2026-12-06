@@ -21,6 +21,7 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p15-guest-otp-d5c4`
 | --- | --- |
 | `/m/:slug` | Menü snapshot; opsiyonel `sp` (etiket / garson); **visit beacon** |
 | `/m/:slug/feedback` | Opsiyonel `sp` |
+| `/m/:slug/sadakat` | Premium `loyalty`; e-posta OTP (opsiyonel) |
 | `/m/:slug/portal` | Premium hotel; `sp` room için oda servisi |
 | `/m/:slug/request` | Plus+ hotel; `sp` zorunlu (oda) |
 | `/m/:slug/room-service` | Premium hotel; `sp` room zorunlu |

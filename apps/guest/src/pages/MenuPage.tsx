@@ -120,6 +120,7 @@ export function MenuPage() {
   const features = profile?.features ?? []
   const canCallWaiter = features.includes('call_waiter')
   const canBill = features.includes('bill_request')
+  const canLoyalty = features.includes('loyalty')
   const showTableCalls = Boolean(servicePointId) && (canCallWaiter || canBill)
   const tableBit = profile?.tableLabel
     ? ` · ${profile.tableLabel}`
@@ -260,6 +261,14 @@ export function MenuPage() {
         >
           {t(lang, 'feedback')}
         </Link>
+        {canLoyalty ? (
+          <Link
+            className="guest__link"
+            to={`/m/${encodeURIComponent(slug)}/sadakat${servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''}`}
+          >
+            {t(lang, 'loyalty')}
+          </Link>
+        ) : null}
       </footer>
     </main>
   )
