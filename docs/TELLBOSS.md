@@ -133,7 +133,7 @@ Plan kimlikleri: `standart` | `plus` | `premium`.
 - Departman paneli: ekip kendi kuyruğunu görür ve kapatır.
 - Genel istek/şikayet aynı Request modülünden akar (mail-only’den yükseltilmiş).
 
-**Altyapı modu:** Aynı Guest URL canlı API + WebSocket’e bağlanır. Operator Console açılır.
+**Altyapı modu:** Aynı Guest URL canlı API’ye bağlanır (tahta: SSE + poll; ADR-005). Operator Console açılır.
 
 **CTA dili:** “Plus başvur”.
 
@@ -253,12 +253,12 @@ Marketing (statik, mevcut web) + /menu-araci
 Edge/CDN — Standart menu snapshots + media
         ↓
 Guest PWA — menü / sipariş / istek / portal (/sadakat)
-        ↓ HTTPS + WebSocket
+        ↓ HTTPS (+ SSE tahta / poll fallback)
 Platform API — tenants, catalog, orders, requests, flags, billing, auth, jobs
         ↓
 Operator Console — tahta, kuyruk, vitrin, menü (web→PWA)
         ↓
-PostgreSQL + Object storage (R2) + queue/realtime
+PostgreSQL + Object storage (R2) + jobs/outbox (+ realtime sinyal)
 ```
 
 ### Kiracı modeli
@@ -298,7 +298,7 @@ Premium hotel: `guest_portal`, `room_service`, `full_branding`, `i18n`.
 | Guest / Operator | Vite + React 19 + PWA |
 | API | NestJS 11 |
 | ORM / DB | Prisma + PostgreSQL |
-| Realtime | Nest WebSocket gateway |
+| Realtime | SSE + ~12s poll (MVP); Socket.IO hedef — ADR-005 |
 | Media + Standart yayın | Cloudflare R2 + CDN (`menu.json`) |
 | Jobs / e-posta | BullMQ+Redis veya önce Resend |
 | Abonelik | iyzico (TR) |
@@ -397,7 +397,7 @@ Bu bölüm, gelecekteki AI/insan kararlarının **hangi ilkelere bağlı** veril
 | Nest + Prisma + Postgres | Modül sınırları, ilişkisel kiracı modeli, ekip/TypeScript uyumu. |
 | React/Vite PWA Guest & Operator | Tek FE yığını; tablet tahta native’siz. |
 | R2 + Cloudflare | Ucuz medya + global menü CDN. |
-| WebSocket tahta | Mutfak/kuyruk anlık güncelleme. |
+| SSE + poll tahta | Mutfak/kuyruk güncelleme; Socket.IO sonra (ADR-005). |
 | iyzico web abonelik | TR B2B; IAP %30 yok. |
 | Feature flags | Premium = yeni repo değil, kapı açma. |
 | mobile-app dondur | Erken prototip; Operator web önce. |

@@ -14,7 +14,7 @@ Kullanıcı **“sıradaki adıma geç”** / **“next”** / **“devam”** d
 
 ## Stack (kilit)
 
-TypeScript · pnpm workspace · NestJS 11 + Prisma + PostgreSQL · React 19/Vite PWA (guest, operator) · Cloudflare Pages/R2 · Railway API · Socket.IO · PG transactional outbox · iyzico (billing sonra)
+TypeScript · pnpm workspace · NestJS 11 + Prisma + PostgreSQL · React 19/Vite PWA (guest, operator) · Cloudflare Pages/R2 · Railway API · SSE+poll realtime (Socket.IO hedef, ADR-005) · PG transactional outbox · iyzico (billing sonra)
 
 Kanon: `docs/TELLBOSS.md` · Master plan: `docs/architecture/MASTER-PLAN.md` · Teknik: `docs/ARCHITECTURE.md` · ADR: `docs/adr/`
 

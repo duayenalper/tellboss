@@ -52,5 +52,5 @@ Tek PG + tek API; HA yok. Tatbikat hedefi: yedekten ayağa kalkış bilinçli ol
 
 ## Bilinen sapmalar
 
-- Realtime: P07 **SSE + 12s poll** (ADR-005 Socket.IO henüz yok).
+- Realtime: P07 **SSE + ~12s poll** shipped; Socket.IO = ADR-005 hedef (opsiyonel). Canon/ARCHITECTURE buna hizalı (P14 dilim 2).
 - Billing: `OrgSubscription.billedPlan` feature gate değildir — `/billing/sync`.

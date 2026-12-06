@@ -11,4 +11,4 @@ Operasyon prosedürleri (publish, incident, restore) burada birikir.
 | [pilot-cafe-premium.md](./pilot-cafe-premium.md) | P12 Premium Cafe |
 | [secrets-checklist.md](./secrets-checklist.md) | Deploy |
 
-Sonraki: publish CDN tatbikatı, Socket.IO (ADR-005) ops notu.
+Sonraki: publish CDN tatbikatı; Socket.IO opsiyonel (ADR-005 hedef).
