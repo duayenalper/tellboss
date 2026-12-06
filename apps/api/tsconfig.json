@@ -12,7 +12,8 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
-      "@tellboss/domain": ["../../packages/domain/src/index.ts"]
+      "@tellboss/domain": ["../../packages/domain/src/index.ts"],
+      "@tellboss/menu-core": ["../../packages/menu-core/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts"]

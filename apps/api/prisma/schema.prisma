@@ -60,6 +60,7 @@ model Venue {
   organization Organization      @relation(fields: [organizationId], references: [id])
   plan         PlanAssignment?
   memberships  StaffMembership[]
+  menuVersions MenuVersion[]
 
   @@index([organizationId])
 }
@@ -132,4 +133,44 @@ model StaffInvite {
 
   @@index([email])
   @@index([organizationId])
+}
+
+enum MenuVersionStatus {
+  draft
+  published
+  archived
+}
+
+model MenuVersion {
+  id          String            @id @default(cuid())
+  venueId     String
+  status      MenuVersionStatus @default(draft)
+  revision    Int               @default(1)
+  venueName   String
+  currency    String            @default("TRY")
+  sourceJson  Json
+  createdAt   DateTime          @default(now())
+  publishedAt DateTime?
+
+  venue Venue        @relation(fields: [venueId], references: [id])
+  items MenuItemRow[]
+
+  @@index([venueId, status])
+  @@unique([venueId, revision])
+}
+
+model MenuItemRow {
+  id            String  @id @default(cuid())
+  menuVersionId String
+  category      String
+  subcategory   String?
+  name          String
+  description   String  @default("")
+  priceMinor    Int?
+  available     Boolean @default(true)
+  sortOrder     Int     @default(0)
+
+  menuVersion MenuVersion @relation(fields: [menuVersionId], references: [id], onDelete: Cascade)
+
+  @@index([menuVersionId])
 }

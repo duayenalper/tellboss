@@ -25,6 +25,9 @@ importers:
       '@tellboss/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@tellboss/menu-core':
+        specifier: workspace:*
+        version: link:../../packages/menu-core
       argon2:
         specifier: ^0.41.1
         version: 0.41.1
@@ -68,6 +71,19 @@ importers:
   apps/operator: {}
 
   packages/domain:
+    devDependencies:
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@26.6.11)(lightningcss@1.33.0)
+
+  packages/menu-core:
+    dependencies:
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
     devDependencies:
       typescript:
         specifier: ~5.7.2

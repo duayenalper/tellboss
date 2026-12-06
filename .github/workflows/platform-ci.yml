@@ -46,6 +46,7 @@ jobs:
           cache: pnpm
       - run: pnpm install
       - run: pnpm --filter @tellboss/domain test
+      - run: pnpm --filter @tellboss/menu-core test
       - run: pnpm --filter @tellboss/api prisma:generate
       - run: pnpm --filter @tellboss/api typecheck
       - run: pnpm --filter @tellboss/api test

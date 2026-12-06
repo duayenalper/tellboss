@@ -1,0 +1,36 @@
+{
+  "schema": "tellboss-menu/v1",
+  "exportedAt": "2026-12-06T12:00:00.000Z",
+  "venueName": "Demo Cafe",
+  "currency": "TRY",
+  "source": { "fileName": "demo.pdf", "method": "manual" },
+  "categories": [
+    {
+      "name": "Kahvaltı",
+      "sections": [
+        {
+          "name": "Tabaklar",
+          "items": [
+            {
+              "name": "Serpme",
+              "price": 450,
+              "description": "2 kişilik",
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "İçecekler",
+      "sections": [
+        {
+          "name": null,
+          "items": [
+            { "name": "Filtre kahve", "price": 95.5, "description": "", "available": true }
+          ]
+        }
+      ]
+    }
+  ]
+}
