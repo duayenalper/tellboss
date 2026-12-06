@@ -3,31 +3,37 @@ import { motion, useReducedMotion } from 'framer-motion'
 import './App.css'
 
 const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2000&q=80'
+  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80'
+
+const heroPoints = [
+  'Tek otelden zincir yapılara uygun',
+  'Talebi doğru departmana yönlendirir',
+  'Cevabı aynı kayıtta toplar',
+]
 
 const oldWays = [
   {
     title: 'Talepler kayboluyor',
-    text: 'WhatsApp grupları, resepsiyon notları ve dağınık mailler arasında takip kopuyor.',
+    text: 'WhatsApp grupları ve dağınık notlar arasında takip kopuyor.',
   },
   {
     title: 'Yanlış kişiye gidiyor',
-    text: 'Teknik iş kat hizmetlerine, temizlik işi front desk’e düşüyor; süre uzuyor.',
+    text: 'Teknik iş kat’a, temizlik front desk’e düşüyor; süre uzuyor.',
   },
   {
     title: 'Cevap görünmüyor',
-    text: 'Misafir veya yönetici, talebin ne durumda olduğunu net bilemiyor.',
+    text: 'Misafir veya yönetici talebin durumunu net bilemiyor.',
   },
   {
     title: 'Kayıt güvenilmez',
-    text: 'İşlem geçmişi kişisel sohbetlerde kalıyor; raporlama ve denetim zorlaşıyor.',
+    text: 'İşlem geçmişi kişisel sohbetlerde kalıyor.',
   },
 ]
 
 const newWays = [
   {
     title: 'Tek giriş noktası',
-    text: 'Talepler arayüzden veya kanaldan gelir; hepsi aynı kayıtta toplanır.',
+    text: 'Talepler arayüzden veya kanaldan gelir; hepsi aynı yerde.',
   },
   {
     title: 'Akıllı yönlendirme',
@@ -35,29 +41,38 @@ const newWays = [
   },
   {
     title: 'Cevap döngüsü',
-    text: 'Çalışanın dönüşü sisteme işlenir; talep sahibi güncel durumu görür.',
+    text: 'Çalışanın dönüşü sisteme işlenir; takip kapanır.',
   },
   {
     title: 'İzlenebilir operasyon',
-    text: 'Her adım kayıt altında kalır; otel sahibi süreci net görür.',
+    text: 'Her adım kayıt altında; otel sahibi süreci görür.',
   },
 ]
 
 const steps = [
   {
-    n: '01',
+    n: '1',
     title: 'Talep yazılır',
-    text: 'Misafir veya front desk, arayüzden mesajını bırakır.',
+    text: 'Misafir veya front desk mesajı sisteme bırakır.',
+    icon: '✎',
   },
   {
-    n: '02',
+    n: '2',
     title: 'Doğru kişiye gider',
-    text: 'İçerik analiz edilir; teknik, kat veya ilgili ekibe düşer.',
+    text: 'İçerik analiz edilir; ilgili ekibe düşer.',
+    icon: '↗',
   },
   {
-    n: '03',
+    n: '3',
     title: 'Cevap geri döner',
-    text: 'Çalışanın yanıtı aynı kayda bağlanır ve takip kapanır.',
+    text: 'Yanıt aynı kayda bağlanır ve durum güncellenir.',
+    icon: '↺',
+  },
+  {
+    n: '4',
+    title: 'Takip kapanır',
+    text: 'Operasyon izlenebilir kalır; raporlama kolaylaşır.',
+    icon: '✓',
   },
 ]
 
@@ -65,9 +80,11 @@ const plans = [
   {
     id: 'pilot',
     name: 'Pilot',
-    price: 'Ücretsiz deneme',
+    price: 'Ücretsiz',
     detail: 'Tek otel · temel talep akışı',
     points: ['Talep oluşturma', 'Departman yönlendirme', 'Durum takibi', 'Kurulum desteği'],
+    featured: true,
+    cta: 'Pilot başvur',
   },
   {
     id: 'ops',
@@ -75,33 +92,34 @@ const plans = [
     price: 'Yakında',
     detail: 'Tek otel · kanal + otomasyon',
     points: ['Pilot’daki her şey', 'Mail / WhatsApp köprüsü', 'Otomatik yönlendirme', 'Cevap yakalama'],
-    featured: true,
+    cta: 'Bilgi al',
   },
   {
     id: 'chain',
     name: 'Zincir',
-    price: 'Özel teklif',
+    price: 'Özel',
     detail: 'Çok otelli yapılar',
     points: ['Merkezi yönetim', 'Otel bazlı ekipler', 'Raporlama', 'Öncelikli destek'],
+    cta: 'Teklif iste',
   },
 ]
 
 const faqs = [
   {
     q: 'TellBoss ne işe yarar?',
-    a: 'Oteller için talep ve iletişim yönlendirmesine odaklanır. Menü / sipariş gibi ekler ileride değerlendirilebilir; çekirdek ürün talep otomasyonudur.',
+    a: 'Oteller için talep ve iletişim yönlendirmesine odaklanır. Çekirdek ürün: talebi al, doğru kişiye ilet, cevabı kaydet.',
   },
   {
     q: 'Kimler kullanır?',
-    a: 'Otel sahipleri, front desk ve departman ekipleri. Talebi açan taraf ile çözen taraf aynı sistemde buluşur.',
+    a: 'Otel sahipleri, front desk ve departman ekipleri. Talebi açan ile çözen taraf aynı sistemde buluşur.',
   },
   {
     q: 'WhatsApp ve mail var mı?',
-    a: 'Ürün yol haritasında var. Önce sağlam talep kaydı ve yönlendirme, ardından kanal entegrasyonları.',
+    a: 'Yol haritasında var. Önce sağlam talep kaydı ve yönlendirme, ardından kanal entegrasyonları.',
   },
   {
     q: 'Kurulum ne kadar sürer?',
-    a: 'Pilot için otel bilgisi, departmanlar ve kullanıcılarla hızlı başlanır. Amacımız ilk günden takip edilebilir bir talep akışı kurmak.',
+    a: 'Pilot için otel bilgisi, departmanlar ve kullanıcılarla hızlı başlanır. İlk günden takip edilebilir bir akış hedeflenir.',
   },
 ]
 
@@ -118,10 +136,10 @@ function FadeIn({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 22 }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay }}
+      initial={reduce ? false : { opacity: 0, y: 24, filter: 'blur(6px)' }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
     >
       {children}
     </motion.div>
@@ -131,12 +149,12 @@ function FadeIn({
 export default function App() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [plan, setPlan] = useState('ops')
+  const [plan, setPlan] = useState('pilot')
   const [scrolled, setScrolled] = useState(false)
   const reduce = useReducedMotion()
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 18)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -147,17 +165,22 @@ export default function App() {
       <header className={`nav ${scrolled ? 'nav--solid' : ''}`}>
         <div className="container nav__inner">
           <a className="nav__brand" href="#top" aria-label="TellBoss ana sayfa">
-            TellBoss
+            <span className="nav__mark">TellBoss</span>
+            <span className="nav__tag">Hotel request routing</span>
           </a>
           <nav className="nav__links" aria-label="Ana menü">
             <a href="#karsilastir">Neden</a>
             <a href="#akis">Akış</a>
             <a href="#planlar">Planlar</a>
             <a href="#sss">SSS</a>
+            <a href="#iletisim">İletişim</a>
           </nav>
           <div className="nav__right">
-            <a className="btn btn--ghost nav__cta" href="#iletisim">
-              Pilot başvur
+            <a className="nav__login" href="#iletisim">
+              Giriş
+            </a>
+            <a className="btn btn--nav" href="#iletisim">
+              Ücretsiz dene
             </a>
             <button
               type="button"
@@ -166,7 +189,7 @@ export default function App() {
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((v) => !v)}
             >
-              {menuOpen ? 'Kapat' : 'Menü'}
+              {menuOpen ? '✕' : '☰'}
             </button>
           </div>
         </div>
@@ -195,70 +218,123 @@ export default function App() {
 
       <main id="top">
         <section className="hero">
-          <div className="hero__media" aria-hidden="true">
-            <motion.img
-              src={HERO_IMAGE}
-              alt=""
-              initial={reduce ? false : { scale: 1.08 }}
-              animate={reduce ? undefined : { scale: 1 }}
-              transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-            />
-            <div className="hero__veil" />
+          <div className="container hero__grid">
+            <div className="hero__copy">
+              <motion.span
+                className="hero__badge"
+                initial={reduce ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+              >
+                <i /> Otel talep otomasyonu
+              </motion.span>
+              <motion.h1
+                initial={reduce ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.08 }}
+              >
+                Otelinizin talep akışı bugün hazır, geleceği{' '}
+                <em>TellBoss’ta.</em>
+              </motion.h1>
+              <motion.p
+                className="hero__lead"
+                initial={reduce ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.16 }}
+              >
+                Misafir mesajını alın, doğru çalışana yönlendirin, cevabı tek kayıtta toplayın.
+              </motion.p>
+              <motion.ul
+                className="hero__points"
+                initial={reduce ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.22 }}
+              >
+                {heroPoints.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </motion.ul>
+              <motion.div
+                className="hero__actions"
+                initial={reduce ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.28 }}
+              >
+                <a className="btn btn--dark" href="#iletisim">
+                  Ücretsiz dene <span aria-hidden="true">→</span>
+                </a>
+                <a className="btn btn--light" href="#akis">
+                  Akışı gör
+                </a>
+              </motion.div>
+              <motion.p
+                className="hero__note"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.36 }}
+              >
+                Pilot planıyla başlayın. Kart gerekmez.
+              </motion.p>
+            </div>
+
+            <motion.div
+              className="hero__visual"
+              initial={reduce ? false : { opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.18 }}
+            >
+              <div className="phone" aria-hidden="true">
+                <div className="phone__notch" />
+                <div className="phone__screen">
+                  <div className="phone__hero-img">
+                    <img src={HERO_IMAGE} alt="" />
+                  </div>
+                  <div className="phone__panel">
+                    <p className="phone__label">Açık talepler</p>
+                    <div className="ticket">
+                      <strong>Klima çalışmıyor</strong>
+                      <span>Teknik Servis · OPEN</span>
+                    </div>
+                    <div className="ticket ticket--active">
+                      <strong>Oda 214 temizlik</strong>
+                      <span>Kat Hizmetleri · IN PROGRESS</span>
+                    </div>
+                    <div className="ticket">
+                      <strong>Mini bar eksik</strong>
+                      <span>Front Desk · OPEN</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
 
-          <div className="container hero__content">
-            <motion.p
-              className="hero__brand"
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.05 }}
-            >
-              TellBoss
-            </motion.p>
-            <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.14 }}
-            >
-              Otel taleplerini doğru kişiye, doğru anda ulaştırın.
-            </motion.h1>
-            <motion.p
-              className="hero__lead"
-              initial={reduce ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.24 }}
-            >
-              Misafir mesajını alın, departmana yönlendirin, cevabı tek kayıtta toplayın.
-            </motion.p>
-            <motion.div
-              className="hero__actions"
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.34 }}
-            >
-              <a className="btn btn--primary" href="#iletisim">
-                Pilot için yazın
+          <div className="hero__strip">
+            <div className="container hero__strip-inner">
+              <p>İsterseniz panelden takip edin, isterseniz ileride mail ve WhatsApp köprüsünü açın.</p>
+              <a className="btn btn--strip" href="#planlar">
+                Planları gör
               </a>
-              <a className="btn btn--soft" href="#akis">
-                Nasıl çalışır
-              </a>
-            </motion.div>
+            </div>
           </div>
         </section>
 
         <section className="section compare" id="karsilastir">
           <div className="container">
-            <FadeIn>
-              <p className="section-kicker">Eski yöntem / TellBoss</p>
-              <h2 className="section-title">Dağınık sohbetler yerine izlenebilir operasyon</h2>
+            <FadeIn className="section-head">
+              <p className="section-kicker">Karşılaştırma</p>
+              <h2 className="section-title">Eski yöntem mi, TellBoss mu?</h2>
               <p className="section-lead">
-                Sorunu net koy, çözümü net göster. TellBoss menü değil; otel içi talep akışını düzenler.
+                Dağınık sohbetler yerine izlenebilir bir talep operasyonu.
               </p>
             </FadeIn>
 
             <div className="compare__grid">
-              <FadeIn delay={0.05} className="compare__col">
-                <h3>Eski yöntem</h3>
+              <FadeIn delay={0.05} className="compare-card compare-card--old">
+                <div className="compare-card__badge compare-card__badge--old">Eski yöntem</div>
+                <span className="compare-card__mark compare-card__mark--old" aria-hidden="true">
+                  ✕
+                </span>
                 <ul>
                   {oldWays.map((item) => (
                     <li key={item.title}>
@@ -268,8 +344,11 @@ export default function App() {
                   ))}
                 </ul>
               </FadeIn>
-              <FadeIn delay={0.12} className="compare__col compare__col--new">
-                <h3>TellBoss ile</h3>
+              <FadeIn delay={0.12} className="compare-card compare-card--new">
+                <div className="compare-card__badge compare-card__badge--new">TellBoss ile</div>
+                <span className="compare-card__mark" aria-hidden="true">
+                  ✓
+                </span>
                 <ul>
                   {newWays.map((item) => (
                     <li key={item.title}>
@@ -285,18 +364,23 @@ export default function App() {
 
         <section className="section flow" id="akis">
           <div className="container">
-            <FadeIn>
-              <p className="section-kicker">Üç adım</p>
-              <h2 className="section-title">Talep gelir, yönlenir, kapanır</h2>
+            <FadeIn className="section-head">
+              <p className="section-kicker">Nasıl çalışır</p>
+              <h2 className="section-title">Dört adımda talep akışı</h2>
               <p className="section-lead">
-                Önce sağlam kayıt ve yönlendirme. Sonra mail ve WhatsApp köprüleri aynı döngüye eklenir.
+                Önce kayıt ve yönlendirme. Sonra kanallar aynı döngüye eklenir.
               </p>
             </FadeIn>
 
             <ol className="steps">
               {steps.map((step, i) => (
-                <FadeIn key={step.n} delay={0.06 * i} className="step">
-                  <span className="step__n">{step.n}</span>
+                <FadeIn key={step.n} delay={0.05 * i} className="step">
+                  <span className="step__icon">
+                    <span className="step__glyph" aria-hidden="true">
+                      {step.icon}
+                    </span>
+                    <span className="step__n">{step.n}</span>
+                  </span>
                   <h3>{step.title}</h3>
                   <p>{step.text}</p>
                 </FadeIn>
@@ -307,11 +391,11 @@ export default function App() {
 
         <section className="section plans" id="planlar">
           <div className="container">
-            <FadeIn>
+            <FadeIn className="section-head">
               <p className="section-kicker">Planlar</p>
-              <h2 className="section-title">İşletmenizle birlikte büyüyen başlangıç</h2>
+              <h2 className="section-title">İşletmenizle birlikte büyüyen planlar</h2>
               <p className="section-lead">
-                Şimdilik pilot odaklıyız. İhtiyacınıza göre ileride operasyon ve zincir paketleri açılacak.
+                Tek otelden zincire. Şimdilik pilot ile başlayın; operasyon ve zincir yakında.
               </p>
             </FadeIn>
 
@@ -329,14 +413,15 @@ export default function App() {
                     >
                       <div className="plan__top">
                         <h3>{p.name}</h3>
-                        <p className="plan__price">{p.price}</p>
                         <p className="plan__detail">{p.detail}</p>
+                        <p className="plan__price">{p.price}</p>
                       </div>
                       <ul>
                         {p.points.map((point) => (
                           <li key={point}>{point}</li>
                         ))}
                       </ul>
+                      <span className="plan__cta">{p.cta}</span>
                     </button>
                   </FadeIn>
                 )
@@ -346,11 +431,11 @@ export default function App() {
         </section>
 
         <section className="section faq" id="sss">
-          <div className="container faq__layout">
-            <FadeIn>
+          <div className="container">
+            <FadeIn className="section-head">
               <p className="section-kicker">SSS</p>
-              <h2 className="section-title">Sık sorulanlar</h2>
-              <p className="section-lead">Kısa cevaplar. Detay için pilot başvuruda konuşuruz.</p>
+              <h2 className="section-title">Sıkça sorulan sorular</h2>
+              <p className="section-lead">Aklınıza takılanlar için kısa cevaplar.</p>
             </FadeIn>
 
             <div className="faq__list">
@@ -366,7 +451,9 @@ export default function App() {
                     >
                       <span className="faq__q">
                         {item.q}
-                        <span aria-hidden="true">{open ? '−' : '+'}</span>
+                        <span className="faq__toggle" aria-hidden="true">
+                          {open ? '−' : '+'}
+                        </span>
                       </span>
                       <span className="faq__a" hidden={!open}>
                         {item.a}
@@ -382,22 +469,21 @@ export default function App() {
         <section className="section cta" id="iletisim">
           <div className="container">
             <FadeIn className="cta__panel">
-              <p className="section-kicker">Başlayın</p>
-              <h2 className="section-title">Otelinizde pilot deneyin</h2>
+              <h2 className="section-title">Taleplerinizi bugün düzene alın.</h2>
               <p className="section-lead">
-                Taleplerin nereye gittiğini ve nasıl kapandığını birlikte netleştirelim.
+                Pilot ile başlayın; yönlendirme ve cevap döngüsünü birlikte kurarız.
               </p>
               <div className="cta__actions">
-                <a className="btn btn--primary" href="mailto:hello@tellboss.app?subject=TellBoss%20Pilot">
-                  hello@tellboss.app
+                <a className="btn btn--gold" href="mailto:hello@tellboss.app?subject=TellBoss%20Pilot">
+                  Pilot için yazın
                 </a>
                 <a
-                  className="btn btn--soft"
+                  className="btn btn--ghost-light"
                   href="https://wa.me/905551234567?text=Merhaba%2C%20TellBoss%20pilotu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  WhatsApp ile yazın
+                  WhatsApp
                 </a>
               </div>
             </FadeIn>
@@ -407,8 +493,15 @@ export default function App() {
 
       <footer className="footer">
         <div className="container footer__inner">
-          <span className="footer__brand">TellBoss</span>
-          <span>Otel talep yönlendirme otomasyonu</span>
+          <div>
+            <span className="footer__brand">TellBoss</span>
+            <p>Otel talep yönlendirme otomasyonu</p>
+          </div>
+          <div className="footer__links">
+            <a href="#planlar">Planlar</a>
+            <a href="#sss">SSS</a>
+            <a href="mailto:hello@tellboss.app">hello@tellboss.app</a>
+          </div>
         </div>
       </footer>
     </div>

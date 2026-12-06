@@ -1,23 +1,21 @@
 :root {
-  --ink: #102a33;
-  --ink-deep: #0b1f26;
-  --ink-soft: #1c3d47;
-  --mist: #eef6f4;
-  --mist-dim: #5d7370;
-  --foam: #f7fbfa;
-  --paper: #f3f8f6;
-  --accent: #1f9e8f;
-  --accent-deep: #17786d;
-  --warm: #b8873c;
-  --line: rgba(16, 42, 51, 0.1);
-  --line-strong: rgba(16, 42, 51, 0.16);
-  --shadow: 0 16px 40px rgba(16, 42, 51, 0.08);
-  --radius: 18px;
+  --cream: #fcfbf9;
+  --white: #ffffff;
+  --ink: #25202e;
+  --ink-soft: rgba(37, 32, 46, 0.72);
+  --muted: rgba(37, 32, 46, 0.58);
+  --line: rgba(37, 32, 46, 0.1);
+  --gold: #ebb433;
+  --gold-deep: #d49a1c;
+  --rose: #e8b4b8;
+  --rose-soft: #f8ecee;
+  --radius: 28px;
+  --radius-sm: 16px;
   --font-display: "Syne", sans-serif;
   --font-body: "Figtree", sans-serif;
-  --max: 1120px;
+  --max: 1180px;
   color: var(--ink);
-  background: var(--foam);
+  background: var(--cream);
   font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -37,10 +35,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background:
-    radial-gradient(1000px 520px at 100% -5%, rgba(31, 158, 143, 0.12), transparent 55%),
-    radial-gradient(800px 420px at -5% 15%, rgba(184, 135, 60, 0.08), transparent 50%),
-    linear-gradient(180deg, #eef6f4 0%, #f7fbfa 35%, #f7fbfa 100%);
+  background: var(--cream);
   color: var(--ink);
 }
 
@@ -69,32 +64,37 @@ img {
 }
 
 .section {
-  padding: clamp(4rem, 8vw, 6.5rem) 0;
+  padding: clamp(4.5rem, 9vw, 7rem) 0;
+}
+
+.section-head {
+  text-align: center;
+  max-width: 40rem;
+  margin: 0 auto 2.75rem;
 }
 
 .section-kicker {
-  margin: 0 0 0.75rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
+  margin: 0 0 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent-deep);
-  font-weight: 700;
+  color: var(--gold-deep);
+  font-weight: 800;
 }
 
 .section-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 4vw, 3rem);
-  line-height: 1.1;
+  font-size: clamp(1.7rem, 3.6vw, 2.55rem);
+  line-height: 1.12;
   letter-spacing: -0.03em;
-  max-width: 16ch;
-  color: var(--ink);
+  font-weight: 800;
 }
 
 .section-lead {
-  margin: 1rem 0 0;
-  max-width: 42ch;
-  color: var(--mist-dim);
+  margin: 0.9rem auto 0;
+  color: var(--muted);
   font-size: 1.05rem;
   line-height: 1.6;
+  max-width: 36rem;
 }
