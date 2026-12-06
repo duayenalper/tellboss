@@ -17,7 +17,11 @@ const pricingFaqs = [
   },
   {
     q: 'Premium’da ne açılır?',
-    a: 'Masadan veya kasadan / POS QR ile sipariş, canlı tahta, kod + durum. Başvuru sonrası ücret netleşir.',
+    a: 'Kafe: masa veya kasa QR sipariş + tahta. Otel: Paket 1 oda istekleri + departman kuyruğu; Paket 2 misafir portalı + oda servisi.',
+  },
+  {
+    q: 'Otelde ücretsiz / ücretli ayrımı?',
+    a: 'Ücretsiz: menü aracı + oda QR menü-only + istek maili. Ücretli: oda istek kataloğu; bir üstte oda servisi.',
   },
   {
     q: 'Ödeme TellBoss üzerinden mi?',
@@ -31,12 +35,12 @@ export function Fiyatlandirma() {
       <Seo title="Fiyatlandırma" />
       <PageHero
         eyebrow="Fiyatlandırma"
-        title="Ücretsiz menü, ücretli sipariş"
-        text="Herkes PDF’yi premium dijital menüye çevirebilir. Siparişi masa veya kasa QR ile Premium’da açarsınız — üyelik yok."
+        title="Ücretsiz menü, ücretli operasyon"
+        text="Kafe ve otelde kanca aynı: dijital menü. Kafe Premium’da masa/kasa sipariş; otelde oda istekleri (Paket 1) veya oda servisi portalı (Paket 2)."
         primaryTo="/menu-araci"
         primaryLabel="Ücretsiz menü aracı"
         secondaryTo="/giris"
-        secondaryLabel="Premium sipariş"
+        secondaryLabel="Premium başvur"
       />
 
       <section className="section">
@@ -109,7 +113,7 @@ export function Fiyatlandirma() {
 
       <FinalCta
         title="Önce menüyü dijitale çevirin"
-        text="Ücretsiz araçla başlayın. Sipariş istediğinizde masa veya kasa QR için Premium başvurun."
+        text="Ücretsiz araçla başlayın. Kafe sipariş veya otel oda istekleri / oda servisi için Premium’a geçin."
       />
     </>
   )

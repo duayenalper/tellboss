@@ -184,9 +184,9 @@ export function Home() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Paketler</p>
-            <h2 className="display display-lg">Ücretsiz menü · ücretli sipariş</h2>
+            <h2 className="display display-lg">Ücretsiz menü · ücretli operasyon</h2>
             <p className="lede">
-              Standart’ta herkese açık dijital menü. Premium’da masa veya kasa QR ile sipariş.
+              Standart: menü-only QR. Premium kafe: sipariş. Premium otel: oda istekleri, sonra oda servisi.
             </p>
           </Reveal>
 
@@ -250,11 +250,14 @@ export function Home() {
         <div className="container band__inner">
           <div>
             <p className="eyebrow">Kafe ve otel</p>
-            <h2 className="display display-lg">İşletmenize uygun yüzey</h2>
-            <p className="lede">QR menü, masa siparişi, oda istekleri veya misafir portalı.</p>
+            <h2 className="display display-lg">Aynı kanca, farklı ücretli ürün</h2>
+            <p className="lede">
+              Ücretsiz: dijital menü + menü-only QR. Kafe Premium: masa/kasa sipariş. Otel Premium: oda
+              istekleri, sonra oda servisi.
+            </p>
           </div>
-          <Link className="btn btn--light" to="/cozumler/qr-menu">
-            Çözümleri gör
+          <Link className="btn btn--light" to="/cozumler/oda-istekleri">
+            Otel akışını gör
           </Link>
         </div>
       </section>

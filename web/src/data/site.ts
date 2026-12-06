@@ -13,14 +13,14 @@ export const plans = [
     name: 'Standart',
     priceMonthly: 'Ücretsiz',
     priceYearly: 'Ücretsiz',
-    detail: 'Herkese açık · PDF’yi premium görünümlü dijital menüye çevir',
+    detail: 'Kafe & otel kancası · dijital menü + menü-only QR',
     points: [
       'Menü dijitalleştirici herkese ücretsiz',
       'Premium görünümlü dijital menü (kategori → kart)',
-      'Masa / oda QR ile menü-only yayın',
-      'Sipariş kapalı — misafir yalnızca gezer',
-      'İstek formu → işletme maili',
-      'Tek şablon markalama',
+      'Kafe: masa QR · menü-only',
+      'Otel: oda QR · restoran/spa/bar menü-only',
+      'Basit istek formu → işletme maili',
+      'Sipariş ve oda talebi kapalı',
     ],
     featured: true,
     cta: 'Ücretsiz menüye başla',
@@ -30,36 +30,31 @@ export const plans = [
     name: 'Premium',
     priceMonthly: 'Ücretli',
     priceYearly: 'Ücretli',
-    detail: 'Masadan veya kasadan QR ile sipariş',
+    detail: 'Kafe sipariş · otel oda istekleri / oda servisi',
     points: [
       'Standart’taki her şey',
-      'Masa QR → hesapsız sipariş',
-      'Kasa / POS QR → hızlı sipariş hattı',
-      'Sipariş kodu + durum takibi',
-      'Canlı sipariş tahtası + sold-out',
-      'Günün fırsatı',
-      'Departman routing',
-      'Otel: oda istekleri + (portalda) oda servisi',
-      'Tam markalı misafir arayüzü',
+      'Kafe: masa QR veya kasa/POS QR sipariş',
+      'Sipariş kodu + canlı tahta + sold-out',
+      'Otel Paket 1: oda istek kataloğu + departman kuyruğu',
+      'Otel Paket 2: misafir portalı + oda servisi',
+      'Günün fırsatı · tam markalama',
     ],
     featured: false,
-    cta: 'Premium sipariş aç',
+    cta: 'Premium’a geç',
   },
 ]
 
 export const featureMatrix = [
   { name: 'Menü dijitalleştirici (herkese ücretsiz)', standart: true, premium: true },
   { name: 'Premium görünümlü dijital menü', standart: true, premium: true },
-  { name: 'Menü-only QR (sipariş kapalı)', standart: true, premium: true },
+  { name: 'Masa / oda QR menü-only', standart: true, premium: true },
   { name: 'İstek → işletme maili', standart: true, premium: true },
-  { name: 'Masadan QR sipariş', standart: false, premium: true },
-  { name: 'Kasadan / POS QR sipariş', standart: false, premium: true },
-  { name: 'Sipariş kodu + durum', standart: false, premium: true },
-  { name: 'Canlı sipariş tahtası', standart: false, premium: true },
-  { name: 'Sold-out / günün fırsatı', standart: false, premium: true },
+  { name: 'Masadan / kasadan QR sipariş (kafe)', standart: false, premium: true },
+  { name: 'Sipariş kodu + canlı tahta', standart: false, premium: true },
+  { name: 'Oda istek kataloğu (otel Paket 1)', standart: false, premium: true },
   { name: 'Departman routing + kuyruk', standart: false, premium: true },
-  { name: 'Oda istek kataloğu', standart: false, premium: true },
-  { name: 'Oda servisi (portal)', standart: false, premium: true },
+  { name: 'Misafir portalı + oda servisi (Paket 2)', standart: false, premium: true },
+  { name: 'Sold-out / günün fırsatı', standart: false, premium: true },
   { name: 'Tam markalama', standart: false, premium: true },
 ]
 
@@ -72,13 +67,13 @@ export const plannedFeatures = [
   },
   {
     title: 'QR menü',
-    text: 'Masa veya oda QR ile menü-only yayın. Sipariş kapalı kalır; görünüm premium.',
+    text: 'Kafe masa veya otel oda QR ile menü-only yayın. Sipariş/talep kapalı; görünüm premium.',
     tag: 'Standart',
   },
   {
     title: 'Masadan / kasadan sipariş',
-    text: 'Premium’da masa QR veya kasa/POS QR ile hesapsız sipariş; tahsilat sizde.',
-    tag: 'Premium',
+    text: 'Kafe Premium: masa QR veya kasa/POS QR ile hesapsız sipariş; tahsilat sizde.',
+    tag: 'Premium · Kafe',
   },
   {
     title: 'Sipariş kodu + QR',
@@ -97,13 +92,13 @@ export const plannedFeatures = [
   },
   {
     title: 'Oda istek kataloğu',
-    text: 'Housekeeping, teknik, amenity, resepsiyon kısayolları — otel Paket 1.',
+    text: 'Ücretli otel ürünü (Paket 1): housekeeping, teknik, amenity → departman kuyruğu.',
     tag: 'Premium · Otel',
   },
   {
     title: 'Oda servisi',
-    text: 'Foto menü, sold-out, mutfak tahtası — otel Misafir Portalı.',
-    tag: 'Premium · Portal',
+    text: 'Ücretli otel ürünü (Paket 2): misafir portalında foto menü + sipariş kodu + tahta.',
+    tag: 'Premium · Otel',
   },
   {
     title: 'Günün fırsatı',
@@ -124,10 +119,10 @@ export const serviceCatalog = [
   { id: 'call-waiter', label: 'Garson çağır / hesap iste', group: 'Kafe & ortak' },
   { id: 'guest-request', label: 'İstek / şikayet formu (mail)', group: 'Kafe & ortak' },
   { id: 'dept-routing', label: 'Departman yönlendirme', group: 'Kafe & ortak' },
-  { id: 'room-qr', label: 'Oda QR', group: 'Otel' },
-  { id: 'room-requests', label: 'Oda istek kataloğu', group: 'Otel' },
+  { id: 'room-qr', label: 'Oda QR (menü-only)', group: 'Otel' },
+  { id: 'room-requests', label: 'Oda istek kataloğu (Paket 1)', group: 'Otel' },
   { id: 'housekeeping', label: 'Housekeeping zamanlama / DND', group: 'Otel' },
-  { id: 'room-service', label: 'Oda servisi menüsü', group: 'Otel' },
+  { id: 'room-service', label: 'Oda servisi / misafir portalı (Paket 2)', group: 'Otel' },
   { id: 'branding', label: 'Tam markalı misafir arayüzü', group: 'Marka' },
   { id: 'i18n', label: 'TR + EN misafir metinleri', group: 'Marka' },
 ]
@@ -136,9 +131,10 @@ export const solutions = [
   {
     slug: 'qr-menu',
     title: 'QR menü',
-    eyebrow: 'Kafe · Ücretsiz',
-    summary: 'PDF’yi premium dijital menüye çevir; masa QR ile yayınla. Sipariş kapalı.',
-    hero: 'Önce menüyü güzelleştir — siparişi sonra aç.',
+    eyebrow: 'Kafe & otel · Ücretsiz',
+    summary:
+      'PDF’yi premium dijital menüye çevir; masa veya oda QR ile menü-only yayınla. Sipariş ve oda talebi kapalı.',
+    hero: 'Önce menüyü güzelleştir — operasyonu sonra aç.',
   },
   {
     slug: 'masa-siparis',
@@ -150,22 +146,23 @@ export const solutions = [
   {
     slug: 'oda-istekleri',
     title: 'Oda istekleri',
-    eyebrow: 'Otel · Paket 1',
-    summary: 'Oda QR, istek kataloğu, departman paneli. Oda servisi yok.',
+    eyebrow: 'Otel · Premium Paket 1',
+    summary:
+      'Ücretli otel ürünü: oda QR → istek kataloğu → departman kuyruğu. Ücretsiz katmanda yalnızca menü-only vardır.',
     hero: 'Odadaki istek doğru ekibe, durum görünür.',
   },
   {
     slug: 'misafir-portali',
     title: 'Misafir portalı',
-    eyebrow: 'Otel · Paket 2',
-    summary: 'Oda istekleri + oda servisi menüsü ve sipariş kodu.',
+    eyebrow: 'Otel · Premium Paket 2',
+    summary: 'Paket 1 + oda servisi menüsü, sipariş kodu ve mutfak tahtası.',
     hero: 'Tek portal: istek ve oda servisi.',
   },
   {
     slug: 'departman-paneli',
     title: 'Departman paneli',
-    eyebrow: 'Operasyon',
-    summary: 'İstek ve şikayet kuyruğu: açık → işlemde → çözüldü.',
+    eyebrow: 'Otel · Premium',
+    summary: 'İstek ve şikayet kuyruğu: açık → işlemde → çözüldü. Oda istekleriyle birlikte gelir.',
     hero: 'Ekip kendi kuyruğunu görür ve kapatır.',
   },
 ]
@@ -173,7 +170,7 @@ export const solutions = [
 export const socialProofDemo = [
   {
     venue: 'Sahil Butik Otel',
-    quote: 'Oda istekleri WhatsApp’tan çıktı; kat ekibi kendi listesini görüyor.',
+    quote: 'Önce oda QR ile restoran menüsünü ücretsiz yayınladık; istek kuyruğunu Premium’da açtık.',
     role: 'İşletme sahibi · örnek',
   },
   {
@@ -183,7 +180,7 @@ export const socialProofDemo = [
   },
   {
     venue: 'Ada Pansiyon',
-    quote: 'Misafir hesap açmadan havlu ve klima isteğini bıraktı.',
+    quote: 'Ücretsiz menüyle başladık; havlu ve klima istekleri departman paneline düşüyor.',
     role: 'Resepsiyon · örnek',
   },
 ]
@@ -222,11 +219,11 @@ export const blogPosts = [
 export const changelog = [
   {
     date: '2026-12-06',
-    title: 'Ücretsiz menü · ücretli sipariş',
+    title: 'Ücretsiz menü · ücretli operasyon',
     items: [
-      'Menü dijitalleştirici herkese ücretsiz konumlandı',
-      'Standart = premium görünümlü menü-only QR',
-      'Premium = masa veya kasa/POS QR sipariş',
+      'Kafe & otel: ücretsiz dijital menü + menü-only QR',
+      'Kafe Premium: masa / kasa QR sipariş',
+      'Otel Premium: Paket 1 oda istekleri · Paket 2 oda servisi',
     ],
   },
   {
@@ -269,7 +266,11 @@ export const homeFaqs = [
   },
   {
     q: 'Standart ile Premium farkı nedir?',
-    a: 'Standart: ücretsiz dijital menü + menü-only QR. Premium: masa veya kasa/POS QR ile sipariş, tahta, kuyruk.',
+    a: 'Standart: ücretsiz dijital menü + menü-only QR. Kafe Premium: masa/kasa sipariş. Otel Premium: oda istekleri (Paket 1) veya misafir portalı + oda servisi (Paket 2).',
+  },
+  {
+    q: 'Otelde ücretsiz / ücretli ne?',
+    a: 'Ücretsiz: menü dijitalleştirici + oda QR menü-only + istek maili. Ücretli: oda istek kataloğu + departman kuyruğu; bir üstte oda servisi portalı.',
   },
   {
     q: 'Menümü nasıl ileteyim?',

@@ -22,22 +22,22 @@ const content: Record<
     stats: [
       { value: 'QR', label: 'masa / oda token' },
       { value: '0', label: 'uygulama indirme' },
-      { value: 'Standart', label: 'pakette açık' },
+      { value: 'Ücretsiz', label: 'kafe & otel kancası' },
     ],
-    why: 'Menüyü cebine koy, siparişi sonra aç',
+    why: 'Önce menüyü yayınla, operasyonu sonra aç',
     whyBody:
-      'Standart paketin omurgası dijital menüdür. Sipariş kapalı kalabilir; misafir yalnızca menüyü görür. Token tahmin edilemez — URL’de düz masa numarası yok.',
+      'Herkese ücretsiz kanca: PDF’yi premium dijital menüye çevirin; kafe masa veya otel oda QR ile menü-only yayınlayın. Sipariş ve oda talebi bu katmanda kapalıdır.',
     steps: [
-      { title: 'QR bas', text: 'Her masa veya oda için sunucuda üretilmiş token.' },
-      { title: 'Misafir tarar', text: 'Mobil web açılır; hesap yok.' },
-      { title: 'Menü okunur', text: 'Kategori ve fiyatlar; markalama pakete göre.' },
-      { title: 'Sipariş sonra', text: 'Premium’da aynı yüzeyden sipariş açılır.' },
+      { title: 'Menüyü çevir', text: 'PDF → kategori / kart dijital menü (ücretsiz araç).' },
+      { title: 'QR bas', text: 'Masa veya oda için token’lı QR.' },
+      { title: 'Misafir tarar', text: 'Mobil web; hesap yok; yalnızca menü.' },
+      { title: 'Sonra yükselt', text: 'Kafe sipariş veya otel istek/portal Premium’da.' },
     ],
-    scopeDo: ['Dijital menü', 'Masa / oda QR', 'Menü-only mod'],
-    scopeDont: ['Ödeme alma', 'Stok muhasebesi', 'Native guest app'],
+    scopeDo: ['Dijital menü', 'Masa / oda QR', 'Menü-only mod', 'İstek → mail'],
+    scopeDont: ['Masadan sipariş', 'Oda istek kuyruğu', 'Oda servisi', 'Ödeme gateway'],
     faqs: [
-      { q: 'Sipariş zorunlu mu?', a: 'Hayır. Standart’ta sipariş kapalı kalabilir.' },
-      { q: 'Uygulama indirilir mi?', a: 'Hayır. Misafir PWA / mobil web.' },
+      { q: 'Otelde ücretsiz ne var?', a: 'Menü dijitalleştirici + oda QR menü-only + istek maili.' },
+      { q: 'Sipariş / oda talebi?', a: 'Premium’da açılır — kafe sipariş veya otel Paket 1/2.' },
     ],
   },
   'masa-siparis': {
@@ -64,35 +64,35 @@ const content: Record<
   },
   'oda-istekleri': {
     stats: [
-      { value: 'Oda', label: 'token ile otomatik' },
+      { value: 'Ücretli', label: 'otel Paket 1' },
       { value: 'Katalog', label: 'aç/kapa tipler' },
-      { value: 'Yok', label: 'oda servisi (Paket 1)' },
+      { value: 'Yok', label: 'oda servisi' },
     ],
-    why: 'Odadaki istek doğru ekibe',
+    why: 'Ücretsiz menüden sonra otelin ücretli ürünü',
     whyBody:
-      'Otel Paket 1: housekeeping, teknik, amenity, resepsiyon kısayolları. Departman paneli OPEN → IN_PROGRESS → RESOLVED. Oda servisi ve sipariş QR bu pakette yok.',
+      'Ücretsiz katmanda yalnızca oda QR menü-only vardır. Paket 1 ücretlidir: housekeeping, teknik, amenity, resepsiyon → departman kuyruğu (OPEN → IN_PROGRESS → RESOLVED). Oda servisi yok.',
     steps: [
-      { title: 'Oda QR', text: 'Token oda numarasını taşır.' },
-      { title: 'Katalog', text: 'Misafir tip seçer; spam koruması.' },
+      { title: 'Menü ile başla', text: 'Ücretsiz oda QR menü-only (Standart).' },
+      { title: 'Katalog aç', text: 'Premium Paket 1: istek tiplerini seç.' },
       { title: 'Departman', text: 'İstek ilgili kuyruğa düşer.' },
       { title: 'Durum', text: 'Misafir görünür döngüyü takip eder.' },
     ],
-    scopeDo: ['Oda istekleri', 'Departman paneli', 'Anonim + opsiyonel iletişim'],
-    scopeDont: ['Oda servisi menüsü', 'PMS', 'Ödeme gateway'],
+    scopeDo: ['Oda istek kataloğu', 'Departman paneli', 'Anonim + opsiyonel iletişim'],
+    scopeDont: ['Oda servisi menüsü', 'PMS', 'Ödeme gateway', 'Ücretsiz kuyruk'],
     faqs: [
-      { q: 'Oda servisi var mı?', a: 'Paket 1’de yok. Misafir Portalı’nda var.' },
-      { q: 'Dil?', a: 'Misafir yüzeyi TR + EN minimum.' },
+      { q: 'Ücretsiz otel ürünü nedir?', a: 'Menü dijitalleştirici + oda QR menü-only + istek maili.' },
+      { q: 'Oda servisi var mı?', a: 'Paket 1’de yok. Misafir Portalı (Paket 2) ile gelir.' },
     ],
   },
   'misafir-portali': {
     stats: [
+      { value: 'Paket 2', label: 'ücretli otel' },
       { value: 'İstek', label: '+ oda servisi' },
-      { value: 'Etiket', label: 'odaya yazdır / teslimatta' },
-      { value: 'Menü', label: 'ortak motor' },
+      { value: 'Etiket', label: 'odaya / teslimatta' },
     ],
     why: 'Tek portal: istek ve oda servisi',
     whyBody:
-      'Otel Paket 2: Oda İstekleri’nin tümü + foto menü, sold-out, mutfak tahtası. Tahsilat etiketi charge_to_room veya pay_on_delivery — platform tahsil etmez.',
+      'Otelin üst ücretli ürünü (Paket 2): Paket 1’in tümü + foto menü, sold-out, mutfak tahtası. Tahsilat etiketi charge_to_room veya pay_on_delivery — platform tahsil etmez.',
     steps: [
       { title: 'Portal aç', text: 'Oda token ile markalı yüzey.' },
       { title: 'İstek veya menü', text: 'Katalog veya oda servisi siparişi.' },
@@ -102,19 +102,19 @@ const content: Record<
     scopeDo: ['Oda servisi', 'İstek kataloğu', 'Markalı portal', 'Günün fırsatı'],
     scopeDont: ['Kart ödemesi', 'PMS entegrasyonu', 'Sadakat CRM'],
     faqs: [
-      { q: 'Lobi masası ile aynı menü?', a: 'Evet — ortak menü motoru paylaşılabilir.' },
+      { q: 'Ücretsiz menü ile ilişki?', a: 'Aynı menü motoru; ücretsizde sipariş kapalı, Paket 2’de oda servisi açılır.' },
       { q: 'Self-serve zorunlu mu?', a: 'Hayır; front desk de aynı modeli kullanabilir.' },
     ],
   },
   'departman-paneli': {
     stats: [
+      { value: 'Premium', label: 'otel operasyonu' },
       { value: 'Kuyruk', label: 'departman bazlı' },
       { value: 'Durum', label: 'üç adım' },
-      { value: 'Uyarı', label: 'yeni kayıt' },
     ],
     why: 'Ekip kendi işini görsün',
     whyBody:
-      'İstek ve şikayetler ilgili departmana düşer. Personel üstlenir, ilerletir, kapatır. Büyük yazı, tek dokunuş — tablet / masaüstü panel.',
+      'Oda istekleri (Paket 1+) ile birlikte gelir. İstekler ilgili departmana düşer; personel üstlenir, ilerletir, kapatır. Ücretsiz Standart’ta yalnızca mail isteği vardır.',
     steps: [
       { title: 'Liste', text: 'Açık istekler departmana göre.' },
       { title: 'Üstlen', text: 'İşlemde işaretle.' },
@@ -122,7 +122,7 @@ const content: Record<
       { title: 'Kapat', text: 'Çözüldü — geçmiş kalır.' },
     ],
     scopeDo: ['Departman kuyruğu', 'Durum geçişleri', 'Uyarı'],
-    scopeDont: ['Vardiya planlama', 'Bordro', 'Stok'],
+    scopeDont: ['Vardiya planlama', 'Bordro', 'Stok', 'Ücretsiz panel'],
     faqs: [
       { q: 'Kim giriş yapar?', a: 'Sadece personel paneli. Misafir hesap açmaz.' },
       { q: 'Şimdilik başvuru?', a: 'Üyeliksiz form ile bize mail atın; kurulumu birlikte açarız.' },
@@ -153,10 +153,10 @@ export function SolutionPage() {
         eyebrow={meta.eyebrow}
         title={meta.hero}
         text={meta.summary}
-        primaryTo="/kayit"
-        primaryLabel="Ücretsiz başvur"
-        secondaryTo="/demo"
-        secondaryLabel="Demo"
+        primaryTo={slug === 'qr-menu' ? '/menu-araci' : '/kayit'}
+        primaryLabel={slug === 'qr-menu' ? 'Ücretsiz menü aracı' : 'Premium başvur'}
+        secondaryTo="/fiyatlandirma"
+        secondaryLabel="Paketler"
       />
 
       <section className="section section--tight">

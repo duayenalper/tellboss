@@ -20,11 +20,11 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
     () => new Set(serviceCatalog.map((s) => s.id)),
   )
 
-  const title = pkg === 'standart' ? 'Ücretsiz dijital menü başvurusu' : 'Premium sipariş başvurusu'
+  const title = pkg === 'standart' ? 'Ücretsiz dijital menü başvurusu' : 'Premium operasyon başvurusu'
   const lede =
     pkg === 'standart'
-      ? 'Üye olmadan ilerleriz. Menü aracında PDF’yi premium menüye çevirin, indirip mailinize ekleyin — yayınlamayı biz tamamlarız.'
-      : 'Masadan veya kasadan QR sipariş için başvurun. Menü dosyanız varsa ekleyin; hizmet seçiminiz teklifi şekillendirir.'
+      ? 'Kafe veya otel: PDF’yi premium menüye çevirin, masa/oda QR menü-only yayınlayın. İndirip mailinize ekleyin — yayınlamayı biz tamamlarız.'
+      : 'Kafe: masa/kasa sipariş. Otel: oda istekleri (Paket 1) veya misafir portalı + oda servisi (Paket 2). Menü dosyanız varsa ekleyin.'
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof serviceCatalog>()
