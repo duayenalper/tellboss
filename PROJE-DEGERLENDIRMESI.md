@@ -1,15 +1,13 @@
 # tellboss — Proje değerlendirmesi
 
-25 Kasım 2026 · Varsayılan dal: main. İncelenen commit: 7486589. Bu not çalıştırma, canlı yayın veya ürün kabul testi sonucu değildir.
+Güncel sistem yapısı: [`docs/SYSTEM.md`](docs/SYSTEM.md).
 
-## Gidişat ve dosyalar
+## Bugün
 
-`backend/src/complaints/`, `backend/src/departments/`, `backend/prisma/schema.prisma` ve `mobile-app/` şikâyet/talep yönlendirme prototipinin omurgası. API test dosyaları var; görülen geçmiş tek başlangıç commit’iyle sınırlı.
+- **web/** — Pazarlama + üç paket (Standart / Plus / Premium) + menü dijitalleştirici. Ürün dili `productCopy` ile sabit.
+- **backend/** — Nest + Prisma: otel departman / talep (Complaint) omurgası. Plus otel kuyruğunun çekirdeği.
+- **mobile-app/** — Expo şikâyet prototipi; patron paneli önceliği web/PWA.
 
-## Bugünkü değer
+## Vizyon (kilitli)
 
-Departmana talep yönlendirmeyi standartlaştırabilecek iş uygulaması prototipi. Kullanıcıların talebinin nereye gittiğini bilmesi ve işlem kaydının güvenilirliği ürün değerini belirler.
-
-## Gelecek vizyonu ve ilk adım
-
-Küçük pilot için talep açma, ilgili departmana atama ve durum bildiriminin tamamını test edin. Pilot öncesi roller, ek dosya saklama ve kullanıcı bilgilendirmesi için açık kurallar yazın.
+Ücretsiz = statik menü-only QR. Ücretli = aynı misafir web + canlı API. Misafir app yok. Tahsilat işletmede. TellBoss aboneliği siteden.
