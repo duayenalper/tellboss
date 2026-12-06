@@ -129,15 +129,23 @@ export async function fetchPublicDeal(slug: string): Promise<PublicDeal | null> 
   return data.deal
 }
 
-export async function fetchVenueCapabilities(slug: string): Promise<{
+export type VenueCapabilities = {
+  slug: string
+  name: string
+  vertical: string
+  plan: string
   features: string[]
-} | null> {
+}
+
+export async function fetchVenueCapabilities(
+  slug: string,
+): Promise<VenueCapabilities | null> {
   const res = await fetch(
     `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/capabilities`,
     { cache: 'no-cache' },
   )
   if (!res.ok) return null
-  return (await res.json()) as { features: string[] }
+  return (await res.json()) as VenueCapabilities
 }
 
 export type VenueProfile = {

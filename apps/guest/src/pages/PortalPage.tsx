@@ -1,37 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-
-type Capabilities = {
-  slug: string
-  name: string
-  vertical: string
-  plan: string
-  features: string[]
-}
-
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
+import { fetchVenueCapabilities, type VenueCapabilities } from '../lib/api'
 
 export function PortalPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
   const sp = params.get('sp')
   const qs = sp ? `?sp=${encodeURIComponent(sp)}` : ''
-  const [caps, setCaps] = useState<Capabilities | null>(null)
+  const [caps, setCaps] = useState<VenueCapabilities | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/capabilities`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(res.status === 404 ? 'not_found' : 'load_failed')
-        return (await res.json()) as Capabilities
-      })
-      .then((data) => {
-        if (!cancelled) setCaps(data)
-      })
-      .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'load_failed')
-      })
+    void fetchVenueCapabilities(slug).then((data) => {
+      if (cancelled) return
+      if (!data) {
+        setError('not_found')
+        return
+      }
+      setCaps(data)
+    })
     return () => {
       cancelled = true
     }

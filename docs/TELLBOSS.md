@@ -279,7 +279,13 @@ PostgreSQL + Object storage (R2) + queue/realtime
 | Loyalty | Membership, Stamp/Points, Reward | Sonra |
 
 ### Feature flag örnekleri
-`menu_only`, `ordering`, `kitchen_board`, `room_requests`, `guest_portal`, `room_service`, `vitrine`, `i18n`, `loyalty` — `venue.plan` üzerinden çözülür.
+Kaynak: `packages/domain` `FeatureFlag`.  
+Standart: `menu`, `email_feedback`.  
+Plus cafe: `ordering`, `kitchen_board`, `request_queue`.  
+Plus hotel: `room_requests`, `request_queue`, `department_queue`.  
+Premium cafe: `sold_out`, `deal`, `call_waiter`, `bill_request`, `season_menu`, `table_labels`, `full_branding`, `i18n`.  
+Premium hotel: `guest_portal`, `room_service`, `full_branding`, `i18n`.  
+(`loyalty` P15 / ayrı ADR — henüz flag değil.)
 
 ---
 

@@ -6,17 +6,17 @@
 | **Durum** | `ready` |
 | **Branch** | `cursor/hotel-requests-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P12` GEÇ (R4-PREMIUM kod) |
+| **Önceki tamamlanan** | `P12` GEÇ (`6951d6f` CI) · R4-PREMIUM kod |
 | **Sonraki paket** | `P14` |
 
 ## Şimdi ne yapılıyor?
 
-P12 kod kapısı kapandı. P13 B2B abonelik hazır.
+P12 kapandı (CI yeşil). P13 B2B abonelik hazır. Aynı branch’te ikinci ajan bırakmasın.
 
 ## Sıradaki somut adım
 
-1. CI yeşil → P12 dilim 5 teyidi
-2. P13 dilim 1: operatör plan atama / abonelik kaydı
+1. P13 dilim 1: operatör plan atama / abonelik kaydı
+2. Feature flag senkron doğrulama (plan ↔ entitlements)
 
 ## Kısa komut
 
