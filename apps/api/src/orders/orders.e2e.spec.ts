@@ -6,6 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import { AuthService } from '../identity/auth.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { EventsService } from '../events/events.service'
+import { ConsoleMailTransport } from '../feedback/mail'
+import { LoyaltyService } from '../loyalty/loyalty.service'
 import { OrdersService } from './orders.service'
 import {
   BadRequestException,
@@ -30,7 +32,13 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
 
   beforeAll(async () => {
     await prisma.$connect()
-    orders = new OrdersService(prisma as never, entitlements, new EventsService(prisma as never))
+    const events = new EventsService(prisma as never)
+    const loyalty = new LoyaltyService(
+      prisma as never,
+      entitlements,
+      new ConsoleMailTransport(),
+    )
+    orders = new OrdersService(prisma as never, entitlements, events, loyalty)
     const auth = new AuthService(prisma as never)
     const ts = Date.now()
 

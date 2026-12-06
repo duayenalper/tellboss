@@ -15,6 +15,11 @@ export {
   VENUE_EVENT_TYPES,
 } from './venue-events'
 export type { VenueEventType } from './venue-events'
+export {
+  LOYALTY_LEDGER_REASONS,
+  LOYALTY_REWARDS,
+} from './loyalty-rewards'
+export type { LoyaltyLedgerReason } from './loyalty-rewards'
 
 import type { OrderStatus, RequestStatus } from './types'
 

@@ -64,6 +64,11 @@ export class LoyaltyController {
     return this.loyalty.me(slug, guestToken(req))
   }
 
+  @Post('check-in')
+  async checkIn(@Param('slug') slug: string, @Req() req: Request) {
+    return this.loyalty.checkIn(slug, guestToken(req))
+  }
+
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.loyalty.logout(guestToken(req))

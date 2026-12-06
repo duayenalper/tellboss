@@ -26,7 +26,7 @@
 | 3 | `loyalty` FeatureFlag + Premium matrisi | GEÇ |
 | 4 | GuestAccount e-posta OTP + güvenlik notları | GEÇ |
 
-Post-MVP: puan motoru. Order/request emit + `/m/:slug/sadakat` OTP UI **yapıldı**. `feedback.received` emit hâlâ sonra.
+Post-MVP: Order/request/feedback emit + `/sadakat` UI + **puan/damga stub** yapıldı. Tam CRM / saha R1–R5 onayı sonra.
 
 ## Reddedilenler
 

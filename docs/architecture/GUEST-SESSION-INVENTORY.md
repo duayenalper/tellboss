@@ -7,7 +7,8 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p15-guest-otp-d5c4`
 | Kavram | Durum | Kanıt |
 | --- | --- | --- |
 | `GuestSession` Prisma modeli | **Yok** | `schema.prisma` — yok |
-| `GuestAccount` / OTP | **Var** (e-posta OTP, dilim 4) | `GuestAccount` + `GuestOtpChallenge` + `tb_guest` |
+| `GuestAccount` / OTP | **Var** (e-posta OTP + puan stub) | `GuestAccount` + ledger + `tb_guest` |
+| Puan / damga | **Stub** | welcome + daily check-in + order COMPLETED |
 | `loyalty` FeatureFlag | **Var** — Premium cafe+hotel | `packages/domain` entitlements |
 | `VenueEvent` append log | **Var** (dilim 2) | `schema.prisma` + `EventsService` |
 | QR bağlamı | **`?sp=<servicePointId>`** query | Guest Menu / Portal / Request / RoomService / Feedback |
@@ -34,7 +35,7 @@ Anonim kimlik: tarayıcıda kalıcı guest cookie **yok**; her ziyaret URL + `sp
 | --- | --- | --- | --- |
 | `order.created` / status | `VENUE_EVENTS` | **Evet** — `OrdersService` create/transition | Evet |
 | `request.created` / geçişler | `VENUE_EVENTS` | **Evet** — `RequestsService` create/transition | Evet |
-| `feedback.received` | `VENUE_EVENTS` | Domain adı sabit; henüz emit yok | Evet |
+| `feedback.received` | `VENUE_EVENTS` | **Evet** — `FeedbackService.submitPublic` | Evet |
 | `visit.opened` | `VENUE_EVENTS.VISIT_OPENED` | **Evet** — `POST …/visits` + MenuPage beacon | Evet |
 | `loyalty.*` | — | Hayır | — |
 

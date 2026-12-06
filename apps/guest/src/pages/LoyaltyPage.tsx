@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
+  checkInLoyalty,
   fetchLoyaltyMe,
   fetchVenueCapabilities,
   logoutLoyalty,
   requestLoyaltyOtp,
   verifyLoyaltyOtp,
+  type LoyaltyAccount,
 } from '../lib/api'
 
 type Step = 'loading' | 'unavailable' | 'email' | 'code' | 'signed_in'
@@ -20,7 +22,8 @@ export function LoyaltyPage() {
   const [venueName, setVenueName] = useState('')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
-  const [accountEmail, setAccountEmail] = useState<string | null>(null)
+  const [account, setAccount] = useState<LoyaltyAccount | null>(null)
+  const [checkInMsg, setCheckInMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -42,7 +45,7 @@ export function LoyaltyPage() {
         const me = await fetchLoyaltyMe(slug)
         if (cancelled) return
         if (me?.authenticated) {
-          setAccountEmail(me.account.email)
+          setAccount(me.account)
           setStep('signed_in')
         } else {
           setStep('email')
@@ -76,8 +79,25 @@ export function LoyaltyPage() {
     setError(null)
     try {
       const result = await verifyLoyaltyOtp(slug, email, code)
-      setAccountEmail(result.account.email)
+      setAccount(result.account)
       setStep('signed_in')
+    } catch (err) {
+      setError(mapError(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onCheckIn() {
+    setBusy(true)
+    setCheckInMsg(null)
+    setError(null)
+    try {
+      const result = await checkInLoyalty(slug)
+      setAccount(result.account)
+      setCheckInMsg(
+        result.credited ? 'Bugünkü damga eklendi.' : 'Bugün zaten damga aldınız.',
+      )
     } catch (err) {
       setError(mapError(err))
     } finally {
@@ -88,8 +108,9 @@ export function LoyaltyPage() {
   async function onLogout() {
     setBusy(true)
     await logoutLoyalty(slug)
-    setAccountEmail(null)
+    setAccount(null)
     setCode('')
+    setCheckInMsg(null)
     setStep('email')
     setBusy(false)
   }
@@ -118,7 +139,7 @@ export function LoyaltyPage() {
     )
   }
 
-  if (step === 'signed_in') {
+  if (step === 'signed_in' && account) {
     return (
       <main className="guest">
         <header className="guest__hero">
@@ -127,17 +148,38 @@ export function LoyaltyPage() {
           <p className="guest__sub">{venueName} · bağlı hesap</p>
         </header>
         <div className="guest-loyalty">
-          <p className="guest-loyalty__email">{accountEmail}</p>
+          <p className="guest-loyalty__email">{account.email}</p>
+          <div className="guest-loyalty__balances" aria-label="Bakiye">
+            <p>
+              <span className="guest-loyalty__label">Damga</span>
+              <strong>{account.stampsBalance}</strong>
+            </p>
+            <p>
+              <span className="guest-loyalty__label">Puan</span>
+              <strong>{account.pointsBalance}</strong>
+            </p>
+          </div>
           <p className="guest__hint">
-            Sipariş ve istek için giriş zorunlu değil. Puan/damga yakında.
+            Hoş geldin damgası + günlük check-in. Bağlı sipariş tamamlanınca +1 damga / +10
+            puan. Sipariş için giriş zorunlu değil.
           </p>
+          {checkInMsg ? <p className="guest-calls__msg">{checkInMsg}</p> : null}
+          {error ? <p className="guest-form__error">{error}</p> : null}
           <button
             type="button"
             className="guest-form__submit"
             disabled={busy}
+            onClick={() => void onCheckIn()}
+          >
+            {busy ? 'İşleniyor…' : 'Bugün check-in'}
+          </button>
+          <button
+            type="button"
+            className="guest-calls__btn"
+            disabled={busy}
             onClick={() => void onLogout()}
           >
-            {busy ? 'Çıkılıyor…' : 'Çıkış yap'}
+            Çıkış yap
           </button>
           <p className="guest__hint">
             <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${menuQs}`}>
@@ -242,5 +284,6 @@ function mapError(err: unknown): string {
   if (code === 'otp_expired' || code === 'otp_not_found') return 'Kod süresi doldu. Yeniden isteyin.'
   if (code === 'invalid_email') return 'Geçerli bir e-posta girin.'
   if (code === 'feature_not_entitled') return 'Sadakat bu planda açık değil.'
+  if (code === 'unauthenticated') return 'Oturum gerekli. Tekrar giriş yapın.'
   return 'İşlem başarısız. Lütfen tekrar deneyin.'
 }
