@@ -10,6 +10,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "seed:founder": "tsx src/scripts/seed-founder.ts",
+    "seed:pilot-cafe": "tsx src/scripts/seed-pilot-cafe.ts",
+    "smoke:pilot-cafe": "tsx src/scripts/smoke-pilot-cafe.ts",
     "import:menu": "tsx src/scripts/import-menu.ts",
     "feedback:drain": "tsx src/scripts/drain-feedback.ts"
   },

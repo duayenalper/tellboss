@@ -63,6 +63,8 @@ jobs:
         run: |
           pnpm --filter @tellboss/api exec prisma migrate deploy
           pnpm --filter @tellboss/api test
+          pnpm --filter @tellboss/api seed:pilot-cafe
+          pnpm --filter @tellboss/api smoke:pilot-cafe
           pnpm --filter @tellboss/api start &
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3000/health/live; then
