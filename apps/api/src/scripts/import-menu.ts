@@ -1,14 +1,15 @@
 /**
  * Founder menu import → draft MenuVersion
- * Usage:
+ * Accepts tellboss-menu/v1 JSON or tellboss-menu-sealed/v1 (.menu)
+ *
  *   DATABASE_URL=... VENUE_ID=... ORG_ID=... MENU_JSON=./sample.json \
  *     pnpm --filter @tellboss/api import:menu
  */
 import 'reflect-metadata'
-import { readFileSync } from 'node:fs'
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from '../app.module'
 import { CatalogService } from '../catalog/catalog.service'
+import { loadMenuPayload } from '../catalog/sealed-menu'
 
 async function main() {
   const venueId = process.env.VENUE_ID
@@ -17,7 +18,7 @@ async function main() {
   if (!venueId || !organizationId || !path) {
     throw new Error('VENUE_ID, ORG_ID, MENU_JSON required')
   }
-  const raw = readFileSync(path, 'utf8')
+  const raw = loadMenuPayload(path)
   const app = await NestFactory.createApplicationContext(AppModule, {
     logger: ['error', 'warn'],
   })

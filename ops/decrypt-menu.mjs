@@ -4,6 +4,8 @@
  * Kullanım:
  *   node ops/decrypt-menu.mjs path/to/file.menu
  *   TELLBOSS_MENU_PRIVATE_KEY_PATH=ops/tellboss-menu-private.pem node ops/decrypt-menu.mjs file.menu
+ *
+ * Platform import aynı algoritmayı `apps/api/src/catalog/sealed-menu.ts` ile kullanır.
  */
 import { createPrivateKey, privateDecrypt, createDecipheriv } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
