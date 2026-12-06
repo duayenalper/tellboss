@@ -154,6 +154,10 @@
   font-weight: 650;
 }
 
+.nav__sheet-inner .btn {
+  width: 100%;
+}
+
 .nav__sheet-label {
   margin: 0.5rem 0 0;
   font-size: 0.75rem;
