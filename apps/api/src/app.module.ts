@@ -4,6 +4,7 @@ import { EntitlementsModule } from './entitlements/entitlements.module'
 import { FeedbackModule } from './feedback/feedback.module'
 import { HealthController } from './health/health.controller'
 import { IdentityModule } from './identity/identity.module'
+import { OrdersModule } from './orders/orders.module'
 import { PrismaModule } from './prisma/prisma.module'
 import { PublishingModule } from './publishing/publishing.module'
 import { VenuesModule } from './venues/venues.module'
@@ -17,7 +18,9 @@ import { VenuesModule } from './venues/venues.module'
     CatalogModule,
     PublishingModule,
     FeedbackModule,
+    OrdersModule,
   ],
   controllers: [HealthController],
 })
 export class AppModule {}
+
