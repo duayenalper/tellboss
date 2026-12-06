@@ -3,6 +3,7 @@ import { BillingModule } from './billing/billing.module'
 import { CatalogModule } from './catalog/catalog.module'
 import { DealsModule } from './deals/deals.module'
 import { EntitlementsModule } from './entitlements/entitlements.module'
+import { EventsModule } from './events/events.module'
 import { FeedbackModule } from './feedback/feedback.module'
 import { HealthModule } from './health/health.module'
 import { IdentityModule } from './identity/identity.module'
@@ -28,6 +29,7 @@ import { VenuesModule } from './venues/venues.module'
     PremiumModule,
     BillingModule,
     HealthModule,
+    EventsModule,
   ],
 })
 export class AppModule {}

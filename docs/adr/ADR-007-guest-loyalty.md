@@ -21,10 +21,12 @@
 
 | Dilim | İş |
 | --- | --- |
-| 1 (bu) | Envanter + ADR taslağı |
-| 2 | Outbox/event isimleri sabitle + `visit` opsiyonel log |
+| 1 | Envanter + ADR taslağı |
+| 2 (bu) | Event isimleri sabitle (`VENUE_EVENTS`) + `visit` opsiyonel log (`VenueEvent`) |
 | 3 | `loyalty` FeatureFlag + plan matrisi (Premium+ veya ayrı) |
 | 4 | GuestAccount OTP (ayrı güvenlik gözden geçirme) |
+
+Dilim 2 notu: append-only `VenueEvent` tablosu + public visit beacon; order/request yazıcıları henüz bu tabloya emit etmiyor (outbox sonraki dilim).
 
 ## Reddedilenler
 

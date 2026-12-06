@@ -8,6 +8,13 @@ export {
   hasFeature,
   sortedFeatures,
 } from './entitlements'
+export {
+  isVenueEventType,
+  LOYALTY_SOURCE_EVENTS,
+  VENUE_EVENTS,
+  VENUE_EVENT_TYPES,
+} from './venue-events'
+export type { VenueEventType } from './venue-events'
 
 import type { OrderStatus, RequestStatus } from './types'
 

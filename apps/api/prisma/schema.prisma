@@ -127,8 +127,26 @@ model Venue {
   deal          VenueDeal?
   season        VenueSeason?
   planChanges   PlanChangeLog[]
+  events        VenueEvent[]
 
   @@index([organizationId])
+}
+
+/** P15 — append-only Venue event log (loyalty / analytics omurgası; ADR-007). */
+model VenueEvent {
+  id             String   @id @default(cuid())
+  venueId        String
+  type           String
+  servicePointId String?
+  aggregateType  String?
+  aggregateId    String?
+  payload        Json     @default("{}")
+  createdAt      DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, createdAt])
+  @@index([venueId, type, createdAt])
 }
 
 /** Premium cafe — aktif sezon / ikinci menü etiketi. */

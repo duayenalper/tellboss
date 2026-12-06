@@ -1,4 +1,4 @@
-# Guest bağlam envanteri (P15 dilim 1)
+# Guest bağlam envanteri (P15)
 
 Kaynak: kod + şema · 2026-12-06 · branch `cursor/p13-billing-sync-d5c4`
 
@@ -9,6 +9,7 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p13-billing-sync-d5c4`
 | `GuestSession` Prisma modeli | **Yok** | `schema.prisma` — yok |
 | `GuestAccount` / OTP | **Yok** | — |
 | `loyalty` FeatureFlag | **Yok** (rezerve; TELLBOSS notu) | `packages/domain` entitlements |
+| `VenueEvent` append log | **Var** (dilim 2) | `schema.prisma` + `EventsService` |
 | QR bağlamı | **`?sp=<servicePointId>`** query | Guest Menu / Portal / Request / RoomService / Feedback |
 | ServicePoint | `table` \| `counter` \| `room` | Sipariş / istek / oda servisi kilidi |
 | Idempotency | Guest create order/request header/body key | Tekrar gönderimde çift kayıt yok |
@@ -18,7 +19,7 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p13-billing-sync-d5c4`
 
 | Rota | Bağlam ihtiyacı |
 | --- | --- |
-| `/m/:slug` | Menü snapshot; opsiyonel `sp` (etiket / garson) |
+| `/m/:slug` | Menü snapshot; opsiyonel `sp` (etiket / garson); **visit beacon** |
 | `/m/:slug/feedback` | Opsiyonel `sp` |
 | `/m/:slug/portal` | Premium hotel; `sp` room için oda servisi |
 | `/m/:slug/request` | Plus+ hotel; `sp` zorunlu (oda) |
@@ -26,23 +27,25 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p13-billing-sync-d5c4`
 
 Anonim kimlik: tarayıcıda kalıcı guest cookie **yok**; her ziyaret URL + `sp` ile.
 
-## Olay omurgası (sadakat için hazır hammaddeler)
+## Olay omurgası (sadakat için)
 
-| Olay adayı | Bugün üretiliyor mu? | Venue bağlı? |
-| --- | --- | --- |
-| `order.created` / status geçişleri | Evet (`VenueOrder`) | Evet |
-| `request.created` / geçişler | Evet (`VenueRequest`) | Evet |
-| `feedback.received` | Evet | Evet |
-| `visit.opened` (QR tarama) | Hayır — log yok | — |
-| `loyalty.*` | Hayır | — |
+| Olay | Domain sabiti | Üretiliyor mu? | Venue bağlı? |
+| --- | --- | --- | --- |
+| `order.created` / status | `VENUE_EVENTS` | Domain adı sabit; henüz `VenueEvent` emit yok | Evet (kaynak: `VenueOrder`) |
+| `request.created` / geçişler | `VENUE_EVENTS` | Domain adı sabit; henüz emit yok | Evet |
+| `feedback.received` | `VENUE_EVENTS` | Domain adı sabit; henüz emit yok | Evet |
+| `visit.opened` | `VENUE_EVENTS.VISIT_OPENED` | **Evet** — `POST …/visits` + MenuPage beacon | Evet |
+| `loyalty.*` | — | Hayır | — |
+
+Staff okuma: `GET /v1/venues/:venueId/events` (SessionGuard).
 
 ## Sınırlar (MVP dışı — korunacak)
 
 - Misafir kart / POS / IAP yok
 - Zorunlu misafir login yok (Plus/Premium sipariş hesapsız)
 - Native guest app yok
-- Loyalty CRM / puan marketi P15 ADR sonrası
+- Loyalty CRM / puan marketi P15 ADR Accepted + flag sonrası
 
 ## Sonuç
 
-P15 “GuestSession” bugün **örtük**: ServicePoint + idempotency. İlk sadakat dilimi önce olay sözleşmesi + isteğe bağlı anonim cookie; OTP `GuestAccount` sonra.
+P15 “GuestSession” bugün **örtük**: ServicePoint + idempotency. Dilim 2: olay isimleri + isteğe bağlı `visit.opened`. OTP `GuestAccount` sonra.
