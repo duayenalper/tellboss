@@ -2,7 +2,13 @@ name: platform-ci
 
 on:
   push:
-    branches: ['cursor/platform-dev-core-d5c4', 'cursor/order-domain-d5c4', 'main']
+    branches:
+      [
+        'cursor/platform-dev-core-d5c4',
+        'cursor/order-domain-d5c4',
+        'cursor/hotel-requests-d5c4',
+        'main',
+      ]
   pull_request:
 
 jobs:

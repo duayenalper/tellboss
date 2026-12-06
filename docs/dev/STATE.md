@@ -2,21 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P08` |
-| **Durum** | `in_progress` |
-| **Branch** | `cursor/order-domain-d5c4` |
+| **Aktif paket** | `P10` |
+| **Durum** | `ready` |
+| **Branch** | `cursor/hotel-requests-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P07` GEÇ |
-| **Sonraki paket** | `P09` |
+| **Önceki tamamlanan** | `P09` GEÇ |
+| **Sonraki paket** | `P11` |
 
 ## Şimdi ne yapılıyor?
 
-P08 dilim 1: Plus cafe pilot seed/smoke + runbook. CI seed+smoke bekleniyor.
+P09 kapandı (API + operator request queue). Sırada **P10** Hotel pilot.
 
 ## Sıradaki somut adım
 
-1. CI yeşil → P08 kod kapısı GEÇ
-2. P09 Hotel Request modülü (veya saha imza notu)
+1. `seed:pilot-hotel` + `smoke:pilot-hotel`
+2. Runbook + R3-PLUS notu
+3. P10 kapısı
 
 ## Kısa komut
 

@@ -97,7 +97,53 @@ export function statusLabel(status: string) {
       return 'Hazırlanıyor'
     case 'READY':
       return 'Hazır'
+    case 'OPEN':
+      return 'Açık'
+    case 'IN_PROGRESS':
+      return 'İşlemde'
+    case 'RESOLVED':
+      return 'Çözüldü'
+    case 'CANCELLED':
+      return 'İptal'
     default:
       return status
   }
+}
+
+export type QueueRequest = {
+  id: string
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELLED'
+  version: number
+  kind: string
+  department: string | null
+  body: string
+  createdAt: string
+  servicePoint: { id: string; label: string; kind: string }
+}
+
+export function fetchRequestQueue(venueId: string) {
+  return api<{ items: QueueRequest[] }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/requests/queue`,
+  )
+}
+
+export function transitionRequest(
+  venueId: string,
+  requestId: string,
+  to: string,
+  expectedVersion: number,
+) {
+  return api<{ ok: boolean; request: QueueRequest }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/requests/${encodeURIComponent(requestId)}/transition`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ to, expectedVersion }),
+    },
+  )
+}
+
+export function nextRequestStatus(status: QueueRequest['status']): string | null {
+  if (status === 'OPEN') return 'IN_PROGRESS'
+  if (status === 'IN_PROGRESS') return 'RESOLVED'
+  return null
 }
