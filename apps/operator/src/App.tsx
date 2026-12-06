@@ -3,6 +3,7 @@ import { BoardPage } from './pages/BoardPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RequestQueuePage } from './pages/RequestQueuePage'
+import { DealPage } from './pages/DealPage'
 import { SoldOutPage } from './pages/SoldOutPage'
 
 export function App() {
@@ -13,6 +14,7 @@ export function App() {
       <Route path="/board/:venueId" element={<BoardPage />} />
       <Route path="/requests/:venueId" element={<RequestQueuePage />} />
       <Route path="/sold-out/:venueId" element={<SoldOutPage />} />
+      <Route path="/deal/:venueId" element={<DealPage />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

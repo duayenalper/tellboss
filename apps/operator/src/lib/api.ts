@@ -174,3 +174,34 @@ export function setItemAvailability(venueId: string, itemId: string, available: 
     },
   )
 }
+
+export type VenueDeal = {
+  id: string
+  title: string
+  body: string
+  active: boolean
+  startsAt: string | null
+  endsAt: string | null
+}
+
+export function fetchDeal(venueId: string) {
+  return api<{ deal: VenueDeal | null }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/deal`,
+  )
+}
+
+export function upsertDeal(
+  venueId: string,
+  payload: {
+    title: string
+    body?: string
+    active?: boolean
+    startsAt?: string | null
+    endsAt?: string | null
+  },
+) {
+  return api<{ deal: VenueDeal }>(`/v1/venues/${encodeURIComponent(venueId)}/deal`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}

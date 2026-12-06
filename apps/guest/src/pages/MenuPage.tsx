@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { fetchPublicDeal, type PublicDeal } from '../lib/api'
 import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } from '../lib/snapshot'
 
 export function MenuPage() {
@@ -8,6 +9,7 @@ export function MenuPage() {
   const servicePointId = params.get('sp')
   const [menu, setMenu] = useState<MenuFile | null>(null)
   const [manifest, setManifest] = useState<SnapshotManifest | null>(null)
+  const [deal, setDeal] = useState<PublicDeal | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [activeCat, setActiveCat] = useState('')
 
@@ -15,6 +17,7 @@ export function MenuPage() {
     let cancelled = false
     setError(null)
     setMenu(null)
+    setDeal(null)
     loadPublishedMenu(slug)
       .then(({ menu: m, manifest: man }) => {
         if (cancelled) return
@@ -26,6 +29,9 @@ export function MenuPage() {
         if (cancelled) return
         setError(e instanceof Error ? e.message : 'load_failed')
       })
+    void fetchPublicDeal(slug).then((d) => {
+      if (!cancelled) setDeal(d)
+    })
     return () => {
       cancelled = true
     }
@@ -67,6 +73,14 @@ export function MenuPage() {
           {servicePointId ? ` · masa` : ''}
         </p>
       </header>
+
+      {deal ? (
+        <aside className="guest-deal" aria-label="Günün fırsatı">
+          <p className="guest-deal__eyebrow">Günün fırsatı</p>
+          <p className="guest-deal__title">{deal.title}</p>
+          {deal.body ? <p className="guest-deal__body">{deal.body}</p> : null}
+        </aside>
+      ) : null}
 
       {cats.length > 1 ? (
         <nav className="guest__rail" aria-label="Kategoriler">

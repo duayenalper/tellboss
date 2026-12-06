@@ -66,8 +66,24 @@ model Venue {
   feedback      FeedbackMessage[]
   orders        VenueOrder[]
   requests      VenueRequest[]
+  deal          VenueDeal?
 
   @@index([organizationId])
+}
+
+/** Premium cafe — tek günün fırsatı (vitrin). */
+model VenueDeal {
+  id        String    @id @default(cuid())
+  venueId   String    @unique
+  title     String
+  body      String    @default("")
+  active    Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
 }
 
 enum FeedbackStatus {

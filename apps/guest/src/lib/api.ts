@@ -113,6 +113,22 @@ export async function submitRoomServiceOrder(
   }
 }
 
+export type PublicDeal = {
+  title: string
+  body: string
+  startsAt: string | null
+  endsAt: string | null
+}
+
+export async function fetchPublicDeal(slug: string): Promise<PublicDeal | null> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/deal`, {
+    cache: 'no-cache',
+  })
+  if (!res.ok) return null
+  const data = (await res.json()) as { deal: PublicDeal | null }
+  return data.deal
+}
+
 /** Menu major TRY → order minor units. */
 export function tryToMinor(priceMajor: number): number {
   return Math.round(priceMajor * 100)
