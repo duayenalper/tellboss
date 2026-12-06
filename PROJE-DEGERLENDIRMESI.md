@@ -1,13 +1,10 @@
 # tellboss — Proje değerlendirmesi
 
-Güncel sistem yapısı: [`docs/SYSTEM.md`](docs/SYSTEM.md).
+Güncel kapsam ve mimari: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Bugün
+- **web/** — Pazarlama + Standart/Plus/Premium dili + menü dijitalleştirici (korunacak → `apps/marketing`).
+- **backend/** · **mobile-app/** — Erken şikâyet prototipi; yeni Platform API’ye referans, omurga değil.
 
-- **web/** — Pazarlama + üç paket (Standart / Plus / Premium) + menü dijitalleştirici. Ürün dili `productCopy` ile sabit.
-- **backend/** — Nest + Prisma: otel departman / talep (Complaint) omurgası. Plus otel kuyruğunun çekirdeği.
-- **mobile-app/** — Expo şikâyet prototipi; patron paneli önceliği web/PWA.
-
-## Vizyon (kilitli)
-
-Ücretsiz = statik menü-only QR. Ücretli = aynı misafir web + canlı API. Misafir app yok. Tahsilat işletmede. TellBoss aboneliği siteden.
+## Kilit karar
+Kafe/otel Venue OS; Menu → Ops → Guest. Stack: React/Vite · Nest · Prisma · Postgres · R2/CDN.
