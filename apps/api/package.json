@@ -10,7 +10,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "seed:founder": "tsx src/scripts/seed-founder.ts",
-    "import:menu": "tsx src/scripts/import-menu.ts"
+    "import:menu": "tsx src/scripts/import-menu.ts",
+    "feedback:drain": "tsx src/scripts/drain-feedback.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

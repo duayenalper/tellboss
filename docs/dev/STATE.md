@@ -2,22 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P05` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P06` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/platform-dev-core-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P04` GEÇ |
-| **Sonraki paket** | `P06` |
+| **Önceki tamamlanan** | `P05` GEÇ (mühendislik; R1-STANDARD saha ayrı) |
+| **Sonraki paket** | `P07` |
 
 ## Şimdi ne yapılıyor?
 
-P05 dilim 1: feedback şema + public ingest + guest form. Resend worker sonraki dilim.
+P05 kapandı (ingest + console/Resend notify + worker drain). Sırada **P06** Order domain.
 
 ## Sıradaki somut adım
 
-1. Feedback worker / Resend e-posta bildirimi (`notified`)
-2. R1-STANDARD saha kanıtı
-3. P05 kapısı → P06 order domain
+1. Order Prisma şeması + domain transition testleri
+2. Create/list API (Plus `ordering` entitlement)
+3. Idempotency / concurrency koruması
 
 ## Kısa komut
 

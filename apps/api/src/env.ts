@@ -4,6 +4,10 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1).optional(),
+  MAIL_TRANSPORT: z.enum(['console', 'resend']).optional(),
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM: z.string().optional(),
+  FEEDBACK_NOTIFY_TO: z.string().email().optional(),
 })
 
 export type Env = z.infer<typeof EnvSchema>

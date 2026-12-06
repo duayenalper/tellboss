@@ -9,7 +9,10 @@ P01 dokümanı. Deploy öncesi doldur; secret değerleri asla commit etme.
 | `CORS_ORIGINS` | localhost | staging origins | exact allowlist | |
 | Session signing / cookie secret | P02 | ayrı | ayrı | |
 | R2 access keys | — | staging prefix | prod prefix | |
-| Resend API key | — | staging | prod | Feedback Worker |
+| `RESEND_API_KEY` | — | staging | prod | Feedback worker |
+| `RESEND_FROM` | — | staging | prod | verified sender |
+| `MAIL_TRANSPORT` | `console` | `resend` | `resend` | local default console |
+| `FEEDBACK_NOTIFY_TO` | opsiyonel | opsiyonel | opsiyonel | yoksa owner e-posta |
 | iyzico keys | — | sandbox | live | P13 |
 | Sentry DSN | — | opsiyonel | PII scrub | |
 

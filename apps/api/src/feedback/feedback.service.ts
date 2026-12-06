@@ -5,11 +5,13 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common'
 import { createHash } from 'node:crypto'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
+import { FeedbackNotifyService } from './notify.service'
 import { SlidingWindowRateLimiter } from './rate-limit'
 
 const BODY_MAX = 2000
@@ -32,11 +34,13 @@ export type SubmitFeedbackInput = {
 
 @Injectable()
 export class FeedbackService {
+  private readonly log = new Logger(FeedbackService.name)
   private readonly limiter = new SlidingWindowRateLimiter(RATE_LIMIT, RATE_WINDOW_MS)
 
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
+    @Inject(FeedbackNotifyService) private readonly notify: FeedbackNotifyService,
   ) {}
 
   async submitPublic(input: SubmitFeedbackInput) {
@@ -102,8 +106,20 @@ export class FeedbackService {
       },
     })
 
-    // Resend/worker notify is dilim 2 — status stays received until then.
-    return { ok: true, id: row.id }
+    // Best-effort inline notify; worker drain recovers leftovers.
+    try {
+      await this.notify.notifyOne(row.id)
+    } catch (err) {
+      this.log.warn(
+        `inline_notify_deferred id=${row.id} err=${err instanceof Error ? err.message : String(err)}`,
+      )
+    }
+
+    const fresh = await this.prisma.feedbackMessage.findUnique({
+      where: { id: row.id },
+      select: { id: true, status: true },
+    })
+    return { ok: true, id: row.id, status: fresh?.status ?? 'received' }
   }
 
   async listForVenue(venueId: string, organizationId: string, take = 50) {
