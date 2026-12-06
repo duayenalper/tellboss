@@ -65,6 +65,7 @@ model Venue {
   publications  Publication[]
   feedback      FeedbackMessage[]
   orders        VenueOrder[]
+  requests      VenueRequest[]
 
   @@index([organizationId])
 }
@@ -108,10 +109,47 @@ model ServicePoint {
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 
-  venue  Venue        @relation(fields: [venueId], references: [id])
-  orders VenueOrder[]
+  venue    Venue          @relation(fields: [venueId], references: [id])
+  orders   VenueOrder[]
+  requests VenueRequest[]
 
   @@index([venueId, active])
+}
+
+enum VenueRequestStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CANCELLED
+}
+
+enum VenueRequestKind {
+  housekeeping
+  frontdesk
+  maintenance
+  amenity
+  other
+}
+
+model VenueRequest {
+  id             String             @id @default(cuid())
+  venueId        String
+  servicePointId String
+  kind           VenueRequestKind   @default(other)
+  department     String?
+  status         VenueRequestStatus @default(OPEN)
+  version        Int                @default(1)
+  idempotencyKey String
+  body           String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  venue        Venue        @relation(fields: [venueId], references: [id])
+  servicePoint ServicePoint @relation(fields: [servicePointId], references: [id])
+
+  @@unique([venueId, idempotencyKey])
+  @@index([venueId, status, createdAt])
+  @@index([servicePointId, createdAt])
 }
 
 enum VenueOrderStatus {

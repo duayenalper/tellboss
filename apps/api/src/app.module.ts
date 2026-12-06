@@ -7,6 +7,7 @@ import { IdentityModule } from './identity/identity.module'
 import { OrdersModule } from './orders/orders.module'
 import { PrismaModule } from './prisma/prisma.module'
 import { PublishingModule } from './publishing/publishing.module'
+import { RequestsModule } from './requests/requests.module'
 import { VenuesModule } from './venues/venues.module'
 
 @Module({
@@ -19,8 +20,10 @@ import { VenuesModule } from './venues/venues.module'
     PublishingModule,
     FeedbackModule,
     OrdersModule,
+    RequestsModule,
   ],
   controllers: [HealthController],
 })
 export class AppModule {}
+
 
