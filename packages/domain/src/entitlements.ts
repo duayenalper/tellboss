@@ -69,3 +69,19 @@ export function hasFeature(
 ): boolean {
   return featuresFor(plan, vertical).has(feature)
 }
+
+/** Sorted feature list for a plan×vertical (API / sync asserts). */
+export function sortedFeatures(plan: PlanId, vertical: Vertical): string[] {
+  return [...featuresFor(plan, vertical)].sort()
+}
+
+/** True when actual flags exactly match the entitlements matrix. */
+export function featuresMatchPlan(
+  plan: PlanId,
+  vertical: Vertical,
+  actual: Iterable<string>,
+): boolean {
+  const expected = sortedFeatures(plan, vertical)
+  const got = [...actual].map(String).sort()
+  return expected.length === got.length && expected.every((f, i) => f === got[i])
+}

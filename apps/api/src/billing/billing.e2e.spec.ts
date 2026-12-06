@@ -105,5 +105,22 @@ describe.skipIf(!hasDb)('billing plan assign e2e (pg)', () => {
     const commercial = await billing.getCommercial(venueId, orgId)
     expect(commercial.subscription?.billedPlan).toBe('premium')
     expect(commercial.invoices[0]?.status).toBe('paid')
+    expect(commercial.sync.featureSynced).toBe(true)
+    expect(commercial.sync.commercialAligned).toBe(true)
+  })
+
+  it('keeps features synced when billedPlan drifts from venue plan', async () => {
+    await billing.upsertSubscription(venueId, orgId, ['owner'], {
+      billedPlan: 'standart',
+      status: 'past_due',
+      note: 'Intentional commercial drift',
+    })
+    const sync = await billing.getFeatureSync(venueId, orgId)
+    expect(sync.venuePlan).toBe('premium')
+    expect(sync.billedPlan).toBe('standart')
+    expect(sync.featureSynced).toBe(true)
+    expect(sync.commercialAligned).toBe(false)
+    expect(sync.ok).toBe(true)
+    expect(sync.features).toContain('sold_out')
   })
 })

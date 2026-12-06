@@ -327,11 +327,31 @@ export type ManualInvoice = {
   paidAt: string | null
 }
 
+export type BillingSyncReport = {
+  venueId: string
+  slug: string
+  vertical: string
+  venuePlan: string
+  billedPlan: string | null
+  expectedFeatures: string[]
+  features: string[]
+  featureSynced: boolean
+  commercialAligned: boolean
+  ok: boolean
+}
+
 export type VenueBillingView = {
   organizationId: string
   venuePlan: string | null
   subscription: OrgSubscription | null
   invoices: ManualInvoice[]
+  sync: BillingSyncReport
+}
+
+export function fetchBillingSync(venueId: string) {
+  return api<BillingSyncReport>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/sync`,
+  )
 }
 
 export function fetchVenueBilling(venueId: string) {

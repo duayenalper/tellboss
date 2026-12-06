@@ -2,20 +2,21 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P13` |
-| **Durum** | `in_progress` |
-| **Branch** | `cursor/hotel-requests-d5c4` |
+| **Aktif paket** | `P14` |
+| **Durum** | `ready` |
+| **Branch** | `cursor/p13-billing-sync-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P12` GEÇ · P13 dilim 1–2 GEÇ (`5951934`) |
-| **Sonraki paket** | `P14` |
+| **Önceki tamamlanan** | `P13` GEÇ (R5-REVENUE kod) |
+| **Sonraki paket** | `P15` |
 
 ## Şimdi ne yapılıyor?
 
-P13 dilim 2 CI yeşil. Dilim 3 hazır.
+P13 dilim 3 kapandı. P14 Ops kalite hazır.
 
 ## Sıradaki somut adım
 
-1. P13 dilim 3: feature flag ↔ plan senkron assert/smoke
+1. CI yeşil → P13 dilim 3 / paket kapısı teyidi
+2. P14 dilim 1: ops runbook + health derinleştirme
 
 ## Kısa komut
 

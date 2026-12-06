@@ -11,6 +11,7 @@ import type {
   StaffRole,
   SubscriptionStatus,
 } from '@prisma/client'
+import { featuresMatchPlan, sortedFeatures } from '@tellboss/domain'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { PrismaService } from '../prisma/prisma.service'
 
@@ -116,12 +117,23 @@ export class BillingService {
       orderBy: { createdAt: 'desc' },
       take: 50,
     })
+    const sync = await this.buildSyncReport(venue, subscription?.billedPlan ?? null)
     return {
       organizationId: venue.organizationId,
       venuePlan: venue.plan?.plan ?? null,
       subscription,
       invoices,
+      sync,
     }
+  }
+
+  /** Feature flags must follow venue PlanAssignment — not OrgSubscription.billedPlan. */
+  async getFeatureSync(venueId: string, organizationId: string) {
+    const venue = await this.loadVenue(venueId, organizationId)
+    const subscription = await this.prisma.orgSubscription.findUnique({
+      where: { organizationId: venue.organizationId },
+    })
+    return this.buildSyncReport(venue, subscription?.billedPlan ?? null)
   }
 
   async upsertSubscription(
@@ -247,6 +259,38 @@ export class BillingService {
     })
     if (!venue) throw new NotFoundException('venue_not_found')
     return venue
+  }
+
+  private async buildSyncReport(
+    venue: {
+      id: string
+      slug: string
+      vertical: 'cafe' | 'hotel'
+      organizationId: string
+      plan: { plan: PlanId } | null
+    },
+    billedPlan: PlanId | null,
+  ) {
+    if (!venue.plan) throw new NotFoundException('plan_missing')
+    const venuePlan = venue.plan.plan
+    const expectedFeatures = sortedFeatures(venuePlan, venue.vertical)
+    const staffFeatures = [
+      ...this.entitlements.forVenue(venuePlan, venue.vertical),
+    ].sort()
+    const featureSynced = featuresMatchPlan(venuePlan, venue.vertical, staffFeatures)
+    const commercialAligned = billedPlan == null || billedPlan === venuePlan
+    return {
+      venueId: venue.id,
+      slug: venue.slug,
+      vertical: venue.vertical,
+      venuePlan,
+      billedPlan,
+      expectedFeatures,
+      features: staffFeatures,
+      featureSynced,
+      commercialAligned,
+      ok: featureSynced,
+    }
   }
 }
 
