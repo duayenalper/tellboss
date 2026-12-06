@@ -7,6 +7,8 @@ npm-debug.log*
 yarn.lock
 .pnpm-store/
 dist/
+*.tsbuildinfo
+apps/guest/dev-dist/
 .expo/ 
 .expo-shared/ 
 *.packager
@@ -37,3 +39,8 @@ ops/tellboss-menu-private.pem
 
 # pnpm / workspace
 **/node_modules/
+
+# Published venue snapshots (keep demo fixture)
+apps/guest/public/snapshots/*
+!apps/guest/public/snapshots/demo/
+!apps/guest/public/snapshots/demo/**

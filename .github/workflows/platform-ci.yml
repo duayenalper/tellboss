@@ -50,6 +50,8 @@ jobs:
       - run: pnpm --filter @tellboss/api prisma:generate
       - run: pnpm --filter @tellboss/api typecheck
       - run: pnpm --filter @tellboss/api test
+      - run: pnpm --filter @tellboss/guest typecheck
+      - run: pnpm --filter @tellboss/guest build
       - name: Migrate + integration tests + health
         env:
           DATABASE_URL: postgresql://tellboss:tellboss@127.0.0.1:5432/tellboss

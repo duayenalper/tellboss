@@ -59,10 +59,49 @@ model Venue {
 
   organization Organization      @relation(fields: [organizationId], references: [id])
   plan         PlanAssignment?
-  memberships  StaffMembership[]
-  menuVersions MenuVersion[]
+  memberships   StaffMembership[]
+  menuVersions  MenuVersion[]
+  servicePoints ServicePoint[]
+  publications  Publication[]
 
   @@index([organizationId])
+}
+
+enum ServicePointKind {
+  table
+  counter
+  room
+}
+
+model ServicePoint {
+  id        String          @id @default(cuid())
+  venueId   String
+  kind      ServicePointKind
+  label     String
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, active])
+}
+
+model Publication {
+  id              String   @id @default(cuid())
+  venueId         String
+  slug            String
+  menuVersionId   String
+  revision        Int
+  manifestPath    String
+  snapshotPath    String
+  contentChecksum String
+  createdAt       DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, createdAt])
+  @@index([slug])
 }
 
 model PlanAssignment {

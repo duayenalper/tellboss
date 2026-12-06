@@ -4,6 +4,7 @@ import { EntitlementsModule } from './entitlements/entitlements.module'
 import { HealthController } from './health/health.controller'
 import { IdentityModule } from './identity/identity.module'
 import { PrismaModule } from './prisma/prisma.module'
+import { PublishingModule } from './publishing/publishing.module'
 import { VenuesModule } from './venues/venues.module'
 
 @Module({
@@ -13,6 +14,7 @@ import { VenuesModule } from './venues/venues.module'
     VenuesModule,
     IdentityModule,
     CatalogModule,
+    PublishingModule,
   ],
   controllers: [HealthController],
 })
