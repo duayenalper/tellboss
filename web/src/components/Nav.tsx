@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { solutions } from '../data/site'
 
 const links = [
   { to: '/ozellikler', label: 'Özellikler' },
   { to: '/fiyatlandirma', label: 'Fiyatlandırma' },
   { to: '/demo', label: 'Demo' },
-  { to: '/cozumler/misafir-portali', label: 'Çözümler' },
   { to: '/blog', label: 'Blog' },
   { to: '/iletisim', label: 'İletişim' },
 ]
@@ -25,39 +25,40 @@ export function Nav() {
   return (
     <header className={`nav ${scrolled ? 'nav--solid' : ''}`}>
       <div className="container nav__inner">
-        <Link className="wordmark" to="/" aria-label="TellBoss">
+        <Link className="wordmark" to="/" aria-label="TellBoss" onClick={() => setMenuOpen(false)}>
           Tell<span>Boss</span>
         </Link>
 
         <nav className="nav__links" aria-label="Ana menü">
-          {links.map((link) =>
-            link.label === 'Çözümler' ? (
-              <div
-                key={link.to}
-                className="nav__dd"
-                onMouseEnter={() => setSolutionsOpen(true)}
-                onMouseLeave={() => setSolutionsOpen(false)}
-              >
-                <button type="button" className="nav__dd-btn" aria-expanded={solutionsOpen}>
-                  Çözümler
-                </button>
-                {solutionsOpen ? (
-                  <div className="nav__dd-panel">
-                    <Link to="/cozumler/misafir-portali">Misafir portali</Link>
-                    <Link to="/cozumler/front-office">Front office</Link>
-                    <Link to="/cozumler/departman-paneli">Departman paneli</Link>
-                    <Link to="/cozumler/geri-bildirim">Geri bildirim</Link>
-                    <Link to="/cozumler/operasyon-katmani">Operasyon katmanı</Link>
-                    <Link to="/karsilastirma/manuel">Manuel vs TellBoss</Link>
-                  </div>
-                ) : null}
+          {links.slice(0, 3).map((link) => (
+            <NavLink key={link.to} to={link.to}>
+              {link.label}
+            </NavLink>
+          ))}
+          <div
+            className="nav__dd"
+            onMouseEnter={() => setSolutionsOpen(true)}
+            onMouseLeave={() => setSolutionsOpen(false)}
+          >
+            <button type="button" className="nav__dd-btn" aria-expanded={solutionsOpen}>
+              Çözümler
+            </button>
+            {solutionsOpen ? (
+              <div className="nav__dd-panel">
+                {solutions.map((s) => (
+                  <Link key={s.slug} to={`/cozumler/${s.slug}`}>
+                    {s.title}
+                  </Link>
+                ))}
+                <Link to="/karsilastirma/manuel">Manuel vs TellBoss</Link>
               </div>
-            ) : (
-              <NavLink key={link.to} to={link.to}>
-                {link.label}
-              </NavLink>
-            ),
-          )}
+            ) : null}
+          </div>
+          {links.slice(3).map((link) => (
+            <NavLink key={link.to} to={link.to}>
+              {link.label}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="nav__right">
@@ -88,8 +89,14 @@ export function Nav() {
                 {link.label}
               </Link>
             ))}
-            <Link to="/cozumler/front-office" onClick={() => setMenuOpen(false)}>
-              Front office
+            <p className="nav__sheet-label">Çözümler</p>
+            {solutions.map((s) => (
+              <Link key={s.slug} to={`/cozumler/${s.slug}`} onClick={() => setMenuOpen(false)}>
+                {s.title}
+              </Link>
+            ))}
+            <Link to="/karsilastirma/manuel" onClick={() => setMenuOpen(false)}>
+              Manuel vs TellBoss
             </Link>
             <Link to="/giris" onClick={() => setMenuOpen(false)}>
               Giriş

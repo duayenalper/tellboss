@@ -3,6 +3,7 @@ import { PageHero } from '../../components/PageHero'
 import { FinalCta } from '../../components/FinalCta'
 import { FaqList } from '../../components/FaqList'
 import { Reveal } from '../../components/Reveal'
+import { Seo } from '../../components/Seo'
 import { solutions } from '../../data/site'
 
 const content: Record<
@@ -122,6 +123,7 @@ export function SolutionPage() {
 
   return (
     <>
+      <Seo title={meta.title} />
       <PageHero
         eyebrow={meta.eyebrow}
         title={meta.hero}
@@ -131,7 +133,7 @@ export function SolutionPage() {
         secondaryLabel="Demo"
       />
 
-      <section className="section">
+      <section className="section section--tight">
         <div className="container stats">
           {body.stats.map((s) => (
             <Reveal key={s.label}>
@@ -143,8 +145,8 @@ export function SolutionPage() {
       </section>
 
       <section className="section surface">
-        <div className="container prose-wide">
-          <Reveal>
+        <div className="container">
+          <Reveal className="section-head">
             <p className="eyebrow">Neden önemli</p>
             <h2 className="display display-lg">{body.why}</h2>
           </Reveal>

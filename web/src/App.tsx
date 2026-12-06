@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
 import { Ozellikler } from './pages/Ozellikler'
@@ -13,6 +13,7 @@ import { Auth } from './pages/Auth'
 import { Karsilastirma } from './pages/Karsilastirma'
 import { SolutionPage } from './pages/cozumler/SolutionPage'
 import { LegalPage } from './pages/yasal/LegalPage'
+import { NotFound } from './pages/NotFound'
 import './App.css'
 
 export default function App() {
@@ -34,7 +35,7 @@ export default function App() {
           <Route path="karsilastirma/manuel" element={<Karsilastirma />} />
           <Route path="cozumler/:slug" element={<SolutionPage />} />
           <Route path="yasal/:slug" element={<LegalPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

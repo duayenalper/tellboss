@@ -48,6 +48,10 @@ img {
   padding: clamp(4.5rem, 10vw, 7.5rem) 0;
 }
 
+.section--tight {
+  padding: clamp(2rem, 5vw, 3rem) 0;
+}
+
 .section-head {
   max-width: 38rem;
   margin: 0 auto 3rem;

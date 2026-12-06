@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Reveal } from '../components/Reveal'
 import { FaqList } from '../components/FaqList'
 import { FinalCta } from '../components/FinalCta'
+import { Seo } from '../components/Seo'
 import { homeFaqs, plans } from '../data/site'
 import { useState } from 'react'
 
@@ -36,6 +37,7 @@ export function Home() {
 
   return (
     <>
+      <Seo title="Otel talep yönlendirme" />
       <section className="hero">
         <div className="hero__stage">
           <motion.div

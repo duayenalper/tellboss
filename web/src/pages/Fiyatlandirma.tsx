@@ -4,6 +4,7 @@ import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { FaqList } from '../components/FaqList'
 import { Reveal } from '../components/Reveal'
+import { Seo } from '../components/Seo'
 import { featureMatrix, plans } from '../data/site'
 
 const pricingFaqs = [
@@ -26,6 +27,7 @@ export function Fiyatlandirma() {
 
   return (
     <>
+      <Seo title="Fiyatlandırma" />
       <PageHero
         eyebrow="Fiyatlandırma"
         title="İşletmenize göre büyüyen paketler"

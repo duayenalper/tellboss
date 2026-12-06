@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
+import { Seo } from '../components/Seo'
 import { liveFeatures, roadmapFeatures, solutions } from '../data/site'
 
 export function Ozellikler() {
   return (
     <>
+      <Seo title="Özellikler" />
       <PageHero
         eyebrow="Özellikler"
         title="İhtiyacınız olan yönlendirme yetenekleri"
