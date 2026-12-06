@@ -11,12 +11,12 @@
 
 ## Şimdi ne yapılıyor?
 
-P11 dilim 1 kapandı (CI yeşil). Sırada dilim 2.
+P11 dilim 2: Premium hotel seed/smoke + runbook (CI bekleniyor).
 
 ## Sıradaki somut adım
 
-1. P11 dilim 2: premium hotel seed/smoke **veya** misafir oda-servisi sepet UI
-2. P11 tamam → P12 Premium Cafe
+1. CI yeşil → dilim 2 kapısı
+2. P11 dilim 3: misafir oda-servisi sepet UI
 
 ## Kısa komut
 
