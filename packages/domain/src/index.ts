@@ -1,10 +1,10 @@
 /** Saf domain sabitleri — DB yok (ADR / master plan). */
 
-export type PlanId = 'standart' | 'plus' | 'premium'
-export type Vertical = 'cafe' | 'hotel'
+export type { PlanId, Vertical, OrderStatus, RequestStatus } from './types'
+export type { FeatureFlag } from './entitlements'
+export { featuresFor, hasFeature } from './entitlements'
 
-export type OrderStatus = 'RECEIVED' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED'
-export type RequestStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELLED'
+import type { OrderStatus, RequestStatus } from './types'
 
 export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   RECEIVED: ['PREPARING', 'CANCELLED'],

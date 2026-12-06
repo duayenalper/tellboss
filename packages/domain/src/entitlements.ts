@@ -1,0 +1,71 @@
+import type { PlanId, Vertical } from './types'
+
+/** Backend tek otorite — UI yalnız görünürlük. Default deny. */
+export type FeatureFlag =
+  | 'menu'
+  | 'email_feedback'
+  | 'ordering'
+  | 'kitchen_board'
+  | 'request_queue'
+  | 'room_requests'
+  | 'department_queue'
+  | 'guest_portal'
+  | 'room_service'
+  | 'sold_out'
+  | 'deal'
+  | 'call_waiter'
+  | 'bill_request'
+  | 'season_menu'
+  | 'table_labels'
+  | 'full_branding'
+  | 'i18n'
+
+const STANDART: FeatureFlag[] = ['menu', 'email_feedback']
+
+const PLUS_CAFE: FeatureFlag[] = [
+  ...STANDART,
+  'ordering',
+  'kitchen_board',
+  'request_queue',
+]
+
+const PLUS_HOTEL: FeatureFlag[] = [
+  ...STANDART,
+  'room_requests',
+  'request_queue',
+  'department_queue',
+]
+
+const PREMIUM_CAFE: FeatureFlag[] = [
+  ...PLUS_CAFE,
+  'sold_out',
+  'deal',
+  'call_waiter',
+  'bill_request',
+  'season_menu',
+  'table_labels',
+  'full_branding',
+  'i18n',
+]
+
+const PREMIUM_HOTEL: FeatureFlag[] = [
+  ...PLUS_HOTEL,
+  'guest_portal',
+  'room_service',
+  'full_branding',
+  'i18n',
+]
+
+export function featuresFor(plan: PlanId, vertical: Vertical): ReadonlySet<FeatureFlag> {
+  if (plan === 'standart') return new Set(STANDART)
+  if (plan === 'plus') return new Set(vertical === 'cafe' ? PLUS_CAFE : PLUS_HOTEL)
+  return new Set(vertical === 'cafe' ? PREMIUM_CAFE : PREMIUM_HOTEL)
+}
+
+export function hasFeature(
+  plan: PlanId,
+  vertical: Vertical,
+  feature: FeatureFlag,
+): boolean {
+  return featuresFor(plan, vertical).has(feature)
+}

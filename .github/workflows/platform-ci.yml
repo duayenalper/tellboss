@@ -44,17 +44,22 @@ jobs:
         with:
           node-version: '22'
           cache: pnpm
-      - run: pnpm install --filter @tellboss/api...
+      - run: pnpm install
+      - run: pnpm --filter @tellboss/domain test
+      - run: pnpm --filter @tellboss/api prisma:generate
       - run: pnpm --filter @tellboss/api typecheck
-      - name: API health with DATABASE_URL
+      - run: pnpm --filter @tellboss/api test
+      - name: Migrate + API health
         env:
           DATABASE_URL: postgresql://tellboss:tellboss@127.0.0.1:5432/tellboss
           API_PORT: 3000
         run: |
+          pnpm --filter @tellboss/api exec prisma migrate deploy
           pnpm --filter @tellboss/api start &
-          for i in $(seq 1 20); do
+          for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3000/health/live; then
-              curl -sf http://127.0.0.1:3000/health/ready
+              curl -sf http://127.0.0.1:3000/health/ready | tee /tmp/ready.json
+              grep -q '"db":true' /tmp/ready.json
               exit 0
             fi
             sleep 0.5

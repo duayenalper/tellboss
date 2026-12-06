@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Vertical {
+  cafe
+  hotel
+}
+
+enum PlanId {
+  standart
+  plus
+  premium
+}
+
+enum OperationalStatus {
+  draft
+  live
+  suspended
+}
+
+enum StaffRole {
+  platform_admin
+  owner
+  manager
+  kitchen
+  housekeeping
+  frontdesk
+  agent
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venues      Venue[]
+  memberships StaffMembership[]
+}
+
+model Venue {
+  id                 String            @id @default(cuid())
+  organizationId     String
+  slug               String            @unique
+  name               String
+  vertical           Vertical
+  timezone           String            @default("Europe/Istanbul")
+  locale             String            @default("tr-TR")
+  currency           String            @default("TRY")
+  operationalStatus  OperationalStatus @default(draft)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id])
+  plan         PlanAssignment?
+  memberships  StaffMembership[]
+
+  @@index([organizationId])
+}
+
+model PlanAssignment {
+  id            String   @id @default(cuid())
+  venueId       String   @unique
+  plan          PlanId
+  effectiveFrom DateTime @default(now())
+  effectiveUntil DateTime?
+  revision      Int      @default(1)
+  reason        String?
+  createdAt     DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id])
+}
+
+model StaffUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships StaffMembership[]
+  sessions    Session[]
+}
+
+model StaffMembership {
+  id             String    @id @default(cuid())
+  staffUserId    String
+  organizationId String
+  venueId        String?
+  role           StaffRole
+  createdAt      DateTime  @default(now())
+
+  staffUser    StaffUser    @relation(fields: [staffUserId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+  venue        Venue?       @relation(fields: [venueId], references: [id])
+
+  @@unique([staffUserId, organizationId, venueId, role])
+  @@index([venueId])
+  @@index([organizationId])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  staffUserId String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  staffUser StaffUser @relation(fields: [staffUserId], references: [id])
+
+  @@index([staffUserId])
+}

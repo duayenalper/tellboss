@@ -5,22 +5,23 @@
 | Alan | Değer |
 | --- | --- |
 | **Aktif paket** | `P02` |
-| **Durum** | `ready` |
+| **Durum** | `in_progress` |
 | **Branch** | `cursor/platform-dev-core-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P01` GEÇ (CI teyit push sonrası) |
-| **Sonraki paket** | `P02` tenant/staff/plan |
+| **Önceki tamamlanan** | `P01` GEÇ |
+| **Sonraki paket** | `P03` (P02 kapısından sonra) |
 
 ## Şimdi ne yapılıyor?
 
-P01 kapandı. Sırada **P02** — Organization/Venue, membership, session, entitlement matrix.
+P02 dilim 1: Nest bootstrap + Prisma tenant şeması + entitlement matrisi testleri.
 
 ## Sıradaki somut adım
 
-1. `docs/acceptance/P02.md` aç
-2. Prisma şema iskeleti: Organization, Venue, StaffUser, Session, PlanAssignment
-3. NestJS’e geçiş veya P01 http iskeleti üzerine auth/tenant modülleri (master: Nest P02)
-4. Cross-tenant negatif test iskeleti
+1. Staff invite + opaque session (login/logout)
+2. Founder onboarding CLI/seed (org+venue+plan)
+3. Cross-tenant integration test (CI PG)
+4. Session revocation + downgrade smoke
+5. P02 GEÇ → P03
 
 ## Kısa komut
 
@@ -28,5 +29,4 @@ P01 kapandı. Sırada **P02** — Organization/Venue, membership, session, entit
 
 ## Blokörler
 
-- Cloud hesapları yok (P02 local PG/CI service ile)
-- Node 22 pin
+- Agent’ta Docker yok; migrate/ready CI PG service ile
