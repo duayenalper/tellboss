@@ -75,10 +75,21 @@ describe.skipIf(!hasDb)('loyalty guest OTP e2e (pg)', () => {
     const verified = await loyalty.verifyOtp(slug, email, code)
     expect(verified.ok).toBe(true)
     expect(verified.account.email).toBe(email)
+    expect(verified.account.stampsBalance).toBe(1)
 
     const me = await loyalty.me(slug, verified.token)
     expect(me.authenticated).toBe(true)
-    if (me.authenticated) expect(me.account.email).toBe(email)
+    if (me.authenticated) {
+      expect(me.account.email).toBe(email)
+      expect(me.account.stampsBalance).toBe(1)
+    }
+
+    const checkIn = await loyalty.checkIn(slug, verified.token)
+    expect(checkIn.credited).toBe(true)
+    expect(checkIn.account.stampsBalance).toBe(2)
+    const again = await loyalty.checkIn(slug, verified.token)
+    expect(again.credited).toBe(false)
+    expect(again.account.stampsBalance).toBe(2)
 
     await loyalty.logout(verified.token)
     const after = await loyalty.me(slug, verified.token)

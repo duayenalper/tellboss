@@ -136,18 +136,39 @@ model Venue {
 
 /** P15 — optional loyalty GuestAccount (email OTP; never required for order/request). */
 model GuestAccount {
-  id         String    @id @default(cuid())
-  venueId    String
-  email      String
-  verifiedAt DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  venueId       String
+  email         String
+  verifiedAt    DateTime?
+  stampsBalance Int       @default(0)
+  pointsBalance Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  venue    Venue               @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  venue    Venue                 @relation(fields: [venueId], references: [id], onDelete: Cascade)
   sessions GuestAccountSession[]
+  ledger   GuestLoyaltyLedger[]
+  orders   VenueOrder[]
 
   @@unique([venueId, email])
   @@index([venueId])
+}
+
+/** Append-only loyalty ledger (points/stamps stub). */
+model GuestLoyaltyLedger {
+  id             String   @id @default(cuid())
+  guestAccountId String
+  reason         String
+  stampsDelta    Int      @default(0)
+  pointsDelta    Int      @default(0)
+  aggregateType  String?
+  aggregateId    String
+  createdAt      DateTime @default(now())
+
+  guestAccount GuestAccount @relation(fields: [guestAccountId], references: [id], onDelete: Cascade)
+
+  @@index([guestAccountId, createdAt])
+  @@unique([guestAccountId, reason, aggregateId])
 }
 
 model GuestOtpChallenge {
@@ -325,16 +346,20 @@ model VenueOrder {
   version        Int              @default(1)
   idempotencyKey String
   note           String?
+  /** Optional loyalty link when guest was signed in at create (never required). */
+  guestAccountId String?
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
   venue        Venue            @relation(fields: [venueId], references: [id])
   servicePoint ServicePoint     @relation(fields: [servicePointId], references: [id])
+  guestAccount GuestAccount?    @relation(fields: [guestAccountId], references: [id], onDelete: SetNull)
   items        VenueOrderItem[]
 
   @@unique([venueId, idempotencyKey])
   @@index([venueId, status, createdAt])
   @@index([servicePointId, createdAt])
+  @@index([guestAccountId])
 }
 
 model VenueOrderItem {

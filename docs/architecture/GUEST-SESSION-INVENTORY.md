@@ -7,7 +7,8 @@ Kaynak: kod + şema · 2026-12-06 · branch `cursor/p15-guest-otp-d5c4`
 | Kavram | Durum | Kanıt |
 | --- | --- | --- |
 | `GuestSession` Prisma modeli | **Yok** | `schema.prisma` — yok |
-| `GuestAccount` / OTP | **Var** (e-posta OTP, dilim 4) | `GuestAccount` + `GuestOtpChallenge` + `tb_guest` |
+| `GuestAccount` / OTP | **Var** (e-posta OTP + puan stub) | `GuestAccount` + ledger + `tb_guest` |
+| Puan / damga | **Stub** | welcome + daily check-in + order COMPLETED |
 | `loyalty` FeatureFlag | **Var** — Premium cafe+hotel | `packages/domain` entitlements |
 | `VenueEvent` append log | **Var** (dilim 2) | `schema.prisma` + `EventsService` |
 | QR bağlamı | **`?sp=<servicePointId>`** query | Guest Menu / Portal / Request / RoomService / Feedback |

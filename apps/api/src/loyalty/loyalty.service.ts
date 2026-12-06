@@ -8,6 +8,10 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common'
+import {
+  LOYALTY_LEDGER_REASONS,
+  LOYALTY_REWARDS,
+} from '@tellboss/domain'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { newOpaqueToken } from '../identity/crypto'
 import type { MailTransport } from '../feedback/mail'
@@ -118,6 +122,8 @@ export class LoyaltyService {
       update: { verifiedAt: new Date() },
     })
 
+    await this.creditWelcome(account.id)
+
     const token = newOpaqueToken()
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS)
     await this.prisma.guestAccountSession.create({
@@ -128,11 +134,15 @@ export class LoyaltyService {
       },
     })
 
+    const fresh = await this.prisma.guestAccount.findUniqueOrThrow({
+      where: { id: account.id },
+    })
+
     return {
       ok: true as const,
       token,
       expiresAt,
-      account: { id: account.id, email: account.email, venueId: venue.id },
+      account: this.accountDto(fresh),
     }
   }
 
@@ -146,10 +156,33 @@ export class LoyaltyService {
     return {
       authenticated: true as const,
       venueId: venue.id,
-      account: {
-        id: session.guestAccount.id,
-        email: session.guestAccount.email,
-      },
+      account: this.accountDto(session.guestAccount),
+    }
+  }
+
+  async checkIn(slug: string, token?: string | null) {
+    const venue = await this.loadLoyaltyVenue(slug)
+    if (!token) throw new UnauthorizedException('unauthenticated')
+    const session = await this.resolveSession(token)
+    if (!session || session.guestAccount.venueId !== venue.id) {
+      throw new UnauthorizedException('unauthenticated')
+    }
+    const dayKey = new Date().toISOString().slice(0, 10)
+    const credited = await this.creditOnce({
+      guestAccountId: session.guestAccount.id,
+      reason: LOYALTY_LEDGER_REASONS.CHECK_IN,
+      aggregateType: 'day',
+      aggregateId: dayKey,
+      stampsDelta: LOYALTY_REWARDS.CHECK_IN_STAMPS,
+      pointsDelta: 0,
+    })
+    const account = await this.prisma.guestAccount.findUniqueOrThrow({
+      where: { id: session.guestAccount.id },
+    })
+    return {
+      ok: true as const,
+      credited,
+      account: this.accountDto(account),
     }
   }
 
@@ -161,6 +194,113 @@ export class LoyaltyService {
       data: { revokedAt: new Date() },
     })
     return { ok: true as const }
+  }
+
+  /** Resolve guest account id for optional order linking (same venue). */
+  async resolveGuestAccountId(
+    venueId: string,
+    token?: string | null,
+  ): Promise<string | null> {
+    if (!token) return null
+    const session = await this.resolveSession(token)
+    if (!session || session.guestAccount.venueId !== venueId) return null
+    return session.guestAccount.id
+  }
+
+  /**
+   * Award stub points/stamps when a linked order reaches COMPLETED.
+   * No-op if venue lacks loyalty, no guest link, or already credited.
+   */
+  async creditOrderCompleted(input: {
+    venueId: string
+    orderId: string
+    guestAccountId: string | null | undefined
+  }) {
+    if (!input.guestAccountId) return { credited: false as const }
+    const venue = await this.prisma.venue.findUnique({
+      where: { id: input.venueId },
+      include: { plan: true },
+    })
+    if (!venue?.plan) return { credited: false as const }
+    if (!this.entitlements.assert(venue.plan.plan, venue.vertical, 'loyalty')) {
+      return { credited: false as const }
+    }
+    const account = await this.prisma.guestAccount.findFirst({
+      where: { id: input.guestAccountId, venueId: input.venueId },
+    })
+    if (!account) return { credited: false as const }
+
+    const credited = await this.creditOnce({
+      guestAccountId: account.id,
+      reason: LOYALTY_LEDGER_REASONS.ORDER_COMPLETED,
+      aggregateType: 'order',
+      aggregateId: input.orderId,
+      stampsDelta: LOYALTY_REWARDS.ORDER_COMPLETED_STAMPS,
+      pointsDelta: LOYALTY_REWARDS.ORDER_COMPLETED_POINTS,
+    })
+    return { credited }
+  }
+
+  private async creditWelcome(guestAccountId: string) {
+    await this.creditOnce({
+      guestAccountId,
+      reason: LOYALTY_LEDGER_REASONS.WELCOME,
+      aggregateType: 'account',
+      aggregateId: guestAccountId,
+      stampsDelta: LOYALTY_REWARDS.WELCOME_STAMPS,
+      pointsDelta: LOYALTY_REWARDS.WELCOME_POINTS,
+    })
+  }
+
+  private async creditOnce(input: {
+    guestAccountId: string
+    reason: string
+    aggregateType: string
+    aggregateId: string
+    stampsDelta: number
+    pointsDelta: number
+  }): Promise<boolean> {
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.guestLoyaltyLedger.create({
+          data: {
+            guestAccountId: input.guestAccountId,
+            reason: input.reason,
+            stampsDelta: input.stampsDelta,
+            pointsDelta: input.pointsDelta,
+            aggregateType: input.aggregateType,
+            aggregateId: input.aggregateId,
+          },
+        })
+        await tx.guestAccount.update({
+          where: { id: input.guestAccountId },
+          data: {
+            stampsBalance: { increment: input.stampsDelta },
+            pointsBalance: { increment: input.pointsDelta },
+          },
+        })
+      })
+      return true
+    } catch {
+      // Unique (guestAccountId, reason, aggregateId) → already credited
+      return false
+    }
+  }
+
+  private accountDto(account: {
+    id: string
+    email: string
+    venueId: string
+    stampsBalance: number
+    pointsBalance: number
+  }) {
+    return {
+      id: account.id,
+      email: account.email,
+      venueId: account.venueId,
+      stampsBalance: account.stampsBalance,
+      pointsBalance: account.pointsBalance,
+    }
   }
 
   private async resolveSession(token: string) {

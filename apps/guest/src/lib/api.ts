@@ -78,6 +78,7 @@ export async function submitRoomServiceOrder(
 ): Promise<{ ok: boolean; replayed: boolean; orderId: string; status: string }> {
   const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/orders`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'content-type': 'application/json',
       'idempotency-key': newIdempotencyKey(),
@@ -214,9 +215,17 @@ export function tryToMinor(priceMajor: number): number {
   return Math.round(priceMajor * 100)
 }
 
+export type LoyaltyAccount = {
+  id: string
+  email: string
+  venueId?: string
+  stampsBalance: number
+  pointsBalance: number
+}
+
 export type LoyaltyMe =
   | { authenticated: false; venueId: string }
-  | { authenticated: true; venueId: string; account: { id: string; email: string } }
+  | { authenticated: true; venueId: string; account: LoyaltyAccount }
 
 export async function fetchLoyaltyMe(slug: string): Promise<LoyaltyMe | null> {
   const res = await fetch(
@@ -251,7 +260,7 @@ export async function verifyLoyaltyOtp(
   slug: string,
   email: string,
   code: string,
-): Promise<{ ok: boolean; account: { id: string; email: string } }> {
+): Promise<{ ok: boolean; account: LoyaltyAccount }> {
   const res = await fetch(
     `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/otp/verify`,
     {
@@ -272,7 +281,20 @@ export async function verifyLoyaltyOtp(
     throw new Error('invalid_code')
   }
   if (!res.ok) throw new Error(`otp_verify_failed_${res.status}`)
-  return (await res.json()) as { ok: boolean; account: { id: string; email: string } }
+  return (await res.json()) as { ok: boolean; account: LoyaltyAccount }
+}
+
+export async function checkInLoyalty(
+  slug: string,
+): Promise<{ ok: boolean; credited: boolean; account: LoyaltyAccount }> {
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/check-in`,
+    { method: 'POST', credentials: 'include' },
+  )
+  if (res.status === 401) throw new Error('unauthenticated')
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (!res.ok) throw new Error(`check_in_failed_${res.status}`)
+  return (await res.json()) as { ok: boolean; credited: boolean; account: LoyaltyAccount }
 }
 
 export async function logoutLoyalty(slug: string): Promise<void> {

@@ -16,6 +16,7 @@ import {
 import type { Request } from 'express'
 import { Observable, interval, startWith, switchMap } from 'rxjs'
 import { SessionGuard } from '../identity/session.guard'
+import { GUEST_COOKIE } from '../loyalty/otp'
 import { OrdersService } from './orders.service'
 
 type Authed = Request & {
@@ -42,14 +43,19 @@ export class OrdersController {
       items?: Array<{ name: string; quantity: number; unitPriceMinor: number }>
       idempotencyKey?: string
     },
+    @Req() req: Request,
   ) {
     const key = idempotencyKey ?? body.idempotencyKey
+    const header = req.headers['x-guest-token']
+    const fromHeader = Array.isArray(header) ? header[0] : header
+    const guestToken = req.cookies?.[GUEST_COOKIE] ?? fromHeader
     const result = await this.orders.createPublic({
       slug,
       servicePointId: body.servicePointId ?? '',
       idempotencyKey: key ?? '',
       note: body.note,
       items: body.items ?? [],
+      guestToken,
     })
     return {
       ok: true,

@@ -11,6 +11,7 @@ import type { VenueOrderStatus } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { EventsService } from '../events/events.service'
+import { LoyaltyService } from '../loyalty/loyalty.service'
 
 export type CreateOrderItemInput = {
   name: string
@@ -24,6 +25,8 @@ export type CreateOrderInput = {
   idempotencyKey: string
   note?: string | null
   items: CreateOrderItemInput[]
+  /** Opaque guest session token (optional loyalty link). */
+  guestToken?: string | null
 }
 
 @Injectable()
@@ -32,6 +35,7 @@ export class OrdersService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
     @Inject(EventsService) private readonly events: EventsService,
+    @Inject(LoyaltyService) private readonly loyalty: LoyaltyService,
   ) {}
 
   async createPublic(input: CreateOrderInput) {
@@ -88,6 +92,11 @@ export class OrdersService {
     })
     if (existing) return { order: existing, replayed: true }
 
+    const guestAccountId = await this.loyalty.resolveGuestAccountId(
+      venue.id,
+      input.guestToken,
+    )
+
     try {
       const order = await this.prisma.venueOrder.create({
         data: {
@@ -95,6 +104,7 @@ export class OrdersService {
           servicePointId: sp.id,
           idempotencyKey: key,
           note: input.note?.trim() || null,
+          guestAccountId,
           status: 'RECEIVED',
           version: 1,
           items: {
@@ -114,7 +124,11 @@ export class OrdersService {
         servicePointId: sp.id,
         aggregateType: 'order',
         aggregateId: order.id,
-        payload: { status: order.status, itemCount: order.items.length },
+        payload: {
+          status: order.status,
+          itemCount: order.items.length,
+          guestLinked: Boolean(guestAccountId),
+        },
       })
       return { order, replayed: false }
     } catch (err) {
@@ -214,6 +228,13 @@ export class OrdersService {
       aggregateId: fresh.id,
       payload: { from, to: fresh.status, version: fresh.version },
     })
+    if (fresh.status === 'COMPLETED') {
+      await this.loyalty.creditOrderCompleted({
+        venueId: input.venueId,
+        orderId: fresh.id,
+        guestAccountId: fresh.guestAccountId,
+      })
+    }
     return fresh
   }
 
