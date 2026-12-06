@@ -60,5 +60,5 @@ export function sealedFileName(venueName: string) {
       .replace(/[^a-z0-9ğüşıöç]+/gi, '-')
       .replace(/^-|-$/g, '')
       .slice(0, 40) || 'isletme'
-  return `tellboss-menu-${slug}.tbmenu`
+  return `tellboss-menu-${slug}.menu`
 }

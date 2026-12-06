@@ -16,7 +16,7 @@ export const plans = [
     detail: 'Kafe veya küçük işletme · menü + temel istek',
     points: [
       'Dijital menü + masa / oda QR',
-      'Menü dijitalleştirici (PDF/foto → JSON)',
+      'Menü dijitalleştirici (PDF → dijital menü)',
       'Menü-only (sipariş kapalı kalabilir)',
       'İstek formu → işletme maili',
       'Sınırlı markalama (tek şablon)',
@@ -47,7 +47,7 @@ export const plans = [
 
 export const featureMatrix = [
   { name: 'Dijital menü + QR', standart: true, premium: true },
-  { name: 'Menü dijitalleştirici (PDF → JSON)', standart: true, premium: true },
+  { name: 'Menü dijitalleştirici (PDF → dijital menü)', standart: true, premium: true },
   { name: 'Menü-only (sipariş kapalı)', standart: true, premium: true },
   { name: 'İstek → işletme maili', standart: true, premium: true },
   { name: 'Masadan / odadan sipariş', standart: false, premium: true },
@@ -69,7 +69,7 @@ export const plannedFeatures = [
   },
   {
     title: 'Menü dijitalleştirici',
-    text: 'PDF’den ürün + görsel ayırır; tıklanabilir dijital menü önizler, tellboss-menu JSON üretir.',
+    text: 'PDF’den ürün + görsel ayırır; tıklanabilir menüyü önizler, indirip bize iletirsiniz.',
     tag: 'Standart',
   },
   {
@@ -112,7 +112,7 @@ export const plannedFeatures = [
 /** Başvuru formunda varsayılan seçili hizmetler — olmayanı çarpı ile çıkar */
 export const serviceCatalog = [
   { id: 'digital-menu', label: 'Dijital menü', group: 'Kafe & ortak' },
-  { id: 'menu-digitizer', label: 'Menü dijitalleştirici (PDF → JSON)', group: 'Kafe & ortak' },
+  { id: 'menu-digitizer', label: 'Menü dijitalleştirici', group: 'Kafe & ortak' },
   { id: 'table-qr', label: 'Masa QR', group: 'Kafe & ortak' },
   { id: 'table-order', label: 'Masadan sipariş', group: 'Kafe & ortak' },
   { id: 'order-board', label: 'Canlı sipariş tahtası', group: 'Kafe & ortak' },
@@ -220,9 +220,9 @@ export const changelog = [
     date: '2026-12-06',
     title: 'Menü dijitalleştirici',
     items: [
-      'PDF’den ürün + gömülü görsel çıkarma',
-      'Sayfadan kırpma ve tıklanabilir misafir menü önizlemesi',
-      'tellboss-menu/v1 JSON (görseller dahil)',
+      'PDF’den ürün + görsel eşleme',
+      'Tıklanabilir menü önizlemesi',
+      'Menü indir → TellBoss’a mail ile ilet',
     ],
   },
   {
@@ -260,7 +260,7 @@ export const homeFaqs = [
   },
   {
     q: 'Menümü nasıl ileteyim?',
-    a: 'Menü aracında PDF veya fotoğraf yükleyin, ürünleri düzenleyip tellboss-menu JSON indirin; başvuruya ekleyin. Ham PDF şart değil.',
+    a: 'Menü aracında PDF yükleyin, dijital menüyü önizleyin, indirip bize mail atın. Sisteme biz ekleriz.',
   },
 ]
 

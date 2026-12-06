@@ -1,13 +1,14 @@
-# TellBoss şifreli menü paketi
+# TellBoss menü dosyası (iç)
 
-İstemci yalnızca **public** anahtarı kullanır (`web/src/lib/menuCryptoPublic.ts`).
+Kullanıcı arayüzünde “şifreli paket” denmez. İndirilen `.menu` dosyası teknik olarak mühürlüdür; kullanıcı açamaz, TellBoss açar.
 
-Private anahtar: `ops/tellboss-menu-private.pem` (gitignore). Yedek: agent artifacts içindeki kopya.
+İstemci public key: `web/src/lib/menuCryptoPublic.ts`  
+Private key: `ops/tellboss-menu-private.pem` (gitignore)
 
 ## Açma
 
 ```bash
-node ops/decrypt-menu.mjs path/to/tellboss-menu-....tbmenu
+node ops/decrypt-menu.mjs path/to/tellboss-menu-....menu
 ```
 
-Çıktı: aynı ada `.decoded.json` (içinde ürün + görseller).
+Çıktı: `.decoded.json` (ürün + görseller).

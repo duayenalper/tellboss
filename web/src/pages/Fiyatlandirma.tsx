@@ -13,7 +13,7 @@ const pricingFaqs = [
   },
   {
     q: 'Menümü nasıl hazırlarım?',
-    a: 'Menü aracında PDF veya fotoğraf yükleyip tellboss-menu JSON indirin; başvuruya ekleyin. Ham PDF şart değil.',
+    a: 'Menü aracında PDF yükleyin, dijital menüyü önizleyin, indirip bize mail atın. Sisteme biz ekleriz.',
   },
   {
     q: 'Premium ücreti nasıl?',

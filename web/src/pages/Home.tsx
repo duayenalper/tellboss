@@ -149,8 +149,7 @@ export function Home() {
             <p className="eyebrow">Kurulum kolaylığı</p>
             <h2 className="display display-lg">Menüyü PDF’den ürün listesine çevirin</h2>
             <p className="lede">
-              Ham menü PDF’i değil; tellboss-menu JSON. Telefondan fotoğraf veya PDF yükleyin, satırları düzeltin,
-              başvuruya ekleyin.
+              PDF’yi dijital menüye çevirin, önizlemeyi görün, menüyü indirip bize mail atın — sisteme biz ekleriz.
             </p>
           </Reveal>
           <Reveal>
@@ -168,7 +167,7 @@ export function Home() {
               <li className="rail__item">
                 <span className="rail__n">03</span>
                 <h3>İlet</h3>
-                <p>JSON indirip başvuru mailine ekleyin.</p>
+                <p>Menüyü indirip bize mail atın.</p>
               </li>
             </ol>
             <p className="center-note" style={{ marginTop: '1.25rem' }}>

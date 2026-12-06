@@ -164,7 +164,7 @@ export function MenuAraci() {
     a.click()
     URL.revokeObjectURL(url)
     setSealedReady(true)
-    setToast('Şifreli menü dosyası indirildi. Bunu başvuru mailine ekleyin — yalnızca TellBoss açabilir.')
+    setToast('Menü indirildi. Bu dosyayı bize mail ile gönderin; sisteme biz ekleriz.')
   }
 
   async function shareSealed() {
@@ -172,18 +172,18 @@ export function MenuAraci() {
     const { blob, name } = await makeSealedBlob()
     const file = new File([blob], name, { type: 'application/octet-stream' })
     if (!navigator.canShare?.({ files: [file] })) {
-      setToast('Bu tarayıcı dosya paylaşımını desteklemiyor. İndirip mailinize ekleyin.')
+      setToast('Bu tarayıcı paylaşımı desteklemiyor. Menüyü indirip mailinize ekleyin.')
       await downloadSealed()
       return
     }
     try {
       await navigator.share({
         files: [file],
-        title: 'TellBoss menü paketi',
-        text: 'Şifreli tellboss-menu dosyası — yalnızca TellBoss açabilir.',
+        title: 'TellBoss menü',
+        text: 'Dijital menü dosyası — TellBoss başvurusu için.',
       })
       setSealedReady(true)
-      setToast('Dosya paylaşım sayfasına gönderildi. Gmail seçerseniz ek olarak gidebilir.')
+      setToast('Paylaşım açıldı. Gmail seçip dosyayı bize iletebilirsiniz.')
     } catch {
       // user cancelled
     }
@@ -194,7 +194,7 @@ export function MenuAraci() {
     const count = payload.categories.reduce((n, c) => n + c.items.length, 0)
     const withImg = countImages(readyItems)
     const body = [
-      'TellBoss Standart başvurusu — şifreli menü paketi',
+      'TellBoss Standart başvurusu — dijital menü',
       '',
       `İşletme: ${venueName || '—'}`,
       `Yetkili: ${contactName || '—'}`,
@@ -203,17 +203,16 @@ export function MenuAraci() {
       `Şehir: ${city || '—'}`,
       '',
       `Menü: ${count} ürün · ${withImg} görselli`,
-      `Kaynak dosya: ${fileName || '—'}`,
+      `Kaynak: ${fileName || '—'}`,
       '',
-      'EK: tellboss-menu-*.tbmenu (şifreli — yalnızca TellBoss açar)',
-      'Lütfen indirdiğiniz .tbmenu dosyasını bu mailin eki olarak ekleyin.',
-      'Ham PDF göndermenize gerek yok.',
+      'Lütfen indirdiğiniz menü dosyasını (tellboss-menu-*.menu) bu mailin eki olarak ekleyin.',
+      'Ham PDF göndermenize gerek yok — önizlemeyi sitede zaten gördünüz.',
       '',
-      'Not: mailto eki tarayıcıdan otomatik ekleyemez; dosyayı eklerden seçmeniz gerekir.',
+      'Not: Mail eki tarayıcıdan otomatik eklenmez; indirdiğiniz dosyayı eklerden seçmeniz gerekir.',
     ].join('\n')
 
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      `TellBoss menü paketi — ${venueName || contactName || 'başvuru'}`,
+      `TellBoss menü — ${venueName || contactName || 'başvuru'}`,
     )}&body=${encodeURIComponent(body)}`
   }
 
@@ -222,8 +221,8 @@ export function MenuAraci() {
       <Seo title="Menü dijitalleştirici" />
       <PageHero
         eyebrow="Standart araç"
-        title="PDF’yi görselli dijital menüye çevirin"
-        text="Yükleyin; yazı ile görsel eşlenir, tıklanabilir menü oluşur. İndirdiğiniz paket şifrelidir — yalnızca TellBoss açar; bedava genel araç değildir."
+        title="PDF’yi dijital menüye çevirin"
+        text="Yükleyin, ürünleri ve görselleri kontrol edin, nasıl göründüğünü burada görün. Sonra menüyü indirip bize mail atın — sisteme biz ekleriz."
         primaryTo="#arac"
         primaryLabel="Menüyü yükle"
         secondaryTo="/kayit"
@@ -271,7 +270,7 @@ export function MenuAraci() {
                 <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="İstanbul" />
               </label>
               <p className="menu-digitize__note">
-                İşlem bitince şifreli menü dosyasını indirip başvuru mailine ekleyeceksiniz. Ham PDF gerekmez.
+                İşlem bitince menüyü indirip bize mail atın. Önizlemeyi bu ekranda görürsünüz; ham PDF gerekmez.
               </p>
             </div>
           </div>
@@ -282,25 +281,25 @@ export function MenuAraci() {
         <div className="container menu-tool">
           <Reveal className="section-head">
             <p className="eyebrow">Akış</p>
-            <h2 className="display display-lg">Yükle → dijitalleşsin → şifreli paket</h2>
+            <h2 className="display display-lg">Yükle → gör → indir → bize gönder</h2>
             <p className="lede">
-              Hangi yazının hangi görsele ait olduğu konumla eşlenir. Siz yalnızca sonucu kontrol edip TellBoss’a
-              iletirsiniz.
+              Menünün nasıl göründüğünü burada kontrol edin. İndirdiğiniz dosyayı açmanız gerekmez — sisteme biz
+              ekleriz.
             </p>
           </Reveal>
 
           <div className="menu-tool__steps">
             <div>
               <strong>01</strong>
-              <p>PDF yükle — dijitalleştirme ekranı</p>
+              <p>PDF yükle — dijitalleşsin</p>
             </div>
             <div>
               <strong>02</strong>
-              <p>Başvuru bilgisi + görsel kontrol</p>
+              <p>Önizlemeyi kontrol et</p>
             </div>
             <div>
               <strong>03</strong>
-              <p>Şifreli .tbmenu indir → mail ekle</p>
+              <p>Menüyü indir → bize mail at</p>
             </div>
           </div>
 
@@ -353,7 +352,7 @@ export function MenuAraci() {
                   />
                   <p className="menu-tool__drop-title">Menü PDF veya fotoğraf yükleyin</p>
                   <p className="menu-tool__drop-hint">
-                    Yükleme sonrası “dijital hale getiriliyor” ekranı açılır. Çıktı şifreli .tbmenu’dur.
+                    Yükleyince dijitalleştirme başlar. Bitince menüyü burada görür, indirir, bize mail atarsınız.
                   </p>
                   {fileName ? <p className="menu-tool__file">{fileName}</p> : null}
                 </div>
@@ -380,7 +379,7 @@ export function MenuAraci() {
                       onClick={() => void downloadSealed()}
                       disabled={!readyItems.length}
                     >
-                      Şifreli menüyü indir
+                      Menüyü indir
                     </button>
                     {shareSupported ? (
                       <button
@@ -398,21 +397,24 @@ export function MenuAraci() {
                       onClick={openApplicationMail}
                       disabled={!readyItems.length}
                     >
-                      Başvuru maili aç
+                      Bize mail aç
                     </button>
                   </div>
                 </div>
 
                 <p className="menu-tool__lock-note">
-                  İndirdiğiniz <strong>.tbmenu</strong> dosyası RSA + AES ile mühürlüdür; tarayıcıda veya başka bir
-                  ücretsiz araçta açılamaz. Yalnızca TellBoss private anahtarıyla çözülür. Mailto eki otomatik
-                  eklenemez — dosyayı indirdikten sonra mailinize eklerden seçin
-                  {shareSupported ? ' (veya “Paylaş” ile Gmail’i deneyin)' : ''}.
+                  Menünün görünümünü sağdaki önizlemede kontrol edin. İndirdiğiniz dosyayı açmanız gerekmez — bize
+                  mail atın, sisteme biz ekleriz. Mail eki otomatik eklenmez; indirdiğiniz dosyayı eklerden seçin
+                  {shareSupported ? ' (veya Paylaş ile Gmail deneyin)' : ''}.
                 </p>
 
                 {sealedReady ? (
                   <p className="menu-tool__next">
-                    Paket hazır. <button type="button" className="text-link-btn" onClick={openApplicationMail}>Başvuru mailini açın</button> ve indirdiğiniz .tbmenu dosyasını ekleyin.
+                    Menü indirildi.{' '}
+                    <button type="button" className="text-link-btn" onClick={openApplicationMail}>
+                      Maili açın
+                    </button>{' '}
+                    ve indirdiğiniz dosyayı ekleyin.
                   </p>
                 ) : null}
 
@@ -571,13 +573,13 @@ export function MenuAraci() {
                 />
 
                 <p className="menu-tool__next">
-                  Kontrol bitince şifreli dosyayı indirin, ardından{' '}
-                  <Link to="/kayit">başvuru</Link> / mail ile .tbmenu’yu ekleyin.
+                  Beğendiyseniz menüyü indirin ve bize mail atın. İsterseniz{' '}
+                  <Link to="/kayit">başvuru formundan</Link> da ilerleyin.
                 </p>
               </div>
 
               <aside className="menu-tool__preview-pane">
-                <p className="eyebrow">Misafir önizleme</p>
+                <p className="eyebrow">Menü nasıl görünüyor</p>
                 <MenuGuestPreview venueName={venueName} items={items} />
               </aside>
             </div>
@@ -586,8 +588,8 @@ export function MenuAraci() {
       </section>
 
       <FinalCta
-        title="Şifreli menü paketini gönderin"
-        text="Üyelik yok. .tbmenu dosyasını mailinize ekleyin — yalnızca biz açarız; ücretsiz genel dönüştürücü değildir."
+        title="Menüyü indirip bize gönderin"
+        text="Önizlemeyi burada gördünüz. Dosyayı indirin, mailinize ekleyin — sisteme TellBoss ekler."
       />
     </>
   )
