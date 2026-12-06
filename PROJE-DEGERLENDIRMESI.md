@@ -1,6 +1,6 @@
 # tellboss — Proje değerlendirmesi
 
-**Tam sistem metni:** [`docs/TELLBOSS.md`](docs/TELLBOSS.md)  
-**Teknik özet:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-
-TellBoss = kafe/otel Venue OS (Menu → Ops → Guest). Pazarlama + menü aracı korunur; platform yeşil alan.
+- Kanon: [`docs/TELLBOSS.md`](docs/TELLBOSS.md)
+- Master plan: [`docs/architecture/MASTER-PLAN.md`](docs/architecture/MASTER-PLAN.md)
+- **Nerede:** [`docs/dev/STATE.md`](docs/dev/STATE.md) · `bash scripts/dev-status.sh`
+- İlerlet: **sıradaki adıma geç**

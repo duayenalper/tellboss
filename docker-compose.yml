@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tellboss
+      POSTGRES_PASSWORD: tellboss
+      POSTGRES_DB: tellboss
+    ports:
+      - '5432:5432'
+    volumes:
+      - tellboss_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tellboss -d tellboss']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tellboss_pg:

@@ -1,0 +1,6 @@
+{
+  "name": "@tellboss/guest",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Guest PWA skeleton — real app in P04"
+}
