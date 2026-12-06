@@ -1676,6 +1676,8 @@
   padding: 0;
   display: grid;
   gap: 0.65rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .menu-tool__row {
@@ -1713,6 +1715,8 @@
   display: grid;
   gap: 1rem;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   background: #fff;
   border: 1px solid var(--tb-ink-faint);
   border-radius: var(--tb-radius);
@@ -1821,12 +1825,15 @@
 }
 
 .menu-tool__row--media {
-  grid-template-columns: 72px 1fr auto;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
   gap: 0.65rem;
   padding: 0.65rem;
   border: 1px solid var(--tb-ink-faint);
   border-radius: 14px;
   background: color-mix(in srgb, #EEF1F5 40%, #fff);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .menu-tool__thumb {
@@ -1851,7 +1858,14 @@
 .menu-tool__fields {
   display: grid;
   gap: 0.4rem;
-  grid-template-columns: 1.15fr 0.85fr 0.85fr 0.5fr;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 0.55fr);
+}
+
+.menu-tool__fields input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .menu-tool__fields .menu-tool__desc {
@@ -1862,6 +1876,7 @@
   display: grid;
   gap: 0.35rem;
   align-content: start;
+  min-width: 0;
 }
 
 .menu-crop {

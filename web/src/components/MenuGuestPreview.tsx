@@ -55,7 +55,9 @@ export function MenuGuestPreview({
     const el = catRefs.current[cat]
     if (!root || !el) return
     jumpLockRef.current = Date.now() + 650
-    const top = el.offsetTop - 8
+    const rail = root.querySelector('.guest-menu__rail')
+    const railH = rail instanceof HTMLElement ? rail.offsetHeight : 52
+    const top = el.offsetTop - railH - 4
     root.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
   }
 
