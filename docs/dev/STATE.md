@@ -2,21 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P06` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P07` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/order-domain-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P05` GEÇ |
-| **Sonraki paket** | `P07` |
+| **Önceki tamamlanan** | `P06` GEÇ |
+| **Sonraki paket** | `P08` |
 
 ## Şimdi ne yapılıyor?
 
-P06 dilim 1: VenueOrder şema, transition makinesi, idempotent create, staff list/transition.
+P06 kapandı (CI yeşil). Sırada **P07** Cafe Operator board + realtime.
 
 ## Sıradaki somut adım
 
-1. P06 kapısını kapat (CI e2e yeşil) veya guest order UI ince dilim
-2. P07 Cafe Operator board + realtime
+1. `apps/operator` Vite iskeleti + order board
+2. Transition butonları (optimistic version)
+3. Realtime (Socket.IO / SSE) — ADR-005
 
 ## Kısa komut
 
