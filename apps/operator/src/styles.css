@@ -134,6 +134,57 @@ body,
   gap: 0.55rem;
 }
 
+.op-soldout {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 2rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.op-soldout li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(232, 213, 181, 0.18);
+  border-radius: 12px;
+  background: rgba(18, 38, 61, 0.55);
+}
+
+.op-soldout li.is-off {
+  opacity: 0.72;
+}
+
+.op-soldout li div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.op-soldout li span {
+  color: rgba(244, 239, 230, 0.65);
+  font-size: 0.85rem;
+}
+
+.op-soldout button {
+  flex: 0 0 auto;
+  border: 1px solid rgba(232, 213, 181, 0.28);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.op-soldout button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .op-home-link {
   display: block;
   text-align: center;

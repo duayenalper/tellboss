@@ -147,3 +147,30 @@ export function nextRequestStatus(status: QueueRequest['status']): string | null
   if (status === 'IN_PROGRESS') return 'RESOLVED'
   return null
 }
+
+export type PublishedMenuItem = {
+  id: string
+  category: string
+  subcategory: string | null
+  name: string
+  available: boolean
+  priceMinor: number | null
+}
+
+export function fetchPublishedItems(venueId: string) {
+  return api<{
+    menuVersionId: string
+    revision: number
+    items: PublishedMenuItem[]
+  }>(`/v1/venues/${encodeURIComponent(venueId)}/menu/published-items`)
+}
+
+export function setItemAvailability(venueId: string, itemId: string, available: boolean) {
+  return api<{ ok: boolean; item: { id: string; name: string; available: boolean } }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/menu/items/${encodeURIComponent(itemId)}/availability`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ available }),
+    },
+  )
+}

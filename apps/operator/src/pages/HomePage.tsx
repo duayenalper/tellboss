@@ -50,6 +50,9 @@ export function HomePage() {
             <Link className="op-home-link" to={`/requests/${venueId}`}>
               Oda istekleri
             </Link>
+            <Link className="op-home-link" to={`/sold-out/${venueId}`}>
+              Tükendi
+            </Link>
           </div>
         ) : null}
         <button type="button" className="op-ghost" onClick={() => void onLogout()}>

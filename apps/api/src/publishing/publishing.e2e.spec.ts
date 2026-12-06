@@ -10,6 +10,7 @@ import { PrismaClient } from '@prisma/client'
 import { readFileSync } from 'node:fs'
 import { AuthService } from '../identity/auth.service'
 import { CatalogService } from '../catalog/catalog.service'
+import { EntitlementsService } from '../entitlements/entitlements.service'
 import { PublishingService } from './publishing.service'
 import { ServicePointsService } from './service-points.service'
 import { LocalSnapshotStore } from './snapshot-store'
@@ -31,7 +32,11 @@ describe.skipIf(!hasDb)('publish flow e2e (pg)', () => {
     root = await mkdtemp(join(tmpdir(), 'tb-pub-'))
     const store = new LocalSnapshotStore(root)
     publishing = new PublishingService(prisma as never, store)
-    catalog = new CatalogService(prisma as never)
+    catalog = new CatalogService(
+      prisma as never,
+      new EntitlementsService(),
+      publishing,
+    )
     points = new ServicePointsService(prisma as never)
     const auth = new AuthService(prisma as never)
 

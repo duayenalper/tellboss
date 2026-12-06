@@ -136,6 +136,37 @@ export class PublishingService {
     return { slug: venue.slug, menuVersionId: version.id, ...written }
   }
 
+  /**
+   * Rebuild guest snapshot from published MenuItemRow availability (sold_out).
+   * Keeps revision; overwrites current menu.json + manifest checksum.
+   */
+  async rewritePublishedFromRows(venueId: string, organizationId: string) {
+    const venue = await this.prisma.venue.findFirst({
+      where: { id: venueId, organizationId },
+    })
+    if (!venue) throw new NotFoundException('venue_not_found')
+
+    const version = await this.prisma.menuVersion.findFirst({
+      where: { venueId: venue.id, status: 'published' },
+      include: { items: { orderBy: { sortOrder: 'asc' } } },
+    })
+    if (!version) throw new NotFoundException('published_menu_not_found')
+
+    const menuJson = this.buildGuestMenuJsonFromRows(version)
+    // Keep sourceJson aligned so later full publishes don't revive sold-out items.
+    await this.prisma.menuVersion.update({
+      where: { id: version.id },
+      data: { sourceJson: JSON.parse(menuJson) as object },
+    })
+
+    try {
+      return await this.store.rewriteCurrent(venue.slug, menuJson)
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'rewrite_failed'
+      throw new BadRequestException(msg)
+    }
+  }
+
   private buildGuestMenuJson(version: {
     venueName: string
     currency: string
@@ -153,8 +184,20 @@ export class PublishingService {
     if (source && typeof source === 'object' && source.schema === MENU_SCHEMA) {
       return `${JSON.stringify(source)}\n`
     }
+    return this.buildGuestMenuJsonFromRows(version)
+  }
 
-    // Rebuild from normalized rows if source missing
+  private buildGuestMenuJsonFromRows(version: {
+    venueName: string
+    items: Array<{
+      category: string
+      subcategory: string | null
+      name: string
+      description: string
+      priceMinor: number | null
+      available: boolean
+    }>
+  }): string {
     const byCat = new Map<string, TellBossMenuFile['categories'][0]>()
     for (const item of version.items) {
       let cat = byCat.get(item.category)
@@ -165,7 +208,10 @@ export class PublishingService {
       const section =
         cat.sections.find((s) => s.name === (item.subcategory ?? null)) ??
         (() => {
-          const s = { name: item.subcategory, items: [] as TellBossMenuFile['categories'][0]['sections'][0]['items'] }
+          const s = {
+            name: item.subcategory,
+            items: [] as TellBossMenuFile['categories'][0]['sections'][0]['items'],
+          }
           cat!.sections.push(s)
           return s
         })()
