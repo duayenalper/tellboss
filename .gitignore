@@ -23,6 +23,7 @@ Thumbs.db
 uploads/
 *.dump
 *.sql
+!apps/api/prisma/migrations/**/*.sql
 
 # Menü şifreleme — özel anahtar asla commit edilmez
 ops/tellboss-menu-private.pem
