@@ -4,23 +4,23 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P01` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P02` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/platform-dev-core-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P00` GEÇ |
-| **Sonraki paket** | `P02` |
+| **Önceki tamamlanan** | `P01` GEÇ (CI teyit push sonrası) |
+| **Sonraki paket** | `P02` tenant/staff/plan |
 
 ## Şimdi ne yapılıyor?
 
-P01 — workspace iskeleti ayakta; kalan: compose smoke, kök README, secret checklist.
+P01 kapandı. Sırada **P02** — Organization/Venue, membership, session, entitlement matrix.
 
 ## Sıradaki somut adım
 
-1. `docker compose up -d` + PG health
-2. Kök `README.md` (clone → status → api → web)
-3. `docs/runbooks/secrets-checklist.md`
-4. P01 acceptance GEÇ → P02
+1. `docs/acceptance/P02.md` aç
+2. Prisma şema iskeleti: Organization, Venue, StaffUser, Session, PlanAssignment
+3. NestJS’e geçiş veya P01 http iskeleti üzerine auth/tenant modülleri (master: Nest P02)
+4. Cross-tenant negatif test iskeleti
 
 ## Kısa komut
 
@@ -28,5 +28,5 @@ P01 — workspace iskeleti ayakta; kalan: compose smoke, kök README, secret che
 
 ## Blokörler
 
-- Node 22 pin (24 sonra)
-- Cloud hesapları yok (local devam)
+- Cloud hesapları yok (P02 local PG/CI service ile)
+- Node 22 pin

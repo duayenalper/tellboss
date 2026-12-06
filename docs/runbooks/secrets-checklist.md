@@ -1,0 +1,19 @@
+# Secrets checklist (staging / production)
+
+P01 dokümanı. Deploy öncesi doldur; secret değerleri asla commit etme.
+
+| Secret / env | Local | Staging | Production | Not |
+| --- | --- | --- | --- | --- |
+| `DATABASE_URL` | compose | ayrı DB | ayrı DB | Private network |
+| `API_PORT` | 3000 | — | — | |
+| `CORS_ORIGINS` | localhost | staging origins | exact allowlist | |
+| Session signing / cookie secret | P02 | ayrı | ayrı | |
+| R2 access keys | — | staging prefix | prod prefix | |
+| Resend API key | — | staging | prod | Feedback Worker |
+| iyzico keys | — | sandbox | live | P13 |
+| Sentry DSN | — | opsiyonel | PII scrub | |
+
+Kurallar:
+- Staging ve production **ayrı** secret store.
+- `.env` gitignore; yalnızca `.env.example` şablon.
+- Log’a secret/PII yazma.
