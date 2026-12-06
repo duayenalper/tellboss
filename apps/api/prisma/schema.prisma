@@ -72,6 +72,7 @@ model Venue {
   requests      VenueRequest[]
   deal          VenueDeal?
   season        VenueSeason?
+  planChanges   PlanChangeLog[]
 
   @@index([organizationId])
 }
@@ -259,6 +260,23 @@ model PlanAssignment {
   createdAt     DateTime @default(now())
 
   venue Venue @relation(fields: [venueId], references: [id])
+}
+
+/** P13 — operatör plan atama denetim izi (manuel abonelik). */
+model PlanChangeLog {
+  id               String   @id @default(cuid())
+  venueId          String
+  fromPlan         PlanId?
+  toPlan           PlanId
+  reason           String
+  actorStaffUserId String
+  revision         Int
+  createdAt        DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, createdAt])
+  @@index([actorStaffUserId])
 }
 
 model StaffUser {

@@ -190,6 +190,14 @@ body,
   cursor: wait;
 }
 
+.op-features {
+  margin: 0 0 1rem;
+  color: rgba(232, 213, 181, 0.85);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
 .op-soldout {
   list-style: none;
   margin: 0;

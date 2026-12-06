@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { BillingModule } from './billing/billing.module'
 import { CatalogModule } from './catalog/catalog.module'
 import { DealsModule } from './deals/deals.module'
 import { EntitlementsModule } from './entitlements/entitlements.module'
@@ -25,6 +26,7 @@ import { VenuesModule } from './venues/venues.module'
     RequestsModule,
     DealsModule,
     PremiumModule,
+    BillingModule,
   ],
   controllers: [HealthController],
 })

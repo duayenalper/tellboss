@@ -266,3 +266,41 @@ export function patchTableLabel(venueId: string, servicePointId: string, guestLa
     },
   )
 }
+
+export type VenuePlanView = {
+  venueId: string
+  name: string
+  vertical: string
+  plan: string
+  revision: number
+  reason: string | null
+  effectiveFrom: string
+  features: string[]
+  history: Array<{
+    id: string
+    fromPlan: string | null
+    toPlan: string
+    reason: string
+    revision: number
+    createdAt: string
+    actorStaffUserId: string
+  }>
+}
+
+export function fetchVenuePlan(venueId: string) {
+  return api<VenuePlanView>(`/v1/venues/${encodeURIComponent(venueId)}/plan`)
+}
+
+export function assignPlan(venueId: string, payload: { plan: string; reason: string }) {
+  return api<{
+    venueId: string
+    plan: string
+    revision: number
+    reason: string | null
+    features: string[]
+    fromPlan: string
+  }>(`/v1/venues/${encodeURIComponent(venueId)}/plan`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
