@@ -1,5 +1,12 @@
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
 
+function newIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+  return `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 export async function submitFeedback(
   slug: string,
   payload: {
@@ -23,4 +30,34 @@ export async function submitFeedback(
     throw new Error(text || `submit_failed_${res.status}`)
   }
   return (await res.json()) as { ok: boolean; id: string }
+}
+
+export async function submitRoomRequest(
+  slug: string,
+  payload: {
+    servicePointId: string
+    body: string
+    kind: string
+  },
+): Promise<{ ok: boolean; replayed: boolean }> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/requests`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': newIdempotencyKey(),
+    },
+    body: JSON.stringify(payload),
+  })
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('invalid_service_point')) throw new Error('invalid_service_point')
+    throw new Error(text || 'bad_request')
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `submit_failed_${res.status}`)
+  }
+  return (await res.json()) as { ok: boolean; replayed: boolean }
 }

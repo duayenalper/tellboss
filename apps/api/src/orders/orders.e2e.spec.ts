@@ -6,7 +6,11 @@ import { PrismaClient } from '@prisma/client'
 import { AuthService } from '../identity/auth.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { OrdersService } from './orders.service'
-import { ConflictException, ForbiddenException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common'
 
 const hasDb = Boolean(process.env.DATABASE_URL)
 
@@ -119,5 +123,46 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
         items: [{ name: 'Su', quantity: 1, unitPriceMinor: 1000 }],
       }),
     ).rejects.toBeInstanceOf(ForbiddenException)
+  })
+
+  it('allows room_service order on premium hotel room SP and staff board', async () => {
+    const ts = Date.now()
+    const auth = new AuthService(prisma as never)
+    const prem = await auth.founderBootstrap({
+      orgName: 'Prem Hotel Org',
+      venueName: 'Prem Hotel',
+      slug: `ph-${ts}`,
+      vertical: 'hotel',
+      plan: 'premium',
+      ownerEmail: `ph-${ts}@example.com`,
+      ownerPassword: 'password-prem-12',
+    })
+    const room = await prisma.servicePoint.create({
+      data: { venueId: prem.venueId, kind: 'room', label: '1201' },
+    })
+    const lobby = await prisma.servicePoint.create({
+      data: { venueId: prem.venueId, kind: 'counter', label: 'Lobby' },
+    })
+
+    await expect(
+      orders.createPublic({
+        slug: `ph-${ts}`,
+        servicePointId: lobby.id,
+        idempotencyKey: `ph-lobby-${ts}-abcdef`,
+        items: [{ name: 'Çay', quantity: 1, unitPriceMinor: 5000 }],
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException)
+
+    const created = await orders.createPublic({
+      slug: `ph-${ts}`,
+      servicePointId: room.id,
+      idempotencyKey: `ph-room-${ts}-abcdef`,
+      items: [{ name: 'Çay', quantity: 1, unitPriceMinor: 5000 }],
+    })
+    expect(created.replayed).toBe(false)
+    expect(created.order.status).toBe('RECEIVED')
+
+    const board = await orders.listBoard(prem.venueId, prem.organizationId)
+    expect(board.items.some((o) => o.id === created.order.id)).toBe(true)
   })
 })
