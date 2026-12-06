@@ -3,6 +3,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Inject,
   Post,
   Req,
   Res,
@@ -34,7 +35,7 @@ const CreateInviteSchema = z.object({
 
 @Controller()
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   @Post('v1/auth/login')
   async login(
