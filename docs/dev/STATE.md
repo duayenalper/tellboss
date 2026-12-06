@@ -2,22 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P04` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P05` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/platform-dev-core-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P03` GEÇ |
-| **Sonraki paket** | `P05` |
+| **Önceki tamamlanan** | `P04` GEÇ |
+| **Sonraki paket** | `P06` |
 
 ## Şimdi ne yapılıyor?
 
-P04 dilim 1: local snapshot publish, ServicePoint/QR şema, Guest Vite PWA `/m/:slug`.
+P04 kapandı (publish + offline guest). Sırada **P05** Standart feedback Worker (R1-STANDARD).
 
 ## Sıradaki somut adım
 
-1. Publish akışını DB ile uçtan uca doğrula (seed → import → publish → guest)
-2. API kapalıyken guest okuma kanıtı (acceptance checkbox)
-3. R2 adapter wiring (secret varsa) veya P04 kapısı
+1. Feedback Prisma şeması + public POST ingest
+2. Guest form (menü sonrası / rota)
+3. Rate limit + tenant liste okuma
 
 ## Kısa komut
 

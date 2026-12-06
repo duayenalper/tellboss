@@ -1,0 +1,50 @@
+{
+  "schema": "tellboss-menu/v1",
+  "exportedAt": "2026-12-06T16:30:00.000Z",
+  "venueName": "Publish Cafe",
+  "currency": "TRY",
+  "source": {
+    "fileName": "sample-menu.json",
+    "method": "manual"
+  },
+  "categories": [
+    {
+      "name": "Kahvaltı",
+      "sections": [
+        {
+          "name": null,
+          "items": [
+            {
+              "name": "Serpme",
+              "price": 450,
+              "description": "2 kişilik",
+              "available": true
+            },
+            {
+              "name": "Menemen",
+              "price": 160,
+              "description": "",
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kahve",
+      "sections": [
+        {
+          "name": null,
+          "items": [
+            {
+              "name": "Espresso",
+              "price": 80,
+              "description": "",
+              "available": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
