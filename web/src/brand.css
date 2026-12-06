@@ -1,0 +1,78 @@
+/*
+  TellBoss Brand System
+  Emotion: calm + confident
+  Metaphor: clear signal → right person
+  Principles: purpose, simplicity, craft, delight (emilkowalski/skills apple-design)
+*/
+
+:root {
+  /* Canvas — cool mist, not warm cream */
+  --tb-canvas: #eef1f5;
+  --tb-surface: #f7f8fb;
+  --tb-white: #ffffff;
+
+  /* Ink */
+  --tb-ink: #12151a;
+  --tb-ink-soft: rgba(18, 21, 26, 0.72);
+  --tb-ink-mute: rgba(18, 21, 26, 0.52);
+  --tb-ink-faint: rgba(18, 21, 26, 0.12);
+
+  /* Signal accent — routing / clarity */
+  --tb-signal: #2563eb;
+  --tb-signal-deep: #1d4ed8;
+  --tb-signal-soft: rgba(37, 99, 235, 0.12);
+
+  /* Status */
+  --tb-ok: #0f9f6e;
+  --tb-warn: #c47a1a;
+
+  /* Materials */
+  --tb-glass: rgba(247, 248, 251, 0.72);
+  --tb-glass-border: rgba(255, 255, 255, 0.55);
+  --tb-shadow: 0 18px 50px rgba(18, 21, 26, 0.1);
+  --tb-shadow-soft: 0 10px 30px rgba(18, 21, 26, 0.06);
+
+  /* Type */
+  --tb-font-display: "Sora", system-ui, sans-serif;
+  --tb-font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Rhythm */
+  --tb-space-1: 0.25rem;
+  --tb-space-2: 0.5rem;
+  --tb-space-3: 0.75rem;
+  --tb-space-4: 1rem;
+  --tb-space-5: 1.5rem;
+  --tb-space-6: 2rem;
+  --tb-space-7: 3rem;
+  --tb-space-8: 4.5rem;
+  --tb-radius: 1.25rem;
+  --tb-radius-sm: 0.85rem;
+  --tb-max: 1120px;
+
+  /* Motion — critically damped defaults */
+  --tb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tb-press: 100ms ease-out;
+  --tb-spring: 0.4s;
+
+  color: var(--tb-ink);
+  background: var(--tb-canvas);
+  font-family: var(--tb-font-body);
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --tb-glass: #f7f8fb;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --tb-glass: #ffffff;
+    --tb-ink-soft: rgba(18, 21, 26, 0.86);
+    --tb-ink-faint: rgba(18, 21, 26, 0.28);
+  }
+}

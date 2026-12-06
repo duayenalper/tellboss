@@ -24,6 +24,12 @@ uploads/
 *.dump
 *.sql
 
+# Menü şifreleme — özel anahtar asla commit edilmez
+ops/tellboss-menu-private.pem
+*.tbmenu
+*.menu
+!ops/**/*.md
+
 
 
 

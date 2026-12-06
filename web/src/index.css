@@ -1,0 +1,108 @@
+@import './brand.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    radial-gradient(900px 480px at 85% -5%, rgba(37, 99, 235, 0.1), transparent 55%),
+    radial-gradient(700px 420px at -10% 30%, rgba(15, 159, 110, 0.06), transparent 50%),
+    var(--tb-canvas);
+  color: var(--tb-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.container {
+  width: min(100% - 2rem, var(--tb-max));
+  margin-inline: auto;
+}
+
+.section {
+  padding: clamp(4.5rem, 10vw, 7.5rem) 0;
+}
+
+.section--tight {
+  padding: clamp(2rem, 5vw, 3rem) 0;
+}
+
+.section-head {
+  max-width: 38rem;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.85rem;
+  font-family: var(--tb-font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tb-signal);
+}
+
+.display {
+  margin: 0;
+  font-family: var(--tb-font-display);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.display-xl {
+  font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.display-lg {
+  font-size: clamp(1.85rem, 4vw, 2.85rem);
+}
+
+.lede {
+  margin: 1rem 0 0;
+  color: var(--tb-ink-soft);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+  max-width: 36rem;
+}
+
+.section-head .lede {
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
