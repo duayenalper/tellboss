@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   fetchPublicDeal,
   fetchVenueProfile,
+  recordVisit,
   submitTableCall,
   type PublicDeal,
   type VenueProfile,
@@ -52,6 +53,7 @@ export function MenuPage() {
         document.documentElement.style.setProperty('--accent', p.branding.accent)
       }
     })
+    recordVisit(slug, servicePointId)
     return () => {
       cancelled = true
     }

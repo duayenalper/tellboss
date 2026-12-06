@@ -2,20 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P13` |
+| **Aktif paket** | `P15` |
 | **Durum** | `in_progress` |
-| **Branch** | `cursor/hotel-requests-d5c4` |
+| **Branch** | `cursor/p13-billing-sync-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P12` GEÇ · P13 dilim 1–2 GEÇ (`5951934`) |
-| **Sonraki paket** | `P14` |
+| **Önceki tamamlanan** | `P14` GEÇ · P15 dilim 1–3 |
+| **Sonraki paket** | — |
 
 ## Şimdi ne yapılıyor?
 
-P13 dilim 2 CI yeşil. Dilim 3 hazır.
+P15 dilim 3: `loyalty` FeatureFlag + Premium plan matrisi.
 
 ## Sıradaki somut adım
 
-1. P13 dilim 3: feature flag ↔ plan senkron assert/smoke
+1. CI yeşil
+2. P15 dilim 4: GuestAccount OTP (güvenlik gözden geçirme)  
+   veya ADR-007’yi Accepted kilitle / P15 kapısı (ürün sahibi)
 
 ## Kısa komut
 

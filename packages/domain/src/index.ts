@@ -2,7 +2,19 @@
 
 export type { PlanId, Vertical, OrderStatus, RequestStatus } from './types'
 export type { FeatureFlag } from './entitlements'
-export { featuresFor, hasFeature } from './entitlements'
+export {
+  featuresFor,
+  featuresMatchPlan,
+  hasFeature,
+  sortedFeatures,
+} from './entitlements'
+export {
+  isVenueEventType,
+  LOYALTY_SOURCE_EVENTS,
+  VENUE_EVENTS,
+  VENUE_EVENT_TYPES,
+} from './venue-events'
+export type { VenueEventType } from './venue-events'
 
 import type { OrderStatus, RequestStatus } from './types'
 

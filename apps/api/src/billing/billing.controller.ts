@@ -65,6 +65,13 @@ export class BillingController {
     return this.billing.getCommercial(venueId, ctx.organizationId)
   }
 
+  @Get('venues/:venueId/billing/sync')
+  @UseGuards(SessionGuard)
+  async getSync(@Param('venueId') venueId: string, @Req() req: Authed) {
+    const ctx = this.membership(req, venueId)
+    return this.billing.getFeatureSync(venueId, ctx.organizationId)
+  }
+
   @Put('venues/:venueId/billing/subscription')
   @UseGuards(SessionGuard)
   async putSubscription(

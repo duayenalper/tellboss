@@ -137,7 +137,7 @@ Portföy dikeyi şimdi genişletilmez (spa, coworking vb. aynı ilkellerle sonra
 | DB | **PostgreSQL** (Neon veya eşdeğeri) | Multi-tenant ilişkisel |
 | Auth (staff) | **JWT** (Nest) + httpOnly cookie veya bearer; magic link aşama 2 | Basit B2B |
 | Auth (guest) | Anonim session id (cookie) → sonra OTP | Sadakate açık |
-| Realtime | **Nest WebSocket gateway** (Socket.IO veya ws) | Tahta / kuyruk |
+| Realtime | **SSE + ~12s poll** (MVP); Socket.IO hedef (ADR-005) | Tahta / kuyruk |
 | Object / media | **Cloudflare R2** (S3 API) | Menü görselleri |
 | Standart menü yayın | **R2 + Cloudflare CDN** (`menu.json` snapshot) | Yazmasız ücretsiz katman |
 | Jobs / e-posta | Nest queue (**BullMQ + Redis**) veya önce senkron + provider (Resend) | İstek→mail, snapshot publish |

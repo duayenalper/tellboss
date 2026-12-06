@@ -18,6 +18,7 @@
     "smoke:pilot-hotel-premium": "tsx src/scripts/smoke-pilot-hotel-premium.ts",
     "seed:pilot-cafe-premium": "tsx src/scripts/seed-pilot-cafe-premium.ts",
     "smoke:pilot-cafe-premium": "tsx src/scripts/smoke-pilot-cafe-premium.ts",
+    "smoke:billing-sync": "tsx src/scripts/smoke-billing-sync.ts",
 
     "import:menu": "tsx src/scripts/import-menu.ts",
     "feedback:drain": "tsx src/scripts/drain-feedback.ts"

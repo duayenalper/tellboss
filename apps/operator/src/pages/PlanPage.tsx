@@ -250,13 +250,17 @@ export function PlanPage() {
           Abonelik kaydet
         </button>
       </form>
-      {billing?.subscription ? (
+      {billing?.sync ? (
         <p className="op-features">
-          provider={billing.subscription.provider}
-          {billing.venuePlan && billing.subscription.billedPlan !== billing.venuePlan
-            ? ` · uyarı: billed≠feature (${billing.subscription.billedPlan}≠${billing.venuePlan})`
-            : ''}
+          sync={billing.sync.ok ? 'ok' : 'FAIL'}
+          {` · features ${billing.sync.featureSynced ? 'eşleşti' : 'sapma'}`}
+          {billing.sync.commercialAligned
+            ? ' · ticari hizalı'
+            : ` · uyarı: billed≠feature (${billing.sync.billedPlan}≠${billing.sync.venuePlan})`}
         </p>
+      ) : null}
+      {billing?.subscription ? (
+        <p className="op-features">provider={billing.subscription.provider}</p>
       ) : null}
 
       <h2 className="op-sub">Manuel fatura</h2>

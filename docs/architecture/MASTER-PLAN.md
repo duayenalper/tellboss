@@ -11,7 +11,7 @@ Bu belge bağlayıcıdır. Çalışma ritmi: `docs/dev/STATE.md` + `docs/dev/adv
 
 TypeScript, REST/OpenAPI, PostgreSQL merkezli **modüler monolit**, iki React PWA, düşük maliyetli statik yayın. Marketing + menü aracı korunur. Eski şikâyet prototipinden bağımsız platform.
 
-Başlangıç: tek API instance, tek PG, Cloudflare Pages/R2, Socket.IO, transactional outbox, insan kontrollü yayın. Redis / mikroservis / K8s / native / self-serve yayın / misafir ödemesi **yok**. İlk satış: Standart yayın + Plus kafe pilotu; otel hemen ardından. Abonelik önce operatör kontrollü; otomatik tahsilat pilot sonrası.
+Başlangıç: tek API instance, tek PG, Cloudflare Pages/R2, realtime (MVP: SSE+poll; hedef Socket.IO — ADR-005), transactional outbox, insan kontrollü yayın. Redis / mikroservis / K8s / native / self-serve yayın / misafir ödemesi **yok**. İlk satış: Standart yayın + Plus kafe pilotu; otel hemen ardından. Abonelik önce operatör kontrollü; otomatik tahsilat pilot sonrası.
 
 ## 1. Değişmez ürün sözleşmesi
 
@@ -37,7 +37,7 @@ Başlangıç: tek API instance, tek PG, Cloudflare Pages/R2, Socket.IO, transact
 | PWA | vite-plugin-pwa |
 | API | NestJS 11, Express, REST /v1, OpenAPI |
 | DB | PostgreSQL 17 (veya desteklenen güncel) + Prisma Migrate |
-| Realtime | Socket.IO + HTTP resync |
+| Realtime | SSE + HTTP poll (MVP); Socket.IO + resync hedef (ADR-005) |
 | Jobs | PG transactional outbox + polling worker |
 | Medya | Cloudflare R2 |
 | Host FE | Cloudflare Pages |

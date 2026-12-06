@@ -172,6 +172,16 @@ export async function fetchVenueProfile(
   return (await res.json()) as VenueProfile
 }
 
+/** Fire-and-forget visit beacon for loyalty/analytics (P15). Failures are ignored. */
+export function recordVisit(slug: string, servicePointId?: string | null): void {
+  void fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/visits`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ servicePointId: servicePointId ?? null }),
+    keepalive: true,
+  }).catch(() => undefined)
+}
+
 export async function submitTableCall(
   slug: string,
   payload: { servicePointId: string; kind: 'call_waiter' | 'bill_request' },
