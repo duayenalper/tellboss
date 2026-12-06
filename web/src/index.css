@@ -74,9 +74,10 @@ img {
 }
 
 .display-xl {
-  font-size: clamp(2.4rem, 6vw, 4.4rem);
-  letter-spacing: -0.045em;
-  line-height: 1.02;
+  font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-weight: 600;
 }
 
 .display-lg {

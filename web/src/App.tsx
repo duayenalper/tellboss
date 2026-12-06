@@ -366,7 +366,10 @@ export default function App() {
           <a className="wordmark" href="#top">
             Tell<span>Boss</span>
           </a>
-          <p>Otel talep yönlendirme</p>
+          <div className="footer__meta">
+            <p>Otel talep yönlendirme</p>
+            <a href="mailto:hello@tellboss.app">hello@tellboss.app</a>
+          </div>
         </div>
       </footer>
     </div>

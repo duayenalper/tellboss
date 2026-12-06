@@ -16,8 +16,8 @@
 
 .wordmark--hero {
   display: block;
-  margin: 0 0 1rem;
-  font-size: clamp(2.6rem, 7vw, 4.8rem);
+  margin: 0 0 0.85rem;
+  font-size: clamp(2.8rem, 7.5vw, 5.2rem);
   letter-spacing: -0.05em;
 }
 
@@ -533,7 +533,26 @@
   justify-content: space-between;
   gap: 0.75rem;
   align-items: center;
+}
+
+.footer .wordmark {
+  color: var(--tb-ink);
+}
+
+.footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
   color: var(--tb-ink-mute);
+  font-size: 0.92rem;
+}
+
+.footer__meta p {
+  margin: 0;
+}
+
+.footer__meta a:hover {
+  color: var(--tb-ink);
 }
 
 @media (min-width: 860px) {
@@ -549,10 +568,9 @@
 
   .hero__stage {
     grid-template-columns: 1.05fr 0.95fr;
-    align-items: end;
+    align-items: center;
     gap: 2.5rem;
-    min-height: calc(100svh - 5.5rem);
-    padding-bottom: 2rem;
+    padding: 2.5rem 0 3rem;
   }
 
   .hero__photo {
