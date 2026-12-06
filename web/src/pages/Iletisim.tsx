@@ -21,7 +21,7 @@ const topics = [
   {
     id: 'premium',
     title: 'Premium başvuru',
-    text: 'Misafir portalı, oda servisi, günün fırsatı, tam marka.',
+    text: 'Portal + oda servisi; kafede vitrin, sezon menüsü, masa etiketleri, tam marka.',
     to: '/giris?paket=premium',
   },
   {

@@ -300,10 +300,18 @@ export function MenuAraci() {
             <p className="eyebrow">Akış</p>
             <h2 className="display display-lg">Yükle → gör → indir → bize gönder</h2>
             <p className="lede">
-              Menünün nasıl göründüğünü burada kontrol edin. İndirdiğiniz dosyayı açmanız gerekmez — sisteme biz
-              ekleriz.
+              Burada önizlersiniz; canlı QR yayınını bu sürümde TellBoss kurar. Self-serve yayın paneli yok —
+              indirdiğiniz dosyayı açmanız gerekmez.
             </p>
           </Reveal>
+
+          <div className="menu-tool__boundary" role="note">
+            <strong>Yayın sınırı</strong>
+            <p>
+              Araç dijitalleştirir ve önizletir. Canlı menü-only QR veya Plus/Premium paneller başvuru sonrası
+              birlikte açılır.
+            </p>
+          </div>
 
           <div className="menu-tool__steps">
             <div>
@@ -316,7 +324,7 @@ export function MenuAraci() {
             </div>
             <div>
               <strong>03</strong>
-              <p>Menüyü indir → bize mail at</p>
+              <p>İndir → mail at → biz yayınlarız</p>
             </div>
           </div>
 

@@ -22,7 +22,7 @@ export const plans = [
       'Kafe: masa QR · menü-only',
       'Otel: oda QR · restoran/spa/bar menü-only',
       'Basit istek formu → işletme maili',
-      'Sipariş ve oda talebi kapalı',
+      'Canlı yayın TellBoss kurar (self-serve panel yok)',
     ],
     featured: false,
     cta: 'Ücretsiz menüye başla',
@@ -38,9 +38,9 @@ export const plans = [
       'Standart’taki her şey',
       'Kafe: masa QR veya kasa/POS QR sipariş',
       'Sipariş kodu + canlı tahta',
-      'Otel: oda istek kataloğu',
-      'Departman kuyruğu (açık → işlemde → çözüldü)',
+      'Otel: oda istek kataloğu + departman kuyruğu',
       'Temel markalama',
+      'Kurulum ve yayın birlikte açılır',
     ],
     featured: true,
     cta: 'Plus başvur',
@@ -51,14 +51,14 @@ export const plans = [
     name: 'Premium',
     priceMonthly: 'Ücretli · Seviye 2',
     priceYearly: 'Ücretli · Seviye 2',
-    detail: 'Tam portal · oda servisi · gelişmiş vitrin',
+    detail: 'Portal · oda servisi · kafe vitrin & marka',
     points: [
       'Plus’taki her şey',
       'Otel: misafir portalı + oda servisi',
-      'Sold-out / günün fırsatı',
-      'Garson çağır / hesap iste (kafe)',
-      'Tam markalı misafir arayüzü',
-      'TR + EN misafir metinleri',
+      'Kafe: sold-out, günün fırsatı, garson / hesap',
+      'Sezon / ikinci menü + masa etiketleri',
+      'Tam markalı yüzey · TR + EN',
+      'Öncelikli kurulum ve yayın desteği',
     ],
     featured: false,
     cta: 'Premium başvur',
@@ -70,14 +70,15 @@ export const featureMatrix = [
   { name: 'Menü dijitalleştirici', standart: true, plus: true, premium: true },
   { name: 'Menü-only QR (masa / oda)', standart: true, plus: true, premium: true },
   { name: 'İstek → işletme maili', standart: true, plus: true, premium: true },
+  { name: 'Canlı yayın (TellBoss kurar)', standart: true, plus: true, premium: true },
   { name: 'Masadan / kasadan QR sipariş (kafe)', standart: false, plus: true, premium: true },
   { name: 'Sipariş kodu + canlı tahta', standart: false, plus: true, premium: true },
-  { name: 'Oda istek kataloğu (otel)', standart: false, plus: true, premium: true },
-  { name: 'Departman routing + kuyruk', standart: false, plus: true, premium: true },
+  { name: 'Oda istek kataloğu + departman (otel)', standart: false, plus: true, premium: true },
   { name: 'Misafir portalı + oda servisi', standart: false, plus: false, premium: true },
-  { name: 'Sold-out / günün fırsatı', standart: false, plus: false, premium: true },
-  { name: 'Garson çağır / hesap iste', standart: false, plus: false, premium: true },
+  { name: 'Sold-out / günün fırsatı / garson', standart: false, plus: false, premium: true },
+  { name: 'Sezon menüsü + masa etiketleri', standart: false, plus: false, premium: true },
   { name: 'Tam markalama + TR/EN', standart: false, plus: false, premium: true },
+  { name: 'Öncelikli kurulum', standart: false, plus: false, premium: true },
 ]
 
 /** Planlanan ürün yetenekleri — özellikler sayfası */
@@ -123,6 +124,11 @@ export const plannedFeatures = [
     tag: 'Premium · Otel',
   },
   {
+    title: 'Kafe vitrin & marka',
+    text: 'Premium (kafe): sold-out, günün fırsatı, garson/hesap, sezon menüsü, masa etiketleri, TR+EN.',
+    tag: 'Premium · Kafe',
+  },
+  {
     title: 'Günün fırsatı',
     text: 'Tek vitrin veya tek indirim kuralı + zaman penceresi.',
     tag: 'Premium',
@@ -139,6 +145,8 @@ export const serviceCatalog = [
   { id: 'order-board', label: 'Canlı sipariş tahtası', group: 'Kafe & ortak' },
   { id: 'sold-out', label: 'Sold-out / günün fırsatı', group: 'Kafe & ortak' },
   { id: 'call-waiter', label: 'Garson çağır / hesap iste', group: 'Kafe & ortak' },
+  { id: 'season-menu', label: 'Sezon / ikinci menü', group: 'Kafe & ortak' },
+  { id: 'table-labels', label: 'Masa etiketleri / masa haritası', group: 'Kafe & ortak' },
   { id: 'guest-request', label: 'İstek / şikayet formu (mail)', group: 'Kafe & ortak' },
   { id: 'dept-routing', label: 'Departman yönlendirme', group: 'Kafe & ortak' },
   { id: 'room-qr', label: 'Oda QR (menü-only)', group: 'Otel' },
@@ -147,6 +155,7 @@ export const serviceCatalog = [
   { id: 'room-service', label: 'Oda servisi / misafir portalı (Premium)', group: 'Otel' },
   { id: 'branding', label: 'Tam markalı misafir arayüzü', group: 'Marka' },
   { id: 'i18n', label: 'TR + EN misafir metinleri', group: 'Marka' },
+  { id: 'priority-setup', label: 'Öncelikli kurulum / yayın', group: 'Marka' },
 ]
 
 export const solutions = [
@@ -243,9 +252,9 @@ export const changelog = [
     date: '2026-12-06',
     title: 'Üç katman: Standart · Plus · Premium',
     items: [
-      'Ücretsiz: dijital menü + menü-only QR',
+      'Ücretsiz: dijital menü + menü-only QR; canlı yayın TellBoss kurar',
       'Plus: kafe sipariş / otel oda istekleri',
-      'Premium: misafir portalı + oda servisi + gelişmiş vitrin',
+      'Premium: portal + oda servisi; kafede vitrin, sezon menüsü, masa etiketleri',
     ],
   },
   {
@@ -297,6 +306,10 @@ export const homeFaqs = [
   {
     q: 'Menümü nasıl ileteyim?',
     a: 'Menü aracında PDF yükleyin, dijital menüyü önizleyin, indirip bize mail atın. Sisteme biz ekleriz.',
+  },
+  {
+    q: 'Menüyü kendim yayınlayabilir miyim?',
+    a: 'Bu sürümde self-serve yayın paneli yok. Önizlemeyi siz görürsünüz; canlı QR yayınını TellBoss kurar.',
   },
 ]
 

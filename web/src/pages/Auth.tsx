@@ -37,7 +37,7 @@ const packageMeta: Record<
   premium: {
     label: 'Premium · seviye 2',
     title: 'Premium portal başvurusu',
-    lede: 'Plus’taki her şey + otel misafir portalı / oda servisi, günün fırsatı ve tam markalama. Menü dosyanız varsa ekleyin.',
+    lede: 'Plus + otel portalı / oda servisi; kafede sold-out, günün fırsatı, garson, sezon menüsü, masa etiketleri, tam marka. Menü dosyanız varsa ekleyin.',
     mailLabel: 'Premium (ücretli · seviye 2)',
     defaultServices: serviceCatalog.map((s) => s.id),
   },

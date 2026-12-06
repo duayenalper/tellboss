@@ -27,6 +27,14 @@ const pricingFaqs = [
     q: 'Ödeme TellBoss üzerinden mi?',
     a: 'Misafir ödemesi yok. Sizin Plus/Premium abonelik bedeliniz ayrı konuşulur; kart gateway ürünün parçası değil.',
   },
+  {
+    q: 'Canlı menüyü kendim yayınlar mıyım?',
+    a: 'Hayır — bu sürümde self-serve yayın paneli yok. Menü aracında önizler, dosyayı iletirsiniz; canlı QR’ı TellBoss kurar.',
+  },
+  {
+    q: 'Kafe için Premium ne katar?',
+    a: 'Plus sipariş + tahtaya ek olarak sold-out, günün fırsatı, garson/hesap, sezon menüsü, masa etiketleri, tam marka ve TR+EN.',
+  },
 ]
 
 export function Fiyatlandirma() {
