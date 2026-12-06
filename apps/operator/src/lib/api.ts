@@ -304,3 +304,76 @@ export function assignPlan(venueId: string, payload: { plan: string; reason: str
     body: JSON.stringify(payload),
   })
 }
+
+export type OrgSubscription = {
+  id: string
+  billedPlan: string
+  status: string
+  provider: string
+  externalId: string | null
+  note: string | null
+  currentPeriodStart: string | null
+  currentPeriodEnd: string | null
+}
+
+export type ManualInvoice = {
+  id: string
+  amountMinor: number
+  currency: string
+  status: string
+  description: string
+  note: string | null
+  issuedAt: string
+  paidAt: string | null
+}
+
+export type VenueBillingView = {
+  organizationId: string
+  venuePlan: string | null
+  subscription: OrgSubscription | null
+  invoices: ManualInvoice[]
+}
+
+export function fetchVenueBilling(venueId: string) {
+  return api<VenueBillingView>(`/v1/venues/${encodeURIComponent(venueId)}/billing`)
+}
+
+export function upsertSubscription(
+  venueId: string,
+  payload: {
+    billedPlan: string
+    status?: string
+    note?: string | null
+    currentPeriodStart?: string | null
+    currentPeriodEnd?: string | null
+    externalId?: string | null
+  },
+) {
+  return api<{ subscription: OrgSubscription; venuePlan: string | null }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/subscription`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function createInvoice(
+  venueId: string,
+  payload: { amountMinor: number; description: string; note?: string | null },
+) {
+  return api<{ invoice: ManualInvoice }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/invoices`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function markInvoicePaid(venueId: string, invoiceId: string) {
+  return api<{ invoice: ManualInvoice }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/invoices/${encodeURIComponent(invoiceId)}/paid`,
+    { method: 'POST' },
+  )
+}

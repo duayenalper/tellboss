@@ -72,4 +72,38 @@ describe.skipIf(!hasDb)('billing plan assign e2e (pg)', () => {
       }),
     ).rejects.toBeInstanceOf(BadRequestException)
   })
+
+  it('records manual subscription and invoice without changing venue plan', async () => {
+    const sub = await billing.upsertSubscription(venueId, orgId, ['owner'], {
+      billedPlan: 'premium',
+      status: 'active',
+      note: 'Wire transfer — Dec 2026',
+      currentPeriodStart: '2026-12-01T00:00:00.000Z',
+      currentPeriodEnd: '2027-01-01T00:00:00.000Z',
+    })
+    expect(sub.subscription.provider).toBe('manual')
+    expect(sub.subscription.billedPlan).toBe('premium')
+    expect(sub.venuePlan).toBe('premium')
+
+    const created = await billing.createInvoice(venueId, orgId, ownerId, ['owner'], {
+      amountMinor: 499900,
+      description: 'Premium cafe — Aralık',
+      note: 'Havale',
+    })
+    expect(created.invoice.status).toBe('issued')
+    expect(created.invoice.amountMinor).toBe(499900)
+
+    const paid = await billing.markInvoicePaid(
+      venueId,
+      orgId,
+      created.invoice.id,
+      ['owner'],
+    )
+    expect(paid.invoice.status).toBe('paid')
+    expect(paid.invoice.paidAt).toBeTruthy()
+
+    const commercial = await billing.getCommercial(venueId, orgId)
+    expect(commercial.subscription?.billedPlan).toBe('premium')
+    expect(commercial.invoices[0]?.status).toBe('paid')
+  })
 })

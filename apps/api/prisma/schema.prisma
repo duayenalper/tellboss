@@ -40,8 +40,62 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  venues      Venue[]
-  memberships StaffMembership[]
+  venues       Venue[]
+  memberships  StaffMembership[]
+  subscription OrgSubscription?
+  invoices     ManualInvoice[]
+}
+
+enum SubscriptionStatus {
+  trial
+  active
+  past_due
+  cancelled
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  paid
+  void
+}
+
+/** P13 — org abonelik kaydı (manuel; iyzico sonra). Feature gate değil. */
+model OrgSubscription {
+  id                 String             @id @default(cuid())
+  organizationId     String             @unique
+  billedPlan         PlanId
+  status             SubscriptionStatus @default(active)
+  provider           String             @default("manual")
+  externalId         String?
+  note               String?
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/** P13 — manuel fatura stub (iyzico webhook öncesi). */
+model ManualInvoice {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  amountMinor        Int
+  currency           String        @default("TRY")
+  status             InvoiceStatus @default(issued)
+  description        String
+  note               String?
+  externalId         String?
+  issuedAt           DateTime      @default(now())
+  paidAt             DateTime?
+  createdByStaffUserId String
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }
 
 model Venue {
