@@ -9,8 +9,10 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { createHash } from 'node:crypto'
+import { VENUE_EVENTS } from '@tellboss/domain'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
+import { EventsService } from '../events/events.service'
 import { FeedbackNotifyService } from './notify.service'
 import { SlidingWindowRateLimiter } from './rate-limit'
 
@@ -41,6 +43,7 @@ export class FeedbackService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
     @Inject(FeedbackNotifyService) private readonly notify: FeedbackNotifyService,
+    @Inject(EventsService) private readonly events: EventsService,
   ) {}
 
   async submitPublic(input: SubmitFeedbackInput) {
@@ -104,6 +107,15 @@ export class FeedbackService {
         userAgent: input.userAgent?.slice(0, 300) || null,
         status: 'received',
       },
+    })
+
+    await this.events.append({
+      venueId: venue.id,
+      type: VENUE_EVENTS.FEEDBACK_RECEIVED,
+      servicePointId: row.servicePointId,
+      aggregateType: 'feedback',
+      aggregateId: row.id,
+      payload: { rating: row.rating, status: row.status },
     })
 
     // Best-effort inline notify; worker drain recovers leftovers.
