@@ -1,7 +1,7 @@
-# TellBoss — Kapsam, mimari ve teknoloji (kanonik)
+# TellBoss — Kapsam, mimari ve teknoloji
 
-Bu belge **tek kaynak gerçektir**. Ürün kapsamı, altyapı, stack ve yapım sırası burada kilitlenir.  
-Önceki notlar: `TARGET-ARCHITECTURE.md` (vizyon özeti), `SYSTEM.md` (eski stack hizası) → bu belgeye yönlendirir.
+**Tam anlatım (AI/insan kanon metin):** [`TELLBOSS.md`](TELLBOSS.md) — ürün, kademeler, mimari, karar gerekçeleri, öneri oyun kitabı.  
+Bu dosya teknik özet ve stack kilididir. Çelişkide `TELLBOSS.md` + `web/src/data/site.ts` esas alınır.
 
 ---
 
