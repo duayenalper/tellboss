@@ -18,15 +18,15 @@ const oldWays = [
 ]
 
 const newWays = [
-  { title: 'Ücretsiz dijital menü', text: 'PDF → premium kart menü; herkes deneyebilir.' },
-  { title: 'QR ile yayın', text: 'Menü-only QR ücretsiz; sipariş Premium’da açılır.' },
+  { title: 'Ücretsiz dijital menü', text: 'PDF → kart menü; herkes deneyebilir.' },
+  { title: 'QR ile yayın', text: 'Menü-only QR ücretsiz; sipariş / istek Plus’ta açılır.' },
   { title: 'Siz tahsil edersiniz', text: 'TellBoss kart almaz; kasa / odaya yazdır.' },
 ]
 
 const steps = [
   { n: '01', title: 'Çevir', text: 'PDF’yi ücretsiz dijital menüye dönüştürün.' },
-  { n: '02', title: 'Yayınla', text: 'Premium görünümlü menü-only QR ile paylaşın.' },
-  { n: '03', title: 'Sipariş aç', text: 'Hazır olunca masa veya kasa QR ile Premium’a geçin.' },
+  { n: '02', title: 'Yayınla', text: 'Menü-only QR ile paylaşın (Standart).' },
+  { n: '03', title: 'Yükselt', text: 'Plus: sipariş veya oda istekleri · Premium: portal.' },
 ]
 
 export function Home() {
@@ -48,8 +48,8 @@ export function Home() {
             </p>
             <h1 className="display display-xl">Menüyü dijitale çevir.</h1>
             <p className="lede">
-              PDF’yi herkese ücretsiz, premium görünümlü menüye dönüştürün. Operasyon için Plus, portal / oda
-              servisi için Premium — üyelik yok.
+              PDF’yi herkese ücretsiz kart menüye dönüştürün. Operasyon için Plus, portal / oda servisi için
+              Premium — üyelik yok.
             </p>
             <div className="hero__actions">
               <Link className="btn btn--primary" to="/menu-araci">

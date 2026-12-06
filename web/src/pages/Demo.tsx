@@ -44,11 +44,11 @@ export function Demo() {
       <PageHero
         eyebrow="Demo"
         title="Ürünü ekranda görün"
-        text="Bu kareler paneli simgeler: front desk kaydı, departman kuyruğu, kapanış notu. Canlı hesap için panel demo talebi bırakın."
-        primaryTo="/kayit"
-        primaryLabel="Ücretsiz başvur"
-        secondaryTo="/giris"
-        secondaryLabel="Premium başvur"
+        text="Bu kareler Plus otel operasyonunu simgeler: front desk kaydı, departman kuyruğu, kapanış notu. Menü kancası için menü aracına bakın."
+        primaryTo="/menu-araci"
+        primaryLabel="Ücretsiz menü aracı"
+        secondaryTo="/giris?paket=plus"
+        secondaryLabel="Plus başvur"
       />
 
       <section className="section">
@@ -73,8 +73,9 @@ export function Demo() {
             ))}
           </div>
           <p className="center-note">
-            Canlı gezi için <Link to="/iletisim?konu=soru">mail yazın</Link>. Başlamak için{' '}
-            <Link to="/kayit">ücretsiz başvurun</Link>.
+            Canlı gezi için <Link to="/iletisim?konu=soru">mail yazın</Link>. Menü için{' '}
+            <Link to="/menu-araci">ücretsiz aracı</Link>, operasyon için{' '}
+            <Link to="/giris?paket=plus">Plus başvuruyu</Link> açın.
           </p>
         </div>
       </section>

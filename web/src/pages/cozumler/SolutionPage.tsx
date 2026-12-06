@@ -26,7 +26,7 @@ const content: Record<
     ],
     why: 'Önce menüyü yayınla, operasyonu sonra aç',
     whyBody:
-      'Herkese ücretsiz kanca: PDF’yi premium dijital menüye çevirin; kafe masa veya otel oda QR ile menü-only yayınlayın. Sipariş ve oda talebi bu katmanda kapalıdır.',
+      'Herkese ücretsiz kanca: PDF’yi kart menüye çevirin; kafe masa veya otel oda QR ile menü-only yayınlayın. Sipariş ve oda talebi bu katmanda kapalıdır.',
     steps: [
       { title: 'Menüyü çevir', text: 'PDF → kategori / kart dijital menü (ücretsiz araç).' },
       { title: 'QR bas', text: 'Masa veya oda için token’lı QR.' },
@@ -55,11 +55,11 @@ const content: Record<
       { title: 'Tahta', text: 'Personel durumu ilerletir; ses uyarısı.' },
       { title: 'Tahsilat', text: 'İşletmenin kasası — platform ödeme almaz.' },
     ],
-    scopeDo: ['Masadan sipariş', 'Durum takibi', 'Sold-out', 'Sipariş tahtası'],
-    scopeDont: ['Stripe / iyzico', 'Cüzdan', 'Komisyon'],
+    scopeDo: ['Masadan sipariş', 'Durum takibi', 'Sipariş tahtası'],
+    scopeDont: ['Sold-out / günün fırsatı (Premium)', 'Stripe / iyzico', 'Cüzdan'],
     faqs: [
       { q: 'Ödeme TellBoss’ta mı?', a: 'Hayır. Asla gateway yok.' },
-      { q: 'Garson çağır var mı?', a: 'Premium planda kısayol olarak planlandı.' },
+      { q: 'Garson çağır / sold-out?', a: 'Premium planda. Plus sipariş + tahta ile başlar.' },
     ],
   },
   'oda-istekleri': {

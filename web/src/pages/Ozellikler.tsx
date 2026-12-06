@@ -12,7 +12,7 @@ export function Ozellikler() {
       <PageHero
         eyebrow="Özellikler"
         title="Planladığımız TellBoss yetenekleri"
-        text="Ücretsiz dijital menüden başlayın; Premium’da masa veya kasa QR sipariş açılır. Tek omurga, ödeme gateway yok."
+        text="Ücretsiz dijital menüden başlayın; Plus’ta sipariş veya oda istekleri, Premium’da portal + oda servisi. Tek omurga, ödeme gateway yok."
         primaryTo="/menu-araci"
         primaryLabel="Menü aracını aç"
         secondaryTo="/fiyatlandirma"
@@ -59,7 +59,10 @@ export function Ozellikler() {
         </div>
       </section>
 
-      <FinalCta title="İhtiyacınızı formda işaretleyin" text="Üyelik yok. Standart veya Premium başvurusu mail ile gelir." />
+      <FinalCta
+        title="İhtiyacınızı formda işaretleyin"
+        text="Üyelik yok. Standart, Plus veya Premium başvurusu mail ile gelir."
+      />
     </>
   )
 }

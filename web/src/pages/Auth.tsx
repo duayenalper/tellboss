@@ -6,25 +6,40 @@ import { CONTACT_EMAIL, serviceCatalog, type PlanId } from '../data/site'
 
 const packageMeta: Record<
   PlanId,
-  { label: string; title: string; lede: string; mailLabel: string }
+  { label: string; title: string; lede: string; mailLabel: string; defaultServices: string[] }
 > = {
   standart: {
     label: 'Menü · ücretsiz',
     title: 'Ücretsiz dijital menü başvurusu',
-    lede: 'Kafe veya otel: PDF’yi premium menüye çevirin, masa/oda QR menü-only yayınlayın. İndirip mailinize ekleyin — yayınlamayı biz tamamlarız.',
+    lede: 'Kafe veya otel: PDF’yi kart menüye çevirin, masa/oda QR menü-only yayınlayın. İndirip mailinize ekleyin — yayınlamayı biz tamamlarız.',
     mailLabel: 'Standart (ücretsiz)',
+    defaultServices: ['digital-menu', 'menu-digitizer', 'table-qr', 'room-qr', 'guest-request'],
   },
   plus: {
     label: 'Plus · seviye 1',
     title: 'Plus operasyon başvurusu',
     lede: 'Kafe: masa/kasa sipariş + tahta. Otel: oda istek kataloğu + departman kuyruğu. Menü dosyanız varsa ekleyin.',
     mailLabel: 'Plus (ücretli · seviye 1)',
+    defaultServices: [
+      'digital-menu',
+      'menu-digitizer',
+      'table-qr',
+      'table-order',
+      'pos-qr-order',
+      'order-board',
+      'guest-request',
+      'dept-routing',
+      'room-qr',
+      'room-requests',
+      'housekeeping',
+    ],
   },
   premium: {
     label: 'Premium · seviye 2',
     title: 'Premium portal başvurusu',
     lede: 'Plus’taki her şey + otel misafir portalı / oda servisi, günün fırsatı ve tam markalama. Menü dosyanız varsa ekleyin.',
     mailLabel: 'Premium (ücretli · seviye 2)',
+    defaultServices: serviceCatalog.map((s) => s.id),
   },
 }
 
@@ -44,10 +59,15 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
   const [city, setCity] = useState('')
   const [note, setNote] = useState('')
   const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(serviceCatalog.map((s) => s.id)),
+    () => new Set(packageMeta[parsePackage(params.get('paket'), mode)].defaultServices),
   )
 
   const meta = packageMeta[pkg]
+
+  function choosePackage(next: PlanId) {
+    setPkg(next)
+    setSelected(new Set(packageMeta[next].defaultServices))
+  }
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof serviceCatalog>()
@@ -116,7 +136,7 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
                 key={id}
                 type="button"
                 className={pkg === id ? 'is-on' : ''}
-                onClick={() => setPkg(id)}
+                onClick={() => choosePackage(id)}
               >
                 {packageMeta[id].label}
               </button>

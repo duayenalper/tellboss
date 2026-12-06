@@ -18,7 +18,7 @@ export const plans = [
     detail: 'Kafe & otel kancası · dijital menü + menü-only QR',
     points: [
       'Menü dijitalleştirici herkese ücretsiz',
-      'Premium görünümlü dijital menü (kategori → kart)',
+      'Kart menü (kategori → alt kategori → ürün)',
       'Kafe: masa QR · menü-only',
       'Otel: oda QR · restoran/spa/bar menü-only',
       'Basit istek formu → işletme maili',
@@ -84,12 +84,12 @@ export const featureMatrix = [
 export const plannedFeatures = [
   {
     title: 'Menü dijitalleştirici',
-    text: 'Herkese ücretsiz: PDF’yi premium görünümlü, kategorili dijital menüye çevirir.',
+    text: 'Herkese ücretsiz: PDF’yi kategorili kart menüye çevirir.',
     tag: 'Standart',
   },
   {
     title: 'QR menü',
-    text: 'Kafe masa veya otel oda QR ile menü-only yayın. Sipariş/talep kapalı; görünüm premium.',
+    text: 'Kafe masa veya otel oda QR ile menü-only yayın. Sipariş/talep kapalı.',
     tag: 'Standart',
   },
   {

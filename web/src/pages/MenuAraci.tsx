@@ -209,7 +209,7 @@ export function MenuAraci() {
     const count = countMenuItems(payload)
     const withImg = countImages(readyItems)
     const body = [
-      'TellBoss Standart başvurusu — dijital menü',
+      'TellBoss Standart (ücretsiz menü) başvurusu',
       '',
       `İşletme: ${venueName || '—'}`,
       `Yetkili: ${contactName || '—'}`,
@@ -237,7 +237,7 @@ export function MenuAraci() {
       <PageHero
         eyebrow="Herkese ücretsiz"
         title="Menüyü dijitale çevirin"
-        text="PDF’yi premium görünümlü menüye dönüştürün — ücretsiz Standart kanca. Sonra Plus’ta sipariş / oda istekleri, Premium’da portal + oda servisi."
+        text="PDF’yi kart menüye dönüştürün — ücretsiz Standart kanca. Sonra Plus’ta sipariş / oda istekleri, Premium’da portal + oda servisi."
         primaryTo="#arac"
         primaryLabel="PDF yükle"
         secondaryTo="/fiyatlandirma"
