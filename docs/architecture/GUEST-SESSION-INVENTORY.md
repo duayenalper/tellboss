@@ -1,13 +1,13 @@
 # Guest bağlam envanteri (P15)
 
-Kaynak: kod + şema · 2026-12-06 · branch `cursor/p13-billing-sync-d5c4`
+Kaynak: kod + şema · 2026-12-06 · branch `cursor/p15-guest-otp-d5c4`
 
 ## Bugün ne var?
 
 | Kavram | Durum | Kanıt |
 | --- | --- | --- |
 | `GuestSession` Prisma modeli | **Yok** | `schema.prisma` — yok |
-| `GuestAccount` / OTP | **Yok** | — |
+| `GuestAccount` / OTP | **Var** (e-posta OTP, dilim 4) | `GuestAccount` + `GuestOtpChallenge` + `tb_guest` |
 | `loyalty` FeatureFlag | **Var** — Premium cafe+hotel | `packages/domain` entitlements |
 | `VenueEvent` append log | **Var** (dilim 2) | `schema.prisma` + `EventsService` |
 | QR bağlamı | **`?sp=<servicePointId>`** query | Guest Menu / Portal / Request / RoomService / Feedback |

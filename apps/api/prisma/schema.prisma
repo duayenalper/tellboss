@@ -128,8 +128,54 @@ model Venue {
   season        VenueSeason?
   planChanges   PlanChangeLog[]
   events        VenueEvent[]
+  guestAccounts GuestAccount[]
+  guestOtps     GuestOtpChallenge[]
 
   @@index([organizationId])
+}
+
+/** P15 — optional loyalty GuestAccount (email OTP; never required for order/request). */
+model GuestAccount {
+  id         String    @id @default(cuid())
+  venueId    String
+  email      String
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  venue    Venue               @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  sessions GuestAccountSession[]
+
+  @@unique([venueId, email])
+  @@index([venueId])
+}
+
+model GuestOtpChallenge {
+  id         String    @id @default(cuid())
+  venueId    String
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, email, createdAt])
+}
+
+model GuestAccountSession {
+  id             String    @id @default(cuid())
+  tokenHash      String    @unique
+  guestAccountId String
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  guestAccount GuestAccount @relation(fields: [guestAccountId], references: [id], onDelete: Cascade)
+
+  @@index([guestAccountId])
 }
 
 /** P15 — append-only Venue event log (loyalty / analytics omurgası; ADR-007). */

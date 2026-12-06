@@ -7,6 +7,7 @@ import { EventsModule } from './events/events.module'
 import { FeedbackModule } from './feedback/feedback.module'
 import { HealthModule } from './health/health.module'
 import { IdentityModule } from './identity/identity.module'
+import { LoyaltyModule } from './loyalty/loyalty.module'
 import { OrdersModule } from './orders/orders.module'
 import { PremiumModule } from './premium/premium.module'
 import { PrismaModule } from './prisma/prisma.module'
@@ -30,6 +31,7 @@ import { VenuesModule } from './venues/venues.module'
     BillingModule,
     HealthModule,
     EventsModule,
+    LoyaltyModule,
   ],
 })
 export class AppModule {}

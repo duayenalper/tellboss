@@ -266,7 +266,7 @@ PostgreSQL + Object storage (R2) + jobs/outbox (+ realtime sinyal)
 - **Venue** — slug, vertical, plan, marka, saat dilimi
 - **StaffUser** + roller (owner, kitchen, housekeeping, frontdesk, …)
 - **GuestSession** — masa no / oda no bağlamı
-- **GuestAccount** — sonra (OTP)
+- **GuestAccount** — e-posta OTP (Premium `loyalty`; sipariş zorunlu değil)
 
 ### Modüller
 | Modül | Ana varlıklar | Plan |
@@ -285,7 +285,7 @@ Plus cafe: `ordering`, `kitchen_board`, `request_queue`.
 Plus hotel: `room_requests`, `request_queue`, `department_queue`.  
 Premium cafe: `sold_out`, `deal`, `call_waiter`, `bill_request`, `season_menu`, `table_labels`, `full_branding`, `i18n`, `loyalty`.  
 Premium hotel: `guest_portal`, `room_service`, `full_branding`, `i18n`, `loyalty`.  
-(`loyalty` P15 / ADR-007 — Premium; puan motoru / OTP sonra.)
+(`loyalty` P15 / ADR-007 — Premium; OTP omurgası var; puan motoru sonra.)
 
 ---
 
