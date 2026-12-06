@@ -8,6 +8,8 @@ export type MenuItemDraft = {
   description: string
   category: string
   available: boolean
+  /** Ürün görseli (JPEG data URL) — tıklanabilir menü kartı */
+  imageDataUrl?: string
 }
 
 export type TellBossMenuFile = {
@@ -26,6 +28,7 @@ export type TellBossMenuFile = {
       price: number | null
       description: string
       available: boolean
+      imageDataUrl?: string
     }>
   }>
 }
@@ -59,12 +62,17 @@ export function buildMenuFile(
     source,
     categories: order.map((name) => ({
       name,
-      items: (map.get(name) ?? []).map(({ name: n, price, description, available }) => ({
+      items: (map.get(name) ?? []).map(({ name: n, price, description, available, imageDataUrl }) => ({
         name: n,
         price,
         description,
         available,
+        ...(imageDataUrl ? { imageDataUrl } : {}),
       })),
     })),
   }
+}
+
+export function countImages(items: MenuItemDraft[]) {
+  return items.filter((i) => Boolean(i.imageDataUrl)).length
 }

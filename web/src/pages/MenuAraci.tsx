@@ -4,16 +4,25 @@ import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
+import { MenuCropper } from '../components/MenuCropper'
+import { MenuGuestPreview } from '../components/MenuGuestPreview'
 import { CONTACT_EMAIL } from '../data/site'
 import { extractMenuFromFile } from '../lib/menuExtract'
-import { buildMenuFile, newItemId, type MenuItemDraft } from '../lib/menuSchema'
+import { fileToJpegDataUrl } from '../lib/menuImages'
+import { buildMenuFile, countImages, newItemId, type MenuItemDraft } from '../lib/menuSchema'
 
 export function MenuAraci() {
   const inputRef = useRef<HTMLInputElement>(null)
+  const itemImageRef = useRef<HTMLInputElement>(null)
   const [venueName, setVenueName] = useState('')
   const [fileName, setFileName] = useState('')
   const [method, setMethod] = useState<'pdf-text' | 'ocr' | 'manual'>('manual')
   const [items, setItems] = useState<MenuItemDraft[]>([])
+  const [pageDataUrls, setPageDataUrls] = useState<string[]>([])
+  const [imagePool, setImagePool] = useState<string[]>([])
+  const [activePage, setActivePage] = useState(0)
+  const [assignItemId, setAssignItemId] = useState<string | null>(null)
+  const [cropItemId, setCropItemId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
   const [error, setError] = useState('')
@@ -25,23 +34,35 @@ export function MenuAraci() {
     return [...set]
   }, [items])
 
+  const readyItems = items.filter((i) => i.name.trim())
+  const imaged = countImages(readyItems)
+
   async function onFile(file: File | undefined) {
     if (!file) return
     setError('')
     setBusy(true)
     setProgress('Dosya hazırlanıyor…')
     setFileName(file.name)
+    setAssignItemId(null)
+    setCropItemId(null)
     try {
       const result = await extractMenuFromFile(file, setProgress)
       setItems(result.items)
       setMethod(result.method)
       setRawText(result.rawText)
+      setPageDataUrls(result.pageDataUrls)
+      setImagePool(result.imagePool)
+      setActivePage(0)
       if (result.items.length === 0) {
-        setError('Ürün satırı bulunamadı. Ham metni kontrol edip elle ekleyin.')
+        setError('Ürün satırı bulunamadı. Ham metni kontrol edip elle ekleyin veya kırpın.')
+      } else if (result.imagePool.length === 0 && result.pageDataUrls.length > 0) {
+        setError('')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Dosya okunamadı.')
       setItems([])
+      setPageDataUrls([])
+      setImagePool([])
     } finally {
       setBusy(false)
       setProgress('')
@@ -69,11 +90,25 @@ export function MenuAraci() {
         available: true,
       },
     ])
-    setMethod((m) => (m === 'manual' ? m : m))
+  }
+
+  function assignPoolImage(dataUrl: string) {
+    if (!assignItemId) return
+    updateItem(assignItemId, { imageDataUrl: dataUrl })
+    setAssignItemId(null)
+  }
+
+  async function onExternalImage(file: File | undefined) {
+    if (!file || !assignItemId) return
+    const dataUrl = await fileToJpegDataUrl(file)
+    updateItem(assignItemId, { imageDataUrl: dataUrl })
+    setImagePool((prev) => [...prev, dataUrl])
+    setAssignItemId(null)
+    if (itemImageRef.current) itemImageRef.current.value = ''
   }
 
   function downloadJson() {
-    const payload = buildMenuFile(items.filter((i) => i.name.trim()), venueName, {
+    const payload = buildMenuFile(readyItems, venueName, {
       fileName: fileName || 'manual',
       method,
     })
@@ -87,21 +122,25 @@ export function MenuAraci() {
   }
 
   function mailReady() {
-    const payload = buildMenuFile(items.filter((i) => i.name.trim()), venueName, {
+    const payload = buildMenuFile(readyItems, venueName, {
       fileName: fileName || 'manual',
       method,
     })
     const count = payload.categories.reduce((n, c) => n + c.items.length, 0)
+    const withImg = payload.categories.reduce(
+      (n, c) => n + c.items.filter((i) => i.imageDataUrl).length,
+      0,
+    )
     const body = [
-      'TellBoss menü dosyası hazır.',
+      'TellBoss menü dosyası hazır (görselli, tıklanabilir menü).',
       '',
       `İşletme: ${payload.venueName}`,
-      `Ürün sayısı: ${count}`,
+      `Ürün: ${count} · görselli: ${withImg}`,
       `Kaynak: ${payload.source.fileName} (${payload.source.method})`,
       `Şema: ${payload.schema}`,
       '',
-      'Lütfen indirdiğiniz tellboss-menu-*.json dosyasını bu e-postaya ekleyin.',
-      'PDF göndermenize gerek yok — JSON doğrudan sisteme yüklenir.',
+      'Lütfen indirdiğiniz tellboss-menu-*.json dosyasını ekleyin.',
+      'PDF göndermenize gerek yok — JSON doğrudan dijital menüye yüklenir.',
     ].join('\n')
 
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
@@ -114,8 +153,8 @@ export function MenuAraci() {
       <Seo title="Menü dijitalleştirici" />
       <PageHero
         eyebrow="Standart araç"
-        title="Menüyü PDF’den ürün listesine çevirin"
-        text="pdf.duayenalper.com’daki soru ayırma mantığının menü hali. Yükleyin, satırları düzenleyin, tellboss-menu JSON indirip başvuruya ekleyin — ham PDF ile uğraşmayız."
+        title="PDF’den görselli, tıklanabilir menü"
+        text="Ürünleri ve görsellerini ayırır; tek TellBoss şablonunda gezinilebilir menüye çevirir. JSON indirip başvuruya ekleyin — ham PDF ile uğraşmayız."
         primaryTo="#arac"
         primaryLabel="Aracı aç"
         secondaryTo="/kayit"
@@ -125,26 +164,26 @@ export function MenuAraci() {
       <section className="section" id="arac">
         <div className="container menu-tool">
           <Reveal className="section-head">
-            <p className="eyebrow">Nasıl çalışır</p>
-            <h2 className="display display-lg">Tek kalıp. Sizin menünüz.</h2>
+            <p className="eyebrow">Ne üretir</p>
+            <h2 className="display display-lg">Ürün + görsel → tıklanır menü</h2>
             <p className="lede">
-              Telefon veya bilgisayardan PDF / fotoğraf yükleyin. Metinli PDF’de satırlar ayrılır; taranmış
-              menüde OCR devreye girer. Çıktı: sisteme yüklenebilir JSON.
+              PDF’deki gömülü fotoğraflar ürünlerle eşlenir; eksik kalanları sayfadan kırparak veya galeriden
+              bağlarsınız. Sağda misafirin göreceği Standart şablon canlıdır.
             </p>
           </Reveal>
 
           <div className="menu-tool__steps">
             <div>
               <strong>01</strong>
-              <p>Menü PDF veya fotoğraf</p>
+              <p>PDF / fotoğraf yükle</p>
             </div>
             <div>
               <strong>02</strong>
-              <p>Ürünleri tek tek düzelt</p>
+              <p>Ürün + görsel eşle</p>
             </div>
             <div>
               <strong>03</strong>
-              <p>JSON indir → mail ekle</p>
+              <p>Önizle → JSON ilet</p>
             </div>
           </div>
 
@@ -176,21 +215,23 @@ export function MenuAraci() {
                 onChange={(e) => void onFile(e.target.files?.[0])}
               />
               <p className="menu-tool__drop-title">
-                {busy ? progress || 'İşleniyor…' : 'PDF veya menü fotoğrafı bırakın / seçin'}
+                {busy ? progress || 'İşleniyor…' : 'Menü PDF veya fotoğraf bırakın / seçin'}
               </p>
               <p className="menu-tool__drop-hint">
-                Telefonda kamera veya galeri. Ana ekrana ekleyerek uygulama gibi kullanabilirsiniz.
+                Gömülü ürün görselleri otomatik çıkarılır. Telefonda kamera veya galeri.
               </p>
               {fileName ? <p className="menu-tool__file">{fileName}</p> : null}
             </div>
 
             {error ? <p className="menu-tool__error">{error}</p> : null}
+          </div>
 
-            {items.length > 0 ? (
-              <>
+          {items.length > 0 || pageDataUrls.length > 0 ? (
+            <div className="menu-tool__workspace">
+              <div className="menu-tool__editor">
                 <div className="menu-tool__toolbar">
                   <p>
-                    <strong>{items.length}</strong> ürün · yöntem:{' '}
+                    <strong>{readyItems.length}</strong> ürün · <strong>{imaged}</strong> görselli ·{' '}
                     {method === 'pdf-text' ? 'PDF metin' : method === 'ocr' ? 'OCR' : 'Elle'}
                   </p>
                   <div className="menu-tool__actions">
@@ -198,99 +239,224 @@ export function MenuAraci() {
                       Ürün ekle
                     </button>
                     <button type="button" className="btn btn--ghost" onClick={() => setRawOpen((v) => !v)}>
-                      {rawOpen ? 'Ham metni gizle' : 'Ham metni göster'}
+                      {rawOpen ? 'Ham metni gizle' : 'Ham metin'}
                     </button>
-                    <button type="button" className="btn btn--primary" onClick={downloadJson}>
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      onClick={downloadJson}
+                      disabled={!readyItems.length}
+                    >
                       JSON indir
                     </button>
-                    <button type="button" className="btn btn--ghost" onClick={mailReady}>
+                    <button
+                      type="button"
+                      className="btn btn--ghost"
+                      onClick={mailReady}
+                      disabled={!readyItems.length}
+                    >
                       Mail taslağı
                     </button>
                   </div>
                 </div>
 
-                {rawOpen && rawText ? (
-                  <pre className="menu-tool__raw">{rawText}</pre>
+                {rawOpen && rawText ? <pre className="menu-tool__raw">{rawText}</pre> : null}
+
+                {imagePool.length > 0 ? (
+                  <div className="menu-tool__pool">
+                    <div className="menu-tool__pool-head">
+                      <strong>PDF görselleri</strong>
+                      <span>
+                        {assignItemId
+                          ? 'Bir görsele tıklayın — seçili ürüne bağlanır'
+                          : 'Önce üründe “Görsel bağla”, sonra buradan seçin'}
+                      </span>
+                    </div>
+                    <div className="menu-tool__pool-grid">
+                      {imagePool.map((src, i) => (
+                        <button
+                          key={`${i}-${src.slice(-24)}`}
+                          type="button"
+                          className={`menu-tool__pool-item ${assignItemId ? 'is-pick' : ''}`}
+                          onClick={() => assignPoolImage(src)}
+                          disabled={!assignItemId}
+                        >
+                          <img src={src} alt={`Görsel ${i + 1}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {pageDataUrls.length > 0 ? (
+                  <div className="menu-tool__pages">
+                    <div className="menu-tool__pool-head">
+                      <strong>Sayfadan kırp</strong>
+                      <span>Ürün fotoğrafı ayrı değilse menü sayfasından seçin</span>
+                    </div>
+                    <div className="menu-tool__page-tabs">
+                      {pageDataUrls.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          className={i === activePage ? 'is-on' : ''}
+                          onClick={() => setActivePage(i)}
+                        >
+                          Sayfa {i + 1}
+                        </button>
+                      ))}
+                    </div>
+                    {cropItemId ? (
+                      <MenuCropper
+                        pageDataUrl={pageDataUrls[activePage]}
+                        onCancel={() => setCropItemId(null)}
+                        onCrop={(dataUrl) => {
+                          updateItem(cropItemId, { imageDataUrl: dataUrl })
+                          setImagePool((prev) => [...prev, dataUrl])
+                          setCropItemId(null)
+                        }}
+                      />
+                    ) : (
+                      <img
+                        className="menu-tool__page-preview"
+                        src={pageDataUrls[activePage]}
+                        alt={`Sayfa ${activePage + 1}`}
+                      />
+                    )}
+                  </div>
                 ) : null}
 
                 <ul className="menu-tool__list">
                   {items.map((item) => (
-                    <li key={item.id} className="menu-tool__row">
-                      <input
-                        aria-label="Ürün adı"
-                        value={item.name}
-                        placeholder="Ürün adı"
-                        onChange={(e) => updateItem(item.id, { name: e.target.value })}
-                      />
-                      <input
-                        aria-label="Kategori"
-                        value={item.category}
-                        placeholder="Kategori"
-                        onChange={(e) => updateItem(item.id, { category: e.target.value })}
-                      />
-                      <input
-                        aria-label="Fiyat"
-                        inputMode="decimal"
-                        value={item.price ?? ''}
-                        placeholder="Fiyat"
-                        onChange={(e) => {
-                          const v = e.target.value.trim()
-                          if (!v) {
-                            updateItem(item.id, { price: null })
-                            return
-                          }
-                          const n = Number.parseFloat(v.replace(',', '.'))
-                          updateItem(item.id, { price: Number.isFinite(n) ? n : null })
-                        }}
-                      />
-                      <input
-                        aria-label="Açıklama"
-                        value={item.description}
-                        placeholder="Açıklama (opsiyonel)"
-                        onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                      />
+                    <li key={item.id} className="menu-tool__row menu-tool__row--media">
                       <button
                         type="button"
-                        className="menu-tool__remove"
-                        aria-label="Ürünü çıkar"
-                        onClick={() => removeItem(item.id)}
+                        className={`menu-tool__thumb ${assignItemId === item.id ? 'is-active' : ''}`}
+                        onClick={() => setAssignItemId((id) => (id === item.id ? null : item.id))}
+                        title="Görsel bağla"
                       >
-                        ×
+                        {item.imageDataUrl ? (
+                          <img src={item.imageDataUrl} alt="" />
+                        ) : (
+                          <span>+</span>
+                        )}
                       </button>
+                      <div className="menu-tool__fields">
+                        <input
+                          aria-label="Ürün adı"
+                          value={item.name}
+                          placeholder="Ürün adı"
+                          onChange={(e) => updateItem(item.id, { name: e.target.value })}
+                        />
+                        <input
+                          aria-label="Kategori"
+                          value={item.category}
+                          placeholder="Kategori"
+                          onChange={(e) => updateItem(item.id, { category: e.target.value })}
+                        />
+                        <input
+                          aria-label="Fiyat"
+                          inputMode="decimal"
+                          value={item.price ?? ''}
+                          placeholder="Fiyat"
+                          onChange={(e) => {
+                            const v = e.target.value.trim()
+                            if (!v) {
+                              updateItem(item.id, { price: null })
+                              return
+                            }
+                            const n = Number.parseFloat(v.replace(',', '.'))
+                            updateItem(item.id, { price: Number.isFinite(n) ? n : null })
+                          }}
+                        />
+                        <input
+                          aria-label="Açıklama"
+                          value={item.description}
+                          placeholder="Açıklama (opsiyonel)"
+                          onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                        />
+                      </div>
+                      <div className="menu-tool__row-actions">
+                        <button
+                          type="button"
+                          className="btn btn--ghost"
+                          onClick={() => {
+                            setAssignItemId(item.id)
+                            setCropItemId(item.id)
+                          }}
+                          disabled={!pageDataUrls.length}
+                        >
+                          Kırp
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost"
+                          onClick={() => {
+                            setAssignItemId(item.id)
+                            itemImageRef.current?.click()
+                          }}
+                        >
+                          Yükle
+                        </button>
+                        <button
+                          type="button"
+                          className="menu-tool__remove"
+                          aria-label="Ürünü çıkar"
+                          onClick={() => removeItem(item.id)}
+                        >
+                          ×
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
 
+                <input
+                  ref={itemImageRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  hidden
+                  onChange={(e) => void onExternalImage(e.target.files?.[0])}
+                />
+
                 <p className="menu-tool__next">
-                  JSON’u indirin, ardından <Link to="/kayit">Standart başvurusuna</Link> geçin ve dosyayı
-                  mailinize ekleyin. Ham menü PDF’i göndermeniz gerekmez.
+                  Sağdaki önizleme misafir menüsüdür. JSON’u indirip{' '}
+                  <Link to="/kayit">Standart başvurusuna</Link> ekleyin.
                 </p>
-              </>
-            ) : (
-              <p className="menu-tool__empty">
-                Henüz ürün yok. Örnek: menü fotoğrafı çekin veya PDF yükleyin. İsterseniz{' '}
-                <button type="button" className="text-link-btn" onClick={addItem}>
-                  boş satır ekleyip
-                </button>{' '}
-                elle de doldurabilirsiniz.
-              </p>
-            )}
-          </div>
+              </div>
+
+              <aside className="menu-tool__preview-pane">
+                <p className="eyebrow">Misafir önizleme</p>
+                <MenuGuestPreview venueName={venueName} items={items} />
+              </aside>
+            </div>
+          ) : (
+            <p className="menu-tool__empty">
+              Henüz ürün yok. Menü PDF’i yükleyin — ürün satırları ve görseller ayrılır. İsterseniz{' '}
+              <button type="button" className="text-link-btn" onClick={addItem}>
+                boş satır
+              </button>{' '}
+              da ekleyebilirsiniz.
+            </p>
+          )}
         </div>
       </section>
 
       <FinalCta
-        title="JSON hazırsa başvurun"
-        text="Üyelik yok. Menü dosyasını ekleyin; Standart şablona işletmenizin markasıyla oturturuz."
+        title="Görselli menü hazırsa başvurun"
+        text="Üyelik yok. JSON’u ekleyin; tek şablonda işletmenizin tıklanabilir menüsü oluşur."
       />
     </>
   )
 }
 
 function slugify(value: string) {
-  return value
-    .toLocaleLowerCase('tr-TR')
-    .replace(/[^a-z0-9ğüşıöç]+/gi, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40) || 'isletme'
+  return (
+    value
+      .toLocaleLowerCase('tr-TR')
+      .replace(/[^a-z0-9ğüşıöç]+/gi, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) || 'isletme'
+  )
 }

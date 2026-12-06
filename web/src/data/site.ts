@@ -69,7 +69,7 @@ export const plannedFeatures = [
   },
   {
     title: 'Menü dijitalleştirici',
-    text: 'PDF veya fotoğraftan ürün satırları; tellboss-menu JSON indirip başvuruya ekleyin.',
+    text: 'PDF’den ürün + görsel ayırır; tıklanabilir dijital menü önizler, tellboss-menu JSON üretir.',
     tag: 'Standart',
   },
   {
@@ -220,9 +220,9 @@ export const changelog = [
     date: '2026-12-06',
     title: 'Menü dijitalleştirici',
     items: [
-      'PDF / fotoğraftan ürün satırları (metin + OCR)',
-      'tellboss-menu/v1 JSON indirme',
-      'Standart kurulumda ham PDF yerine yükleme dosyası',
+      'PDF’den ürün + gömülü görsel çıkarma',
+      'Sayfadan kırpma ve tıklanabilir misafir menü önizlemesi',
+      'tellboss-menu/v1 JSON (görseller dahil)',
     ],
   },
   {
