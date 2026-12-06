@@ -2,7 +2,7 @@ name: platform-ci
 
 on:
   push:
-    branches: ['cursor/platform-dev-core-d5c4', 'main']
+    branches: ['cursor/platform-dev-core-d5c4', 'cursor/order-domain-d5c4', 'main']
   pull_request:
 
 jobs:
@@ -52,6 +52,8 @@ jobs:
       - run: pnpm --filter @tellboss/api test
       - run: pnpm --filter @tellboss/guest typecheck
       - run: pnpm --filter @tellboss/guest build
+      - run: pnpm --filter @tellboss/operator typecheck
+      - run: pnpm --filter @tellboss/operator build
       - name: Guest offline snapshot (API unused)
         run: bash scripts/prove-guest-offline.sh
       - name: Migrate + integration tests + health
@@ -61,6 +63,8 @@ jobs:
         run: |
           pnpm --filter @tellboss/api exec prisma migrate deploy
           pnpm --filter @tellboss/api test
+          pnpm --filter @tellboss/api seed:pilot-cafe
+          pnpm --filter @tellboss/api smoke:pilot-cafe
           pnpm --filter @tellboss/api start &
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3000/health/live; then

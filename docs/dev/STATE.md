@@ -2,22 +2,21 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P06` |
-| **Durum** | `ready` |
-| **Branch** | `cursor/platform-dev-core-d5c4` |
+| **Aktif paket** | `P08` |
+| **Durum** | `in_progress` |
+| **Branch** | `cursor/order-domain-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P05` GEÇ (mühendislik; R1-STANDARD saha ayrı) |
-| **Sonraki paket** | `P07` |
+| **Önceki tamamlanan** | `P07` GEÇ |
+| **Sonraki paket** | `P09` |
 
 ## Şimdi ne yapılıyor?
 
-P05 kapandı (ingest + console/Resend notify + worker drain). Sırada **P06** Order domain.
+P08 dilim 1: Plus cafe pilot seed/smoke + runbook. CI seed+smoke bekleniyor.
 
 ## Sıradaki somut adım
 
-1. Order Prisma şeması + domain transition testleri
-2. Create/list API (Plus `ordering` entitlement)
-3. Idempotency / concurrency koruması
+1. CI yeşil → P08 kod kapısı GEÇ
+2. P09 Hotel Request modülü (veya saha imza notu)
 
 ## Kısa komut
 

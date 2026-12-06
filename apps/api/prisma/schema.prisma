@@ -64,6 +64,7 @@ model Venue {
   servicePoints ServicePoint[]
   publications  Publication[]
   feedback      FeedbackMessage[]
+  orders        VenueOrder[]
 
   @@index([organizationId])
 }
@@ -107,9 +108,52 @@ model ServicePoint {
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 
-  venue Venue @relation(fields: [venueId], references: [id])
+  venue  Venue        @relation(fields: [venueId], references: [id])
+  orders VenueOrder[]
 
   @@index([venueId, active])
+}
+
+enum VenueOrderStatus {
+  RECEIVED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+model VenueOrder {
+  id             String           @id @default(cuid())
+  venueId        String
+  servicePointId String
+  status         VenueOrderStatus @default(RECEIVED)
+  /** Optimistic concurrency token for transitions. */
+  version        Int              @default(1)
+  idempotencyKey String
+  note           String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  venue        Venue            @relation(fields: [venueId], references: [id])
+  servicePoint ServicePoint     @relation(fields: [servicePointId], references: [id])
+  items        VenueOrderItem[]
+
+  @@unique([venueId, idempotencyKey])
+  @@index([venueId, status, createdAt])
+  @@index([servicePointId, createdAt])
+}
+
+model VenueOrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  name           String
+  quantity       Int
+  unitPriceMinor Int
+  sortOrder      Int    @default(0)
+
+  order VenueOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }
 
 model Publication {
