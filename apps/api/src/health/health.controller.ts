@@ -1,18 +1,20 @@
-import { Controller, Get, Inject } from '@nestjs/common'
-import { PrismaService } from '../prisma/prisma.service'
+import { Controller, Get, Inject, Res } from '@nestjs/common'
+import type { Response } from 'express'
+import { HealthService } from './health.service'
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(HealthService) private readonly health: HealthService) {}
 
   @Get('live')
   live() {
-    return { status: 'ok', service: 'tellboss-api' }
+    return this.health.live()
   }
 
   @Get('ready')
-  async ready() {
-    const db = await this.prisma.isReady()
-    return { status: db ? 'ready' : 'degraded', db }
+  async ready(@Res({ passthrough: true }) res: Response) {
+    const report = await this.health.readyReport()
+    res.status(report.ok ? 200 : 503)
+    return report
   }
 }
