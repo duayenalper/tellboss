@@ -23,8 +23,8 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
   const title = pkg === 'standart' ? 'Ücretsiz Standart başvuru' : 'Premium başvuru'
   const lede =
     pkg === 'standart'
-      ? 'Üye olmadan ilerleriz. Önce menü aracından tellboss-menu JSON üretin; formu doldurunca mailinize o dosyayı ekleyin. Ham PDF şart değil.'
-      : 'Üye olmadan Premium siparişini iletin. İstediğiniz hizmetleri bırakın, istemediklerinizi çarpı ile çıkarın — menü JSON’u varsa ekleyin.'
+      ? 'Üye olmadan ilerleriz. Menü aracında önizlemeyi görün, menüyü indirip mailinize ekleyin — sisteme biz ekleriz. Ham PDF şart değil.'
+      : 'Üye olmadan Premium siparişini iletin. İstediğiniz hizmetleri bırakın; menü dosyanız varsa mailinize ekleyin.'
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof serviceCatalog>()
