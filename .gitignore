@@ -33,3 +33,6 @@ ops/tellboss-menu-private.pem
 
 
 
+
+# pnpm / workspace
+**/node_modules/
