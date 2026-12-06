@@ -88,9 +88,17 @@ export function PortalPage() {
       </header>
 
       <nav className="guest-portal" aria-label="Portal">
-        {hasMenu || hasRoomService ? (
+        {hasRoomService ? (
+          <Link
+            className="guest-portal__link"
+            to={`/m/${encodeURIComponent(slug)}/room-service${qs}`}
+          >
+            Oda servisi
+          </Link>
+        ) : null}
+        {hasMenu ? (
           <Link className="guest-portal__link" to={`/m/${encodeURIComponent(slug)}${qs}`}>
-            {hasRoomService ? 'Oda servisi / menü' : 'Menü'}
+            Menü
           </Link>
         ) : null}
         {hasRequests ? (

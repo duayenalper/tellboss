@@ -11,12 +11,12 @@
 
 ## Şimdi ne yapılıyor?
 
-P11 dilim 2 kapandı (CI yeşil). Sırada dilim 3.
+P11 dilim 3: misafir oda-servisi sepet UI (CI bekleniyor).
 
 ## Sıradaki somut adım
 
-1. P11 dilim 3: misafir oda-servisi sepet UI
-2. P11 tamam → P12 Premium Cafe
+1. CI yeşil → P11 kod kapısı GEÇ
+2. P12 Premium Cafe
 
 ## Kısa komut
 

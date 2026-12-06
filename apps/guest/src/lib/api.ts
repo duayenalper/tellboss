@@ -61,3 +61,59 @@ export async function submitRoomRequest(
   }
   return (await res.json()) as { ok: boolean; replayed: boolean }
 }
+
+export type RoomServiceOrderItem = {
+  name: string
+  quantity: number
+  unitPriceMinor: number
+}
+
+export async function submitRoomServiceOrder(
+  slug: string,
+  payload: {
+    servicePointId: string
+    note?: string
+    items: RoomServiceOrderItem[]
+  },
+): Promise<{ ok: boolean; replayed: boolean; orderId: string; status: string }> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/orders`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': newIdempotencyKey(),
+    },
+    body: JSON.stringify({
+      servicePointId: payload.servicePointId,
+      note: payload.note,
+      items: payload.items,
+    }),
+  })
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('room_service_requires_room')) throw new Error('room_service_requires_room')
+    if (text.includes('invalid_service_point')) throw new Error('invalid_service_point')
+    throw new Error(text || 'bad_request')
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `submit_failed_${res.status}`)
+  }
+  const data = (await res.json()) as {
+    ok: boolean
+    replayed: boolean
+    order: { id: string; status: string }
+  }
+  return {
+    ok: data.ok,
+    replayed: data.replayed,
+    orderId: data.order.id,
+    status: data.order.status,
+  }
+}
+
+/** Menu major TRY → order minor units. */
+export function tryToMinor(priceMajor: number): number {
+  return Math.round(priceMajor * 100)
+}

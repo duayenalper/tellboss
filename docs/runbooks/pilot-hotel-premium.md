@@ -33,8 +33,8 @@ Beklenen: lobby deny, `idempotentRoomService`, `boardVisible`, `transitionOk`, `
 ## Manuel checklist
 
 1. [ ] Guest `/m/pilot-otel-premium/portal` hub
-2. [ ] Portal → request + menü linkleri
-3. [ ] Oda QR `?sp=` ile room_service sipariş (API)
+2. [ ] Portal → **Oda servisi** → sepet → gönder (`?sp=` oda QR)
+3. [ ] Portal → request + menü linkleri
 4. [ ] Operator board oda servisi siparişini görür
 5. [ ] Plus hotel smoke hâlâ yeşil
 
@@ -42,7 +42,6 @@ Beklenen: lobby deny, `idempotentRoomService`, `boardVisible`, `transitionOk`, `
 
 | Madde | Not |
 | --- | --- |
-| Misafir oda-servisi sepet UI | Sonraki P11 dilim |
 | `publicOrderCode` / `paymentLabel` | Schema dilimi sonra |
 | Guest portal marka/i18n | Premium cafe/otel marka P11–P12 |
 
