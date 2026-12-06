@@ -203,6 +203,10 @@ export function BoardPage() {
       </div>
 
       <p className="op-foot">
+        <Link to="/home">Ana sayfa</Link>
+        {' · '}
+        <Link to={`/requests/${venueId}`}>Oda istekleri</Link>
+        {' · '}
         <Link to="/login">Hesap değiştir</Link>
       </p>
     </main>

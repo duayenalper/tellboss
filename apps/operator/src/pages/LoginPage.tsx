@@ -15,13 +15,8 @@ export function LoginPage() {
     setError(null)
     try {
       await login(email.trim(), password)
-      const me = await fetchMe()
-      const hit = me.memberships.find((m) => m.venueId)
-      if (!hit?.venueId) {
-        setError('Bu hesapta venue üyeliği yok. Founder seed ile venueId gerekir.')
-        return
-      }
-      navigate(`/board/${hit.venueId}`, { replace: true })
+      await fetchMe()
+      navigate('/home', { replace: true })
     } catch {
       setError('Giriş başarısız. E-posta veya şifreyi kontrol edin.')
     } finally {

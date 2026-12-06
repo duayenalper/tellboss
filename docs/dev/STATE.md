@@ -2,21 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P09` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P10` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/hotel-requests-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P08` GEÇ (kod smoke; R2 saha ayrı) |
-| **Sonraki paket** | `P10` |
+| **Önceki tamamlanan** | `P09` GEÇ |
+| **Sonraki paket** | `P11` |
 
 ## Şimdi ne yapılıyor?
 
-P09 dilim 1: Hotel `VenueRequest` domain + API (room_requests).
+P09 kapandı (API + operator request queue). Sırada **P10** Hotel pilot.
 
 ## Sıradaki somut adım
 
-1. CI yeşil → P09 dilim 1 kilidi
-2. Operator request queue UI veya P10 hotel pilot
+1. `seed:pilot-hotel` + `smoke:pilot-hotel`
+2. Runbook + R3-PLUS notu
+3. P10 kapısı
 
 ## Kısa komut
 

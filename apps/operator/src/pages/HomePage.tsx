@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { fetchMe, logout } from '../lib/api'
+
+export function HomePage() {
+  const navigate = useNavigate()
+  const [venueId, setVenueId] = useState<string | null>(null)
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetchMe()
+      .then((me) => {
+        setEmail(me.email)
+        const hit = me.memberships.find((m) => m.venueId)
+        if (!hit?.venueId) {
+          setError('Venue üyeliği yok')
+          return
+        }
+        setVenueId(hit.venueId)
+      })
+      .catch(() => navigate('/login', { replace: true }))
+  }, [navigate])
+
+  async function onLogout() {
+    await logout().catch(() => undefined)
+    navigate('/login', { replace: true })
+  }
+
+  if (!venueId && !error) {
+    return (
+      <main className="op op--center">
+        <p className="op-sub">Yükleniyor…</p>
+      </main>
+    )
+  }
+
+  return (
+    <main className="op op--center">
+      <div className="op-login">
+        <p className="op-brand">TellBoss</p>
+        <h1>Operator</h1>
+        <p className="op-sub">{email || 'Personel paneli'}</p>
+        {error ? <p className="op-error">{error}</p> : null}
+        {venueId ? (
+          <div className="op-home-links">
+            <Link className="op-home-link" to={`/board/${venueId}`}>
+              Mutfak tahtası
+            </Link>
+            <Link className="op-home-link" to={`/requests/${venueId}`}>
+              Oda istekleri
+            </Link>
+          </div>
+        ) : null}
+        <button type="button" className="op-ghost" onClick={() => void onLogout()}>
+          Çıkış
+        </button>
+      </div>
+    </main>
+  )
+}

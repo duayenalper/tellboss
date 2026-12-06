@@ -1,12 +1,16 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { BoardPage } from './pages/BoardPage'
+import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { RequestQueuePage } from './pages/RequestQueuePage'
 
 export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/home" element={<HomePage />} />
       <Route path="/board/:venueId" element={<BoardPage />} />
+      <Route path="/requests/:venueId" element={<RequestQueuePage />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
