@@ -134,6 +134,141 @@ body,
   gap: 0.55rem;
 }
 
+.op-deal {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 28rem;
+  padding-bottom: 2rem;
+}
+
+.op-deal label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.op-deal label span {
+  font-size: 0.85rem;
+  color: rgba(244, 239, 230, 0.7);
+  font-weight: 600;
+}
+
+.op-deal input,
+.op-deal textarea {
+  border: 1px solid rgba(232, 213, 181, 0.22);
+  border-radius: 12px;
+  background: rgba(18, 38, 61, 0.7);
+  color: inherit;
+  font: inherit;
+  padding: 0.7rem 0.85rem;
+}
+
+.op-deal__check {
+  display: flex !important;
+  align-items: center;
+  gap: 0.55rem;
+  grid-template-columns: none;
+}
+
+.op-deal__check input {
+  width: auto;
+  padding: 0;
+}
+
+.op-deal button[type='submit'] {
+  border: 0;
+  border-radius: 999px;
+  background: #e8d5b5;
+  color: #122030;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.8rem 1.1rem;
+  cursor: pointer;
+}
+
+.op-deal button[type='submit']:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.op-features {
+  margin: 0 0 1rem;
+  color: rgba(232, 213, 181, 0.85);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.op-soldout {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 2rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.op-soldout li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(232, 213, 181, 0.18);
+  border-radius: 12px;
+  background: rgba(18, 38, 61, 0.55);
+}
+
+.op-soldout li.is-off {
+  opacity: 0.72;
+}
+
+.op-soldout li div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.op-soldout li span {
+  color: rgba(244, 239, 230, 0.65);
+  font-size: 0.85rem;
+}
+
+.op-soldout button {
+  flex: 0 0 auto;
+  border: 1px solid rgba(232, 213, 181, 0.28);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.op-soldout button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.op-inline-input {
+  width: 9rem;
+  border: 1px solid rgba(232, 213, 181, 0.22);
+  border-radius: 10px;
+  background: rgba(18, 38, 61, 0.7);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.op-deal select {
+  border: 1px solid rgba(232, 213, 181, 0.22);
+  border-radius: 12px;
+  background: rgba(18, 38, 61, 0.7);
+  color: inherit;
+  font: inherit;
+  padding: 0.7rem 0.85rem;
+}
+
 .op-home-link {
   display: block;
   text-align: center;

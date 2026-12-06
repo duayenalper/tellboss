@@ -17,7 +17,11 @@ const KINDS = new Set<VenueRequestKind>([
   'maintenance',
   'amenity',
   'other',
+  'call_waiter',
+  'bill_request',
 ])
+
+const TABLE_CALL_KINDS = new Set<VenueRequestKind>(['call_waiter', 'bill_request'])
 
 @Injectable()
 export class RequestsService {
@@ -38,12 +42,15 @@ export class RequestsService {
     if (!key || key.length < 8 || key.length > 128) {
       throw new BadRequestException('invalid_idempotency_key')
     }
-    const body = (input.body ?? '').trim()
+    const kind = (input.kind ?? 'other') as VenueRequestKind
+    if (!KINDS.has(kind)) throw new BadRequestException('invalid_kind')
+
+    const defaultBody =
+      kind === 'call_waiter' ? 'Garson çağır' : kind === 'bill_request' ? 'Hesap iste' : ''
+    const body = ((input.body ?? '').trim() || defaultBody).trim()
     if (body.length < 2 || body.length > 2000) {
       throw new BadRequestException('invalid_body')
     }
-    const kind = (input.kind ?? 'other') as VenueRequestKind
-    if (!KINDS.has(kind)) throw new BadRequestException('invalid_kind')
 
     const venue = await this.prisma.venue.findUnique({
       where: { slug: input.slug },
@@ -53,14 +60,15 @@ export class RequestsService {
       throw new NotFoundException('venue_not_found')
     }
     if (!venue.plan) throw new ForbiddenException('plan_missing')
-    if (!this.entitlements.assert(venue.plan.plan, venue.vertical, 'room_requests')) {
-      throw new ForbiddenException('feature_not_entitled')
-    }
+    this.assertCreateEntitled(venue.plan.plan, venue.vertical, kind)
 
     const sp = await this.prisma.servicePoint.findFirst({
       where: { id: input.servicePointId, venueId: venue.id, active: true },
     })
     if (!sp) throw new BadRequestException('invalid_service_point')
+    if (TABLE_CALL_KINDS.has(kind) && sp.kind !== 'table' && sp.kind !== 'counter') {
+      throw new BadRequestException('table_call_requires_table')
+    }
 
     const existing = await this.prisma.venueRequest.findUnique({
       where: {
@@ -95,7 +103,7 @@ export class RequestsService {
   }
 
   async listQueue(venueId: string, organizationId: string) {
-    await this.assertEntitled(venueId, organizationId)
+    await this.assertStaffQueue(venueId, organizationId)
     const items = await this.prisma.venueRequest.findMany({
       where: {
         venueId,
@@ -117,7 +125,7 @@ export class RequestsService {
     to: string
     expectedVersion: number
   }) {
-    await this.assertEntitled(input.venueId, input.organizationId)
+    await this.assertStaffQueue(input.venueId, input.organizationId)
     const to = input.to as RequestStatus
     if (!['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CANCELLED'].includes(to)) {
       throw new BadRequestException('invalid_status')
@@ -156,19 +164,41 @@ export class RequestsService {
     })
   }
 
-  private async assertEntitled(venueId: string, organizationId: string) {
+  private assertCreateEntitled(
+    plan: 'standart' | 'plus' | 'premium',
+    vertical: 'cafe' | 'hotel',
+    kind: VenueRequestKind,
+  ) {
+    if (kind === 'call_waiter') {
+      if (!this.entitlements.assert(plan, vertical, 'call_waiter')) {
+        throw new ForbiddenException('feature_not_entitled')
+      }
+      return
+    }
+    if (kind === 'bill_request') {
+      if (!this.entitlements.assert(plan, vertical, 'bill_request')) {
+        throw new ForbiddenException('feature_not_entitled')
+      }
+      return
+    }
+    if (!this.entitlements.assert(plan, vertical, 'room_requests')) {
+      throw new ForbiddenException('feature_not_entitled')
+    }
+  }
+
+  private async assertStaffQueue(venueId: string, organizationId: string) {
     const venue = await this.prisma.venue.findFirst({
       where: { id: venueId, organizationId },
       include: { plan: true },
     })
     if (!venue) throw new NotFoundException('venue_not_found')
     if (!venue.plan) throw new ForbiddenException('plan_missing')
-    if (
-      !this.entitlements.assert(venue.plan.plan, venue.vertical, 'room_requests') &&
-      !this.entitlements.assert(venue.plan.plan, venue.vertical, 'request_queue')
-    ) {
-      throw new ForbiddenException('feature_not_entitled')
-    }
+    const ok =
+      this.entitlements.assert(venue.plan.plan, venue.vertical, 'room_requests') ||
+      this.entitlements.assert(venue.plan.plan, venue.vertical, 'request_queue') ||
+      this.entitlements.assert(venue.plan.plan, venue.vertical, 'call_waiter') ||
+      this.entitlements.assert(venue.plan.plan, venue.vertical, 'bill_request')
+    if (!ok) throw new ForbiddenException('feature_not_entitled')
     return venue
   }
 }

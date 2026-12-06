@@ -2,22 +2,20 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P10` |
-| **Durum** | `ready` |
+| **Aktif paket** | `P13` |
+| **Durum** | `in_progress` |
 | **Branch** | `cursor/hotel-requests-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P09` GEÇ |
-| **Sonraki paket** | `P11` |
+| **Önceki tamamlanan** | `P12` GEÇ · P13 dilim 1–2 GEÇ (`5951934`) |
+| **Sonraki paket** | `P14` |
 
 ## Şimdi ne yapılıyor?
 
-P09 kapandı (API + operator request queue). Sırada **P10** Hotel pilot.
+P13 dilim 2 CI yeşil. Dilim 3 hazır.
 
 ## Sıradaki somut adım
 
-1. `seed:pilot-hotel` + `smoke:pilot-hotel`
-2. Runbook + R3-PLUS notu
-3. P10 kapısı
+1. P13 dilim 3: feature flag ↔ plan senkron assert/smoke
 
 ## Kısa komut
 

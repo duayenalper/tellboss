@@ -43,4 +43,23 @@ describe('LocalSnapshotStore', () => {
     const still = await readFile(join(root, 'sahil', 'r2', 'menu.json'), 'utf8')
     expect(still).toContain('"v":2')
   })
+
+  it('rewriteCurrent overwrites menu and updates checksum without new revision', async () => {
+    root = await mkdtemp(join(tmpdir(), 'tb-snap-rw-'))
+    const store = new LocalSnapshotStore(root)
+    await store.writeImmutable({
+      slug: 'cafe',
+      revision: 3,
+      menuJson: '{"schema":"tellboss-menu/v1","available":true}',
+    })
+    const patched = await store.rewriteCurrent(
+      'cafe',
+      '{"schema":"tellboss-menu/v1","available":false}',
+    )
+    expect(patched.revision).toBe(3)
+    expect(patched.manifest.currentRevision).toBe(3)
+    const raw = await readFile(join(root, 'cafe', 'r3', 'menu.json'), 'utf8')
+    expect(raw).toContain('"available":false')
+    expect(patched.contentChecksum).not.toBe('')
+  })
 })

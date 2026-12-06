@@ -147,3 +147,233 @@ export function nextRequestStatus(status: QueueRequest['status']): string | null
   if (status === 'IN_PROGRESS') return 'RESOLVED'
   return null
 }
+
+export type PublishedMenuItem = {
+  id: string
+  category: string
+  subcategory: string | null
+  name: string
+  available: boolean
+  priceMinor: number | null
+}
+
+export function fetchPublishedItems(venueId: string) {
+  return api<{
+    menuVersionId: string
+    revision: number
+    items: PublishedMenuItem[]
+  }>(`/v1/venues/${encodeURIComponent(venueId)}/menu/published-items`)
+}
+
+export function setItemAvailability(venueId: string, itemId: string, available: boolean) {
+  return api<{ ok: boolean; item: { id: string; name: string; available: boolean } }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/menu/items/${encodeURIComponent(itemId)}/availability`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ available }),
+    },
+  )
+}
+
+export type VenueDeal = {
+  id: string
+  title: string
+  body: string
+  active: boolean
+  startsAt: string | null
+  endsAt: string | null
+}
+
+export function fetchDeal(venueId: string) {
+  return api<{ deal: VenueDeal | null }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/deal`,
+  )
+}
+
+export function upsertDeal(
+  venueId: string,
+  payload: {
+    title: string
+    body?: string
+    active?: boolean
+    startsAt?: string | null
+    endsAt?: string | null
+  },
+) {
+  return api<{ deal: VenueDeal }>(`/v1/venues/${encodeURIComponent(venueId)}/deal`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchBranding(venueId: string) {
+  return api<{
+    name: string
+    brandTagline: string | null
+    brandAccent: string | null
+    brandLogoUrl: string | null
+    locale: string
+  }>(`/v1/venues/${encodeURIComponent(venueId)}/branding`)
+}
+
+export function updateBranding(
+  venueId: string,
+  payload: {
+    brandTagline?: string | null
+    brandAccent?: string | null
+    brandLogoUrl?: string | null
+    locale?: string
+  },
+) {
+  return api(`/v1/venues/${encodeURIComponent(venueId)}/branding`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchSeason(venueId: string) {
+  return api<{ season: { id: string; name: string; active: boolean } | null }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/season`,
+  )
+}
+
+export function upsertSeason(venueId: string, payload: { name: string; active?: boolean }) {
+  return api(`/v1/venues/${encodeURIComponent(venueId)}/season`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export type TableLabelItem = {
+  id: string
+  kind: string
+  label: string
+  guestLabel: string | null
+}
+
+export function fetchTableLabels(venueId: string) {
+  return api<{ items: TableLabelItem[] }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/table-labels`,
+  )
+}
+
+export function patchTableLabel(venueId: string, servicePointId: string, guestLabel: string | null) {
+  return api(
+    `/v1/venues/${encodeURIComponent(venueId)}/table-labels/${encodeURIComponent(servicePointId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ guestLabel }),
+    },
+  )
+}
+
+export type VenuePlanView = {
+  venueId: string
+  name: string
+  vertical: string
+  plan: string
+  revision: number
+  reason: string | null
+  effectiveFrom: string
+  features: string[]
+  history: Array<{
+    id: string
+    fromPlan: string | null
+    toPlan: string
+    reason: string
+    revision: number
+    createdAt: string
+    actorStaffUserId: string
+  }>
+}
+
+export function fetchVenuePlan(venueId: string) {
+  return api<VenuePlanView>(`/v1/venues/${encodeURIComponent(venueId)}/plan`)
+}
+
+export function assignPlan(venueId: string, payload: { plan: string; reason: string }) {
+  return api<{
+    venueId: string
+    plan: string
+    revision: number
+    reason: string | null
+    features: string[]
+    fromPlan: string
+  }>(`/v1/venues/${encodeURIComponent(venueId)}/plan`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export type OrgSubscription = {
+  id: string
+  billedPlan: string
+  status: string
+  provider: string
+  externalId: string | null
+  note: string | null
+  currentPeriodStart: string | null
+  currentPeriodEnd: string | null
+}
+
+export type ManualInvoice = {
+  id: string
+  amountMinor: number
+  currency: string
+  status: string
+  description: string
+  note: string | null
+  issuedAt: string
+  paidAt: string | null
+}
+
+export type VenueBillingView = {
+  organizationId: string
+  venuePlan: string | null
+  subscription: OrgSubscription | null
+  invoices: ManualInvoice[]
+}
+
+export function fetchVenueBilling(venueId: string) {
+  return api<VenueBillingView>(`/v1/venues/${encodeURIComponent(venueId)}/billing`)
+}
+
+export function upsertSubscription(
+  venueId: string,
+  payload: {
+    billedPlan: string
+    status?: string
+    note?: string | null
+    currentPeriodStart?: string | null
+    currentPeriodEnd?: string | null
+    externalId?: string | null
+  },
+) {
+  return api<{ subscription: OrgSubscription; venuePlan: string | null }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/subscription`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function createInvoice(
+  venueId: string,
+  payload: { amountMinor: number; description: string; note?: string | null },
+) {
+  return api<{ invoice: ManualInvoice }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/invoices`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function markInvoicePaid(venueId: string, invoiceId: string) {
+  return api<{ invoice: ManualInvoice }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/billing/invoices/${encodeURIComponent(invoiceId)}/paid`,
+    { method: 'POST' },
+  )
+}

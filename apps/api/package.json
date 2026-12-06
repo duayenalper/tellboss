@@ -12,6 +12,13 @@
     "seed:founder": "tsx src/scripts/seed-founder.ts",
     "seed:pilot-cafe": "tsx src/scripts/seed-pilot-cafe.ts",
     "smoke:pilot-cafe": "tsx src/scripts/smoke-pilot-cafe.ts",
+    "seed:pilot-hotel": "tsx src/scripts/seed-pilot-hotel.ts",
+    "smoke:pilot-hotel": "tsx src/scripts/smoke-pilot-hotel.ts",
+    "seed:pilot-hotel-premium": "tsx src/scripts/seed-pilot-hotel-premium.ts",
+    "smoke:pilot-hotel-premium": "tsx src/scripts/smoke-pilot-hotel-premium.ts",
+    "seed:pilot-cafe-premium": "tsx src/scripts/seed-pilot-cafe-premium.ts",
+    "smoke:pilot-cafe-premium": "tsx src/scripts/smoke-pilot-cafe-premium.ts",
+
     "import:menu": "tsx src/scripts/import-menu.ts",
     "feedback:drain": "tsx src/scripts/drain-feedback.ts"
   },

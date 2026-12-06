@@ -45,7 +45,11 @@ export async function loadPublishedMenu(slug: string): Promise<{
     throw new Error('invalid_manifest_schema')
   }
 
-  const menuRes = await fetch(manifest.menuPath, { cache: 'force-cache' })
+  // no-cache: sold_out live patches rewrite the same revision path
+  const bust = manifest.contentChecksum
+    ? `${manifest.menuPath.includes('?') ? '&' : '?'}c=${encodeURIComponent(manifest.contentChecksum)}`
+    : ''
+  const menuRes = await fetch(`${manifest.menuPath}${bust}`, { cache: 'no-cache' })
   if (!menuRes.ok) throw new Error('menu_fetch_failed')
   const menu = (await menuRes.json()) as MenuFile
   if (menu.schema !== MENU_SCHEMA) throw new Error('invalid_menu_schema')

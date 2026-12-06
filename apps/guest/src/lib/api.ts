@@ -1,5 +1,12 @@
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
 
+function newIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+  return `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 export async function submitFeedback(
   slug: string,
   payload: {
@@ -23,4 +30,176 @@ export async function submitFeedback(
     throw new Error(text || `submit_failed_${res.status}`)
   }
   return (await res.json()) as { ok: boolean; id: string }
+}
+
+export async function submitRoomRequest(
+  slug: string,
+  payload: {
+    servicePointId: string
+    body: string
+    kind: string
+  },
+): Promise<{ ok: boolean; replayed: boolean }> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/requests`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': newIdempotencyKey(),
+    },
+    body: JSON.stringify(payload),
+  })
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('invalid_service_point')) throw new Error('invalid_service_point')
+    throw new Error(text || 'bad_request')
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `submit_failed_${res.status}`)
+  }
+  return (await res.json()) as { ok: boolean; replayed: boolean }
+}
+
+export type RoomServiceOrderItem = {
+  name: string
+  quantity: number
+  unitPriceMinor: number
+}
+
+export async function submitRoomServiceOrder(
+  slug: string,
+  payload: {
+    servicePointId: string
+    note?: string
+    items: RoomServiceOrderItem[]
+  },
+): Promise<{ ok: boolean; replayed: boolean; orderId: string; status: string }> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/orders`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': newIdempotencyKey(),
+    },
+    body: JSON.stringify({
+      servicePointId: payload.servicePointId,
+      note: payload.note,
+      items: payload.items,
+    }),
+  })
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('room_service_requires_room')) throw new Error('room_service_requires_room')
+    if (text.includes('invalid_service_point')) throw new Error('invalid_service_point')
+    throw new Error(text || 'bad_request')
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `submit_failed_${res.status}`)
+  }
+  const data = (await res.json()) as {
+    ok: boolean
+    replayed: boolean
+    order: { id: string; status: string }
+  }
+  return {
+    ok: data.ok,
+    replayed: data.replayed,
+    orderId: data.order.id,
+    status: data.order.status,
+  }
+}
+
+export type PublicDeal = {
+  title: string
+  body: string
+  startsAt: string | null
+  endsAt: string | null
+}
+
+export async function fetchPublicDeal(slug: string): Promise<PublicDeal | null> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/deal`, {
+    cache: 'no-cache',
+  })
+  if (!res.ok) return null
+  const data = (await res.json()) as { deal: PublicDeal | null }
+  return data.deal
+}
+
+export type VenueCapabilities = {
+  slug: string
+  name: string
+  vertical: string
+  plan: string
+  features: string[]
+}
+
+export async function fetchVenueCapabilities(
+  slug: string,
+): Promise<VenueCapabilities | null> {
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/capabilities`,
+    { cache: 'no-cache' },
+  )
+  if (!res.ok) return null
+  return (await res.json()) as VenueCapabilities
+}
+
+export type VenueProfile = {
+  slug: string
+  name: string
+  locale: string
+  i18n: boolean
+  branding: { tagline: string | null; accent: string | null; logoUrl: string | null } | null
+  season: { name: string } | null
+  tableLabel: string | null
+  features: string[]
+}
+
+export async function fetchVenueProfile(
+  slug: string,
+  servicePointId?: string | null,
+): Promise<VenueProfile | null> {
+  const qs = servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/profile${qs}`,
+    { cache: 'no-cache' },
+  )
+  if (!res.ok) return null
+  return (await res.json()) as VenueProfile
+}
+
+export async function submitTableCall(
+  slug: string,
+  payload: { servicePointId: string; kind: 'call_waiter' | 'bill_request' },
+): Promise<{ ok: boolean; replayed: boolean }> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/requests`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': newIdempotencyKey(),
+    },
+    body: JSON.stringify({
+      servicePointId: payload.servicePointId,
+      kind: payload.kind,
+      body: payload.kind === 'call_waiter' ? 'Garson çağır' : 'Hesap iste',
+    }),
+  })
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('table_call_requires_table')) throw new Error('table_call_requires_table')
+    if (text.includes('invalid_service_point')) throw new Error('invalid_service_point')
+    throw new Error(text || 'bad_request')
+  }
+  if (!res.ok) throw new Error(`submit_failed_${res.status}`)
+  return (await res.json()) as { ok: boolean; replayed: boolean }
+}
+
+/** Menu major TRY → order minor units. */
+export function tryToMinor(priceMajor: number): number {
+  return Math.round(priceMajor * 100)
 }

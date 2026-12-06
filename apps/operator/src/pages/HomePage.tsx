@@ -48,7 +48,19 @@ export function HomePage() {
               Mutfak tahtası
             </Link>
             <Link className="op-home-link" to={`/requests/${venueId}`}>
-              Oda istekleri
+              İstekler
+            </Link>
+            <Link className="op-home-link" to={`/sold-out/${venueId}`}>
+              Tükendi
+            </Link>
+            <Link className="op-home-link" to={`/deal/${venueId}`}>
+              Günün fırsatı
+            </Link>
+            <Link className="op-home-link" to={`/branding/${venueId}`}>
+              Marka & sezon
+            </Link>
+            <Link className="op-home-link" to={`/plan/${venueId}`}>
+              Abonelik / plan
             </Link>
           </div>
         ) : null}

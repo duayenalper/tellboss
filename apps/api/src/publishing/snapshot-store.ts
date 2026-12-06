@@ -40,6 +40,11 @@ export interface SnapshotStore {
   writeImmutable(input: WriteSnapshotInput): Promise<WriteSnapshotResult>
   /** Point manifest at an existing immutable revision (rollback). */
   rollbackToRevision(slug: string, revision: number): Promise<WriteSnapshotResult>
+  /**
+   * Overwrite current revision menu.json (sold_out live patch).
+   * Revision number stays; checksum + publishedAt update.
+   */
+  rewriteCurrent(slug: string, menuJson: string): Promise<WriteSnapshotResult>
   readManifest(slug: string): Promise<SnapshotManifest | null>
 }
 
@@ -144,6 +149,47 @@ export class LocalSnapshotStore implements SnapshotStore {
       manifest,
     }
   }
+
+  async rewriteCurrent(slug: string, menuJson: string): Promise<WriteSnapshotResult> {
+    const prev = await this.readManifest(slug)
+    if (!prev) throw new Error('manifest_not_found')
+    const revision = prev.currentRevision
+    const publishedAt = new Date().toISOString()
+    const contentChecksum = checksumUtf8(menuJson)
+    const snapshotPathAbs = this.revisionMenuFile(slug, revision)
+    await mkdir(dirname(snapshotPathAbs), { recursive: true })
+    await writeFile(snapshotPathAbs, menuJson, 'utf8')
+
+    const menuPath = this.toPublicPath(snapshotPathAbs)
+    const history = prev.history.map((h) =>
+      h.revision === revision
+        ? { ...h, menuPath, contentChecksum, publishedAt }
+        : h,
+    )
+    if (!history.some((h) => h.revision === revision)) {
+      history.push({ revision, menuPath, contentChecksum, publishedAt })
+    }
+
+    const manifest: SnapshotManifest = {
+      schema: SNAPSHOT_MANIFEST_SCHEMA,
+      slug,
+      currentRevision: revision,
+      menuPath,
+      contentChecksum,
+      publishedAt,
+      history,
+    }
+    const manifestPathAbs = this.manifestFile(slug)
+    await writeFile(manifestPathAbs, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+
+    return {
+      revision,
+      manifestPath: this.toPublicPath(manifestPathAbs),
+      snapshotPath: menuPath,
+      contentChecksum,
+      manifest,
+    }
+  }
 }
 
 /** Future Cloudflare R2 adapter — same interface, object keys instead of paths. */
@@ -171,6 +217,10 @@ export class R2SnapshotStore implements SnapshotStore {
   }
 
   async rollbackToRevision(): Promise<WriteSnapshotResult> {
+    throw new Error('r2_adapter_not_wired')
+  }
+
+  async rewriteCurrent(): Promise<WriteSnapshotResult> {
     throw new Error('r2_adapter_not_wired')
   }
 }

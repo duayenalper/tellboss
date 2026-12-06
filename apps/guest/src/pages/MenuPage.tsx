@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import {
+  fetchPublicDeal,
+  fetchVenueProfile,
+  submitTableCall,
+  type PublicDeal,
+  type VenueProfile,
+} from '../lib/api'
+import { langFromLocale, t, type GuestLang } from '../lib/i18n'
 import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } from '../lib/snapshot'
 
 export function MenuPage() {
@@ -8,6 +16,11 @@ export function MenuPage() {
   const servicePointId = params.get('sp')
   const [menu, setMenu] = useState<MenuFile | null>(null)
   const [manifest, setManifest] = useState<SnapshotManifest | null>(null)
+  const [deal, setDeal] = useState<PublicDeal | null>(null)
+  const [profile, setProfile] = useState<VenueProfile | null>(null)
+  const [lang, setLang] = useState<GuestLang>('tr')
+  const [callBusy, setCallBusy] = useState<string | null>(null)
+  const [callMsg, setCallMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [activeCat, setActiveCat] = useState('')
 
@@ -15,6 +28,8 @@ export function MenuPage() {
     let cancelled = false
     setError(null)
     setMenu(null)
+    setDeal(null)
+    setCallMsg(null)
     loadPublishedMenu(slug)
       .then(({ menu: m, manifest: man }) => {
         if (cancelled) return
@@ -26,10 +41,55 @@ export function MenuPage() {
         if (cancelled) return
         setError(e instanceof Error ? e.message : 'load_failed')
       })
+    void fetchPublicDeal(slug).then((d) => {
+      if (!cancelled) setDeal(d)
+    })
+    void fetchVenueProfile(slug, servicePointId).then((p) => {
+      if (cancelled || !p) return
+      setProfile(p)
+      setLang(langFromLocale(p.locale))
+      if (p.branding?.accent) {
+        document.documentElement.style.setProperty('--accent', p.branding.accent)
+      }
+    })
     return () => {
       cancelled = true
     }
-  }, [slug])
+  }, [slug, servicePointId])
+
+  async function onTableCall(kind: 'call_waiter' | 'bill_request') {
+    if (!servicePointId) {
+      setCallMsg(lang === 'en' ? 'Table QR required.' : 'Masa QR gerekli.')
+      return
+    }
+    setCallBusy(kind)
+    setCallMsg(null)
+    try {
+      await submitTableCall(slug, { servicePointId, kind })
+      setCallMsg(
+        kind === 'call_waiter'
+          ? lang === 'en'
+            ? 'Waiter called.'
+            : 'Garson çağrıldı.'
+          : lang === 'en'
+            ? 'Bill requested.'
+            : 'Hesap istendi.',
+      )
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'failed'
+      setCallMsg(
+        code === 'feature_not_entitled'
+          ? lang === 'en'
+            ? 'Not available on this plan.'
+            : 'Bu planda kapalı.'
+          : lang === 'en'
+            ? 'Could not send.'
+            : 'Gönderilemedi.',
+      )
+    } finally {
+      setCallBusy(null)
+    }
+  }
 
   if (error) {
     return (
@@ -55,18 +115,83 @@ export function MenuPage() {
   }
 
   const cats = menu.categories.map((c) => c.name)
+  const features = profile?.features ?? []
+  const canCallWaiter = features.includes('call_waiter')
+  const canBill = features.includes('bill_request')
+  const showTableCalls = Boolean(servicePointId) && (canCallWaiter || canBill)
+  const tableBit = profile?.tableLabel
+    ? ` · ${profile.tableLabel}`
+    : servicePointId
+      ? ` · ${t(lang, 'table')}`
+      : ''
 
   return (
     <main className="guest">
       <header className="guest__hero">
         <p className="guest__brand">TellBoss</p>
+        {profile?.i18n ? (
+          <div className="guest-lang">
+            <button
+              type="button"
+              className={lang === 'tr' ? 'is-active' : undefined}
+              onClick={() => setLang('tr')}
+            >
+              TR
+            </button>
+            <button
+              type="button"
+              className={lang === 'en' ? 'is-active' : undefined}
+              onClick={() => setLang('en')}
+            >
+              EN
+            </button>
+          </div>
+        ) : null}
         <h1 className="guest__venue">{menu.venueName}</h1>
+        {profile?.branding?.tagline ? (
+          <p className="guest__tagline">{profile.branding.tagline}</p>
+        ) : null}
         <p className="guest__sub">
-          Dijital menü
+          {t(lang, 'digitalMenu')}
           {manifest ? ` · r${manifest.currentRevision}` : ''}
-          {servicePointId ? ` · masa` : ''}
+          {tableBit}
+          {profile?.season ? ` · ${t(lang, 'season')}: ${profile.season.name}` : ''}
         </p>
       </header>
+
+      {deal ? (
+        <aside className="guest-deal" aria-label={t(lang, 'dayDeal')}>
+          <p className="guest-deal__eyebrow">{t(lang, 'dayDeal')}</p>
+          <p className="guest-deal__title">{deal.title}</p>
+          {deal.body ? <p className="guest-deal__body">{deal.body}</p> : null}
+        </aside>
+      ) : null}
+
+      {showTableCalls ? (
+        <div className="guest-calls">
+          {canCallWaiter ? (
+            <button
+              type="button"
+              className="guest-calls__btn"
+              disabled={callBusy !== null}
+              onClick={() => void onTableCall('call_waiter')}
+            >
+              {callBusy === 'call_waiter' ? t(lang, 'sending') : t(lang, 'callWaiter')}
+            </button>
+          ) : null}
+          {canBill ? (
+            <button
+              type="button"
+              className="guest-calls__btn"
+              disabled={callBusy !== null}
+              onClick={() => void onTableCall('bill_request')}
+            >
+              {callBusy === 'bill_request' ? t(lang, 'sending') : t(lang, 'askBill')}
+            </button>
+          ) : null}
+          {callMsg ? <p className="guest-calls__msg">{callMsg}</p> : null}
+        </div>
+      ) : null}
 
       {cats.length > 1 ? (
         <nav className="guest__rail" aria-label="Kategoriler">
@@ -131,7 +256,7 @@ export function MenuPage() {
           className="guest__link"
           to={`/m/${encodeURIComponent(slug)}/feedback${servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''}`}
         >
-          Geri bildirim gönder
+          {t(lang, 'feedback')}
         </Link>
       </footer>
     </main>

@@ -40,8 +40,62 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  venues      Venue[]
-  memberships StaffMembership[]
+  venues       Venue[]
+  memberships  StaffMembership[]
+  subscription OrgSubscription?
+  invoices     ManualInvoice[]
+}
+
+enum SubscriptionStatus {
+  trial
+  active
+  past_due
+  cancelled
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  paid
+  void
+}
+
+/** P13 — org abonelik kaydı (manuel; iyzico sonra). Feature gate değil. */
+model OrgSubscription {
+  id                 String             @id @default(cuid())
+  organizationId     String             @unique
+  billedPlan         PlanId
+  status             SubscriptionStatus @default(active)
+  provider           String             @default("manual")
+  externalId         String?
+  note               String?
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/** P13 — manuel fatura stub (iyzico webhook öncesi). */
+model ManualInvoice {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  amountMinor        Int
+  currency           String        @default("TRY")
+  status             InvoiceStatus @default(issued)
+  description        String
+  note               String?
+  externalId         String?
+  issuedAt           DateTime      @default(now())
+  paidAt             DateTime?
+  createdByStaffUserId String
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }
 
 model Venue {
@@ -54,6 +108,10 @@ model Venue {
   locale             String            @default("tr-TR")
   currency           String            @default("TRY")
   operationalStatus  OperationalStatus @default(draft)
+  /** Premium full_branding */
+  brandTagline       String?
+  brandAccent        String?
+  brandLogoUrl       String?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 
@@ -66,8 +124,38 @@ model Venue {
   feedback      FeedbackMessage[]
   orders        VenueOrder[]
   requests      VenueRequest[]
+  deal          VenueDeal?
+  season        VenueSeason?
+  planChanges   PlanChangeLog[]
 
   @@index([organizationId])
+}
+
+/** Premium cafe — aktif sezon / ikinci menü etiketi. */
+model VenueSeason {
+  id        String   @id @default(cuid())
+  venueId   String   @unique
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+}
+
+/** Premium cafe — tek günün fırsatı (vitrin). */
+model VenueDeal {
+  id        String    @id @default(cuid())
+  venueId   String    @unique
+  title     String
+  body      String    @default("")
+  active    Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
 }
 
 enum FeedbackStatus {
@@ -101,13 +189,15 @@ enum ServicePointKind {
 }
 
 model ServicePoint {
-  id        String          @id @default(cuid())
-  venueId   String
-  kind      ServicePointKind
-  label     String
-  active    Boolean         @default(true)
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  id         String          @id @default(cuid())
+  venueId    String
+  kind       ServicePointKind
+  label      String
+  /** Premium table_labels — misafir yüzünde gösterilen etiket (yoksa label). */
+  guestLabel String?
+  active     Boolean         @default(true)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
 
   venue    Venue          @relation(fields: [venueId], references: [id])
   orders   VenueOrder[]
@@ -129,6 +219,8 @@ enum VenueRequestKind {
   maintenance
   amenity
   other
+  call_waiter
+  bill_request
 }
 
 model VenueRequest {
@@ -222,6 +314,23 @@ model PlanAssignment {
   createdAt     DateTime @default(now())
 
   venue Venue @relation(fields: [venueId], references: [id])
+}
+
+/** P13 — operatör plan atama denetim izi (manuel abonelik). */
+model PlanChangeLog {
+  id               String   @id @default(cuid())
+  venueId          String
+  fromPlan         PlanId?
+  toPlan           PlanId
+  reason           String
+  actorStaffUserId String
+  revision         Int
+  createdAt        DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, createdAt])
+  @@index([actorStaffUserId])
 }
 
 model StaffUser {
