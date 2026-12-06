@@ -63,8 +63,33 @@ model Venue {
   menuVersions  MenuVersion[]
   servicePoints ServicePoint[]
   publications  Publication[]
+  feedback      FeedbackMessage[]
 
   @@index([organizationId])
+}
+
+enum FeedbackStatus {
+  received
+  notified
+  archived
+}
+
+model FeedbackMessage {
+  id             String         @id @default(cuid())
+  venueId        String
+  servicePointId String?
+  rating         Int?
+  body           String
+  contactEmail   String?
+  clientIpHash   String?
+  userAgent      String?
+  status         FeedbackStatus @default(received)
+  createdAt      DateTime       @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, createdAt])
+  @@index([clientIpHash, createdAt])
 }
 
 enum ServicePointKind {

@@ -203,10 +203,123 @@ body {
   }
 }
 
+.guest__link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.guest__footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.guest-form {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2rem;
+  animation: guest-in 420ms ease-out both;
+}
+
+.guest-form__field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.guest-form__field span {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.guest-form__field textarea,
+.guest-form__field input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(18, 38, 61, 0.7);
+  color: var(--ink);
+  font: inherit;
+  padding: 0.75rem 0.85rem;
+}
+
+.guest-form__field textarea:focus,
+.guest-form__field input:focus {
+  outline: 2px solid rgba(232, 213, 181, 0.35);
+  outline-offset: 1px;
+}
+
+.guest-form__rating {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.guest-form__rating legend {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.guest-form__stars {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.guest-form__stars button {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guest-form__stars button.is-active {
+  background: var(--accent);
+  color: #122030;
+  border-color: transparent;
+}
+
+.guest-form__submit {
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #122030;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.85rem 1.2rem;
+  cursor: pointer;
+}
+
+.guest-form__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.guest-form__error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.guest-form__hp {
+  position: absolute;
+  left: -10000px;
+  height: 0;
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .guest,
   .guest__block li,
-  .guest__rail button {
+  .guest__rail button,
+  .guest-form {
     animation: none !important;
     transition: none !important;
   }

@@ -1,0 +1,141 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
+import { createHash } from 'node:crypto'
+import { PrismaService } from '../prisma/prisma.service'
+import { EntitlementsService } from '../entitlements/entitlements.service'
+import { SlidingWindowRateLimiter } from './rate-limit'
+
+const BODY_MAX = 2000
+const BODY_MIN = 3
+/** 8 feedbacks / IP / venue / 10 minutes */
+const RATE_LIMIT = 8
+const RATE_WINDOW_MS = 10 * 60 * 1000
+
+export type SubmitFeedbackInput = {
+  slug: string
+  body: string
+  rating?: number | null
+  contactEmail?: string | null
+  servicePointId?: string | null
+  /** Honeypot — must be empty */
+  website?: string | null
+  clientIp?: string | null
+  userAgent?: string | null
+}
+
+@Injectable()
+export class FeedbackService {
+  private readonly limiter = new SlidingWindowRateLimiter(RATE_LIMIT, RATE_WINDOW_MS)
+
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
+  ) {}
+
+  async submitPublic(input: SubmitFeedbackInput) {
+    if (input.website && input.website.trim() !== '') {
+      // Silent success for bots
+      return { ok: true, id: 'ignored' }
+    }
+
+    const body = (input.body ?? '').trim()
+    if (body.length < BODY_MIN || body.length > BODY_MAX) {
+      throw new BadRequestException('invalid_body')
+    }
+
+    let rating: number | null = null
+    if (input.rating != null) {
+      const n = Number(input.rating)
+      if (!Number.isInteger(n) || n < 1 || n > 5) {
+        throw new BadRequestException('invalid_rating')
+      }
+      rating = n
+    }
+
+    const contactEmail = input.contactEmail?.trim() || null
+    if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+      throw new BadRequestException('invalid_email')
+    }
+
+    const venue = await this.prisma.venue.findUnique({
+      where: { slug: input.slug },
+      include: { plan: true },
+    })
+    if (!venue || venue.operationalStatus === 'suspended') {
+      throw new NotFoundException('venue_not_found')
+    }
+    if (!venue.plan) throw new ForbiddenException('plan_missing')
+    if (!this.entitlements.assert(venue.plan.plan, venue.vertical, 'email_feedback')) {
+      throw new ForbiddenException('feature_not_entitled')
+    }
+
+    if (input.servicePointId) {
+      const sp = await this.prisma.servicePoint.findFirst({
+        where: { id: input.servicePointId, venueId: venue.id, active: true },
+      })
+      if (!sp) throw new BadRequestException('invalid_service_point')
+    }
+
+    const ipHash = hashIp(input.clientIp)
+    const rateKey = `${venue.id}:${ipHash ?? 'anon'}`
+    if (!this.limiter.allow(rateKey)) {
+      throw new HttpException('rate_limited', HttpStatus.TOO_MANY_REQUESTS)
+    }
+
+    const row = await this.prisma.feedbackMessage.create({
+      data: {
+        venueId: venue.id,
+        servicePointId: input.servicePointId || null,
+        rating,
+        body,
+        contactEmail,
+        clientIpHash: ipHash,
+        userAgent: input.userAgent?.slice(0, 300) || null,
+        status: 'received',
+      },
+    })
+
+    // Resend/worker notify is dilim 2 — status stays received until then.
+    return { ok: true, id: row.id }
+  }
+
+  async listForVenue(venueId: string, organizationId: string, take = 50) {
+    const venue = await this.prisma.venue.findFirst({
+      where: { id: venueId, organizationId },
+    })
+    if (!venue) throw new NotFoundException('venue_not_found')
+
+    const items = await this.prisma.feedbackMessage.findMany({
+      where: { venueId },
+      orderBy: { createdAt: 'desc' },
+      take: Math.min(Math.max(take, 1), 100),
+      select: {
+        id: true,
+        rating: true,
+        body: true,
+        contactEmail: true,
+        servicePointId: true,
+        status: true,
+        createdAt: true,
+      },
+    })
+    return { items }
+  }
+
+  /** test helper */
+  resetRateLimit() {
+    this.limiter.reset()
+  }
+}
+
+export function hashIp(ip: string | null | undefined): string | null {
+  if (!ip) return null
+  return createHash('sha256').update(ip).digest('hex').slice(0, 32)
+}

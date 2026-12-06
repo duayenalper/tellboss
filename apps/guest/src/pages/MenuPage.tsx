@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } from '../lib/snapshot'
 
 export function MenuPage() {
@@ -125,6 +125,15 @@ export function MenuPage() {
           </section>
         ))}
       </div>
+
+      <footer className="guest__footer">
+        <Link
+          className="guest__link"
+          to={`/m/${encodeURIComponent(slug)}/feedback${servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''}`}
+        >
+          Geri bildirim gönder
+        </Link>
+      </footer>
     </main>
   )
 }

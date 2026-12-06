@@ -3,7 +3,7 @@
 | Alan | Değer |
 | --- | --- |
 | **Aktif paket** | `P05` |
-| **Durum** | `ready` |
+| **Durum** | `in_progress` |
 | **Branch** | `cursor/platform-dev-core-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
 | **Önceki tamamlanan** | `P04` GEÇ |
@@ -11,13 +11,13 @@
 
 ## Şimdi ne yapılıyor?
 
-P04 kapandı (publish + offline guest). Sırada **P05** Standart feedback Worker (R1-STANDARD).
+P05 dilim 1: feedback şema + public ingest + guest form. Resend worker sonraki dilim.
 
 ## Sıradaki somut adım
 
-1. Feedback Prisma şeması + public POST ingest
-2. Guest form (menü sonrası / rota)
-3. Rate limit + tenant liste okuma
+1. Feedback worker / Resend e-posta bildirimi (`notified`)
+2. R1-STANDARD saha kanıtı
+3. P05 kapısı → P06 order domain
 
 ## Kısa komut
 
