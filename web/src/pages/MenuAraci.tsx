@@ -10,7 +10,13 @@ import { CONTACT_EMAIL } from '../data/site'
 import { extractMenuFromFile } from '../lib/menuExtract'
 import { fileToJpegDataUrl } from '../lib/menuImages'
 import { sealMenuFile, sealedFileName } from '../lib/menuSeal'
-import { buildMenuFile, countImages, newItemId, type MenuItemDraft } from '../lib/menuSchema'
+import {
+  buildMenuFile,
+  countImages,
+  countMenuItems,
+  newItemId,
+  type MenuItemDraft,
+} from '../lib/menuSchema'
 
 type Phase = 'idle' | 'digitizing' | 'ready'
 
@@ -81,7 +87,7 @@ export function MenuAraci() {
       setPhase('ready')
       setToast(
         result.items.length
-          ? `Dijital menü hazır: ${result.items.length} ürün. Solda PDF, sağda tıklanabilir menü.`
+          ? `Dijital menü hazır: ${result.items.length} ürün, kategorilere ayrıldı. Solda kaynak, sağda kart menü.`
           : 'Metin bulundu ama ürün ayrılmadı — satırları elle tamamlayın.',
       )
       if (result.items.length === 0) {
@@ -119,6 +125,7 @@ export function MenuAraci() {
         price: null,
         description: '',
         category: categories[0] ?? 'Genel',
+        subcategory: '',
         available: true,
       },
     ])
@@ -199,7 +206,7 @@ export function MenuAraci() {
 
   function openApplicationMail() {
     const payload = buildPayload()
-    const count = payload.categories.reduce((n, c) => n + c.items.length, 0)
+    const count = countMenuItems(payload)
     const withImg = countImages(readyItems)
     const body = [
       'TellBoss Standart başvurusu — dijital menü',
@@ -230,7 +237,7 @@ export function MenuAraci() {
       <PageHero
         eyebrow="Standart araç"
         title="PDF’yi dijital menüye çevirin"
-        text="Menü PDF’inizi yükleyin (veya fotoğraf çekin). Dönüşümü yan yana görün: solda PDF, sağda tıklanabilir menü. Sonra indirip bize mail atın."
+        text="Menü PDF’inizi yükleyin. Araç kategorileri, alt kategorileri ve ürün kartlarını ayırır; misafir menüsünü Apple-tasarım önizlemede görün. Sonra indirip bize mail atın."
         primaryTo="#arac"
         primaryLabel="PDF yükle"
         secondaryTo="/kayit"
@@ -375,6 +382,69 @@ export function MenuAraci() {
                     >
                       Fotoğraf / kamera
                     </button>
+                    <button
+                      type="button"
+                      className="btn btn--ghost"
+                      onClick={() => {
+                        setPhase('ready')
+                        setSourceKind('manual')
+                        setMethod('manual')
+                        setFileName('')
+                        setPageDataUrls([])
+                        setImagePool([])
+                        setItems([
+                          {
+                            id: newItemId(),
+                            name: 'Americano',
+                            price: 85,
+                            description: 'Çift shot espresso',
+                            category: 'Kahveler',
+                            subcategory: 'Espresso',
+                            available: true,
+                          },
+                          {
+                            id: newItemId(),
+                            name: 'Latte',
+                            price: 110,
+                            description: 'Süt köpüğü ile',
+                            category: 'Kahveler',
+                            subcategory: 'Sütlü',
+                            available: true,
+                          },
+                          {
+                            id: newItemId(),
+                            name: 'Cappuccino',
+                            price: 115,
+                            description: '',
+                            category: 'Kahveler',
+                            subcategory: 'Sütlü',
+                            available: true,
+                          },
+                          {
+                            id: newItemId(),
+                            name: 'Cheesecake',
+                            price: 160,
+                            description: 'Frambuaz',
+                            category: 'Tatlılar',
+                            subcategory: 'Klasik',
+                            available: true,
+                          },
+                          {
+                            id: newItemId(),
+                            name: 'Sufle',
+                            price: 145,
+                            description: 'Sıcak çikolata',
+                            category: 'Tatlılar',
+                            subcategory: 'Klasik',
+                            available: true,
+                          },
+                        ])
+                        setVenueName((v) => v || 'Köşe Kahve')
+                        setToast('Örnek menü yüklendi — kategori / alt kategori / kart düzenini inceleyin.')
+                      }}
+                    >
+                      Örnek menü
+                    </button>
                   </div>
                   <input
                     ref={pdfInputRef}
@@ -411,8 +481,8 @@ export function MenuAraci() {
                     <p className="eyebrow">Dönüşüm</p>
                     <h2 className="display display-lg">PDF’den dijital menüye</h2>
                     <p className="lede">
-                      Solda yüklediğiniz kaynak, sağda misafirin göreceği tıklanabilir menü. Ürünleri aşağıda
-                      düzeltebilirsiniz.
+                      Solda kaynak, sağda kategori → alt kategori → ürün kartları. Misafir menüsü sticky
+                      kategoriler ve ayrıntı paneli ile gezinir.
                     </p>
                   </Reveal>
                   <div className="menu-transform__grid">
@@ -593,6 +663,12 @@ export function MenuAraci() {
                           onChange={(e) => updateItem(item.id, { category: e.target.value })}
                         />
                         <input
+                          aria-label="Alt kategori"
+                          value={item.subcategory ?? ''}
+                          placeholder="Alt kategori"
+                          onChange={(e) => updateItem(item.id, { subcategory: e.target.value })}
+                        />
+                        <input
                           aria-label="Fiyat"
                           inputMode="decimal"
                           value={item.price ?? ''}
@@ -612,6 +688,7 @@ export function MenuAraci() {
                           value={item.description}
                           placeholder="Açıklama"
                           onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                          className="menu-tool__desc"
                         />
                       </div>
                       <div className="menu-tool__row-actions">

@@ -1,6 +1,6 @@
 import { canvasToJpegDataUrl, fileToJpegDataUrl } from './menuImages'
 import { parseMenuText } from './menuParse'
-import { newItemId, type MenuItemDraft } from './menuSchema'
+import type { MenuItemDraft } from './menuSchema'
 
 export type ExtractResult = {
   items: MenuItemDraft[]
@@ -264,78 +264,23 @@ async function extractPlacedLines(
   return { lines, rawText: rawParts.join('\n') }
 }
 
-const PRICE_TAIL =
-  /(?:^|\s)(?:₺|TL|TRY)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:₺|TL|TRY)?\s*$/i
-const CATEGORY_HINT =
-  /^(kahve|çay|içecek|soğuk|sıcak|tatlı|pasta|ana\s*yemek|başlangıç|salata|atıştırmalık|nargile|biralar?|şarap|kokteyl|menü|breakfast|coffee|dessert|mains?|drinks?)\b/i
-
-function parsePrice(raw: string): number | null {
-  const n = Number.parseFloat(raw.replace(',', '.'))
-  if (!Number.isFinite(n) || n < 0 || n > 100_000) return null
-  return Math.round(n * 100) / 100
-}
-
-function looksLikeCategory(line: string) {
-  if (line.length < 2 || line.length > 42) return false
-  if (PRICE_TAIL.test(line)) return false
-  if (CATEGORY_HINT.test(line)) return true
-  const letters = line.replace(/[^A-Za-zÀ-ÖØ-öø-ÿĞğÜüŞşİıÇç]/g, '')
-  if (letters.length < 3) return false
-  return letters === letters.toLocaleUpperCase('tr-TR') && line.split(' ').length <= 5
-}
-
 type DraftWithPos = MenuItemDraft & { page: number; nx: number; ny: number }
 
-function draftsFromPlacedLines(lines: PlacedLine[]): DraftWithPos[] {
-  const items: DraftWithPos[] = []
-  let category = 'Genel'
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-    const text = line.text
-    if (looksLikeCategory(text) && !PRICE_TAIL.test(text)) {
-      category = text
-      continue
+/** parseMenuText hiyerarşisini konum satırlarıyla birleştir (görsel eşleme için). */
+function draftsWithPositions(rawText: string, lines: PlacedLine[]): DraftWithPos[] {
+  const parsed = parseMenuText(rawText)
+  return parsed.map((item) => {
+    const needle = item.name.toLocaleLowerCase('tr-TR').slice(0, 18)
+    const hit =
+      lines.find((l) => l.text.toLocaleLowerCase('tr-TR').includes(needle)) ??
+      lines.find((l) => needle.includes(l.text.toLocaleLowerCase('tr-TR').slice(0, 12)))
+    return {
+      ...item,
+      page: hit?.page ?? 1,
+      nx: hit?.nx ?? 0.5,
+      ny: hit?.ny ?? 0.5,
     }
-
-    const priced = text.match(PRICE_TAIL)
-    if (priced) {
-      const name = text.slice(0, priced.index).replace(/[-–—:.\s]+$/, '').trim()
-      if (name.length >= 2) {
-        items.push({
-          id: newItemId(),
-          name,
-          price: parsePrice(priced[1]),
-          description: '',
-          category,
-          available: true,
-          page: line.page,
-          nx: line.nx,
-          ny: line.ny,
-        })
-      }
-      continue
-    }
-
-    const next = lines[i + 1]
-    if (next && /^(?:₺|TL|TRY)?\s*\d{1,5}(?:[.,]\d{1,2})?\s*(?:₺|TL|TRY)?$/i.test(next.text)) {
-      const pm = next.text.match(/(\d{1,5}(?:[.,]\d{1,2})?)/)
-      items.push({
-        id: newItemId(),
-        name: text,
-        price: pm ? parsePrice(pm[1]) : null,
-        description: '',
-        category,
-        available: true,
-        page: line.page,
-        nx: line.nx,
-        ny: line.ny,
-      })
-      i++
-    }
-  }
-
-  return items
+  })
 }
 
 /** Her ürün için en yakın (aynı sayfa, tercihen üstte/yanında) görseli seç. */
@@ -431,10 +376,10 @@ export async function extractMenuFromFile(
   let items: MenuItemDraft[]
 
   if (dense.length >= 40) {
+    onProgress?.('Kategori / ürün kartları ayrılıyor…')
+    const drafts = draftsWithPositions(pdfText, lines)
     onProgress?.('Yazı ↔ görsel eşleniyor…')
-    const drafts = draftsFromPlacedLines(lines)
     items = matchImagesToItems(drafts, placedImages)
-    // metin parse zayıfsa klasik parse + sırayla kalan görseller
     if (items.length < 2) {
       const fallback = parseMenuText(pdfText)
       items = fallback.map((it, i) => ({

@@ -1,121 +1,204 @@
-import { useMemo, useState } from 'react'
-import type { MenuItemDraft } from '../lib/menuSchema'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  formatPrice,
+  groupMenuSections,
+  type MenuItemDraft,
+} from '../lib/menuSchema'
 
-/** Standart misafir şablonu — tıklanabilir dijital menü önizlemesi */
+/** Standart misafir şablonu — Apple-design dijital menü önizlemesi */
 export function MenuGuestPreview({
   venueName,
   items,
+  tagline,
 }: {
   venueName: string
   items: MenuItemDraft[]
+  tagline?: string
 }) {
-  const categories = useMemo(() => {
-    const order: string[] = []
-    const map = new Map<string, MenuItemDraft[]>()
-    for (const item of items.filter((i) => i.name.trim())) {
-      const cat = item.category.trim() || 'Genel'
-      if (!map.has(cat)) {
-        map.set(cat, [])
-        order.push(cat)
-      }
-      map.get(cat)!.push(item)
+  const sections = useMemo(() => groupMenuSections(items), [items])
+  const categories = useMemo(() => sections.map((s) => s.category), [sections])
+  const [activeCatState, setActiveCat] = useState(categories[0] ?? '')
+  const activeCat = categories.includes(activeCatState) ? activeCatState : (categories[0] ?? '')
+  const [sheet, setSheet] = useState<MenuItemDraft | null>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const catRefs = useRef<Record<string, HTMLElement | null>>({})
+  const jumpLockRef = useRef(0)
+
+  useEffect(() => {
+    const root = scrollerRef.current
+    if (!root || categories.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < jumpLockRef.current) return
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (visible?.target instanceof HTMLElement) {
+          const cat = visible.target.dataset.category
+          if (cat) setActiveCat(cat)
+        }
+      },
+      { root, rootMargin: '-22% 0px -52% 0px', threshold: [0.15, 0.45, 0.7] },
+    )
+
+    for (const cat of categories) {
+      const el = catRefs.current[cat]
+      if (el) observer.observe(el)
     }
-    return order.map((name) => ({ name, items: map.get(name)! }))
-  }, [items])
+    return () => observer.disconnect()
+  }, [categories, sections])
 
-  const [activeCat, setActiveCat] = useState<string | null>(null)
-  const [selected, setSelected] = useState<MenuItemDraft | null>(null)
+  function jumpTo(cat: string) {
+    setActiveCat(cat)
+    const root = scrollerRef.current
+    const el = catRefs.current[cat]
+    if (!root || !el) return
+    jumpLockRef.current = Date.now() + 650
+    const top = el.offsetTop - 8
+    root.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }
 
-  const currentCat = activeCat ?? categories[0]?.name ?? null
-  const visible = categories.find((c) => c.name === currentCat)?.items ?? []
+  const cover = items.find((i) => i.imageDataUrl)?.imageDataUrl
+  const brand = venueName.trim() || 'İşletme menüsü'
 
-  if (!categories.length) {
+  if (!sections.length) {
     return (
       <div className="guest-menu guest-menu--empty">
-        <p>Ürün eklenince burada tıklanabilir menü önizlemesi görünür.</p>
+        <p>Ürün eklenince burada kategori → alt kategori → kart menü önizlemesi görünür.</p>
       </div>
     )
   }
 
   return (
-    <div className="guest-menu">
-      <header className="guest-menu__top">
-        <p className="guest-menu__brand">
-          Tell<span>Boss</span>
-        </p>
-        <h3>{venueName.trim() || 'İşletme menüsü'}</h3>
-        <p>Menü-only · sipariş kapalı · hesap yok</p>
-      </header>
+    <div className="guest-menu guest-menu--phone">
+      <div className="guest-menu__bezel" aria-hidden />
+      <div className="guest-menu__screen" ref={scrollerRef}>
+        <header className="guest-menu__hero">
+          {cover ? (
+            <div className="guest-menu__hero-media" style={{ backgroundImage: `url(${cover})` }} />
+          ) : (
+            <div className="guest-menu__hero-media guest-menu__hero-media--empty" />
+          )}
+          <div className="guest-menu__hero-shade" />
+          <div className="guest-menu__hero-copy">
+            <p className="guest-menu__kicker">Dijital menü</p>
+            <h3>{brand}</h3>
+            <p>{tagline?.trim() || 'Menü-only · sipariş kapalı · hesap yok'}</p>
+          </div>
+        </header>
 
-      <div className="guest-menu__cats" role="tablist" aria-label="Kategoriler">
-        {categories.map((c) => (
-          <button
-            key={c.name}
-            type="button"
-            role="tab"
-            aria-selected={c.name === currentCat}
-            className={c.name === currentCat ? 'is-on' : ''}
-            onClick={() => {
-              setActiveCat(c.name)
-              setSelected(null)
-            }}
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
+        <nav className="guest-menu__rail" aria-label="Kategoriler">
+          <div className="guest-menu__rail-inner">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={activeCat === cat ? 'is-on' : ''}
+                onClick={() => jumpTo(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </nav>
 
-      <div className="guest-menu__grid">
-        {visible.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="guest-menu__card"
-            onClick={() => setSelected(item)}
-          >
-            <div className="guest-menu__media">
-              {item.imageDataUrl ? (
-                <img src={item.imageDataUrl} alt="" />
-              ) : (
-                <div className="guest-menu__ph" aria-hidden="true">
-                  {item.name.slice(0, 1).toLocaleUpperCase('tr-TR')}
+        <div className="guest-menu__body">
+          {sections.map((section) => (
+            <section
+              key={section.category}
+              className="guest-menu__cat"
+              data-category={section.category}
+              ref={(el) => {
+                catRefs.current[section.category] = el
+              }}
+            >
+              <header className="guest-menu__cat-head">
+                <h4>{section.category}</h4>
+              </header>
+
+              {section.subs.map((sub) => (
+                <div key={`${section.category}::${sub.subcategory}`} className="guest-menu__sub">
+                  {sub.subcategory !== 'Genel' ? (
+                    <h5 className="guest-menu__sub-title">{sub.subcategory}</h5>
+                  ) : null}
+                  <ul className="guest-menu__cards">
+                    {sub.items.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className="guest-menu__card"
+                          onClick={() => setSheet(item)}
+                        >
+                          <div
+                            className={`guest-menu__thumb${item.imageDataUrl ? '' : ' is-empty'}`}
+                            style={
+                              item.imageDataUrl
+                                ? { backgroundImage: `url(${item.imageDataUrl})` }
+                                : undefined
+                            }
+                            aria-hidden
+                          >
+                            {!item.imageDataUrl ? (
+                              <span>{item.name.slice(0, 1).toLocaleUpperCase('tr-TR')}</span>
+                            ) : null}
+                          </div>
+                          <div className="guest-menu__meta">
+                            <strong>{item.name}</strong>
+                            {item.description ? (
+                              <span className="guest-menu__desc">{item.description}</span>
+                            ) : null}
+                            <span className="guest-menu__price-line">{formatPrice(item.price)}</span>
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              )}
-            </div>
-            <div className="guest-menu__meta">
-              <strong>{item.name}</strong>
-              <span>{item.price != null ? `${formatPrice(item.price)} ₺` : 'Fiyat yok'}</span>
-            </div>
-          </button>
-        ))}
+              ))}
+            </section>
+          ))}
+        </div>
       </div>
 
-      {selected ? (
-        <div className="guest-menu__sheet" role="dialog" aria-label={selected.name}>
-          <button type="button" className="guest-menu__sheet-close" onClick={() => setSelected(null)}>
-            Kapat
-          </button>
-          <div className="guest-menu__sheet-media">
-            {selected.imageDataUrl ? (
-              <img src={selected.imageDataUrl} alt="" />
+      {sheet ? (
+        <div className="guest-menu__sheet" role="dialog" aria-modal="true" aria-label={sheet.name}>
+          <button
+            type="button"
+            className="guest-menu__scrim"
+            aria-label="Kapat"
+            onClick={() => setSheet(null)}
+          />
+          <div className="guest-menu__panel">
+            <div className="guest-menu__handle" aria-hidden />
+            {sheet.imageDataUrl ? (
+              <div
+                className="guest-menu__sheet-photo"
+                style={{ backgroundImage: `url(${sheet.imageDataUrl})` }}
+              />
             ) : (
-              <div className="guest-menu__ph guest-menu__ph--lg" aria-hidden="true">
-                {selected.name.slice(0, 1).toLocaleUpperCase('tr-TR')}
+              <div className="guest-menu__sheet-photo guest-menu__sheet-photo--empty" aria-hidden>
+                {sheet.name.slice(0, 1).toLocaleUpperCase('tr-TR')}
               </div>
             )}
+            <div className="guest-menu__sheet-copy">
+              <p className="guest-menu__path">
+                {sheet.category}
+                {sheet.subcategory?.trim() && sheet.subcategory !== 'Genel'
+                  ? ` · ${sheet.subcategory}`
+                  : ''}
+              </p>
+              <h4>{sheet.name}</h4>
+              {sheet.description ? <p>{sheet.description}</p> : null}
+              <strong className="guest-menu__price">{formatPrice(sheet.price)}</strong>
+              <p className="guest-menu__hint">Standart’ta sipariş kapalı — misafir yalnızca menüyü gezer.</p>
+              <button type="button" className="btn btn--primary guest-menu__close" onClick={() => setSheet(null)}>
+                Kapat
+              </button>
+            </div>
           </div>
-          <h4>{selected.name}</h4>
-          {selected.description ? <p>{selected.description}</p> : null}
-          <strong className="guest-menu__price">
-            {selected.price != null ? `${formatPrice(selected.price)} ₺` : 'Fiyat sorulur'}
-          </strong>
-          <p className="guest-menu__hint">Standart’ta sipariş kapalı — misafir yalnızca menüyü gezer.</p>
         </div>
       ) : null}
     </div>
   )
-}
-
-function formatPrice(n: number) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2)
 }

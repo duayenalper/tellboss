@@ -1,5 +1,5 @@
 import { MENU_CRYPTO, type EncryptedMenuPackage } from './menuCryptoPublic'
-import type { TellBossMenuFile } from './menuSchema'
+import { countMenuImages, countMenuItems, type TellBossMenuFile } from './menuSchema'
 
 function b64(bytes: ArrayBuffer | Uint8Array) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
@@ -31,11 +31,8 @@ export async function sealMenuFile(menu: TellBossMenuFile): Promise<EncryptedMen
   const pub = await importPublicKey()
   const ek = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, rawAes)
 
-  const imageCount = menu.categories.reduce(
-    (n, c) => n + c.items.filter((i) => Boolean(i.imageDataUrl)).length,
-    0,
-  )
-  const itemCount = menu.categories.reduce((n, c) => n + c.items.length, 0)
+  const imageCount = countMenuImages(menu)
+  const itemCount = countMenuItems(menu)
 
   return {
     schema: 'tellboss-menu-sealed/v1',
