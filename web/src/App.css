@@ -1344,6 +1344,117 @@
 }
 
 /* Menü dijitalleştirici */
+.menu-toast {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  width: min(92vw, 440px);
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: var(--tb-ink);
+  color: #f4f6fa;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  box-shadow: var(--tb-shadow);
+}
+
+.menu-digitize {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, #0f1218 72%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.menu-digitize__card {
+  width: min(100%, 520px);
+  max-height: min(92vh, 760px);
+  overflow: auto;
+  background: #f7f8fb;
+  border-radius: 24px;
+  padding: 1.35rem 1.35rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: var(--tb-shadow);
+}
+
+.menu-digitize__pulse {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  margin-bottom: 0.85rem;
+  background: radial-gradient(circle at 30% 30%, #93c5fd, var(--tb-signal));
+  animation: menu-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes menu-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.menu-digitize__form {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tb-ink-faint);
+}
+
+.menu-digitize__form-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.menu-digitize__form label,
+.menu-tool__lead-grid label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.menu-digitize__form input {
+  min-height: 2.55rem;
+  border-radius: 10px;
+  border: 1px solid var(--tb-ink-faint);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+.menu-digitize__note,
+.menu-tool__lock-note {
+  margin: 0;
+  color: var(--tb-ink-mute);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.menu-tool__lock-note {
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tb-signal) 8%, #fff);
+  border: 1px solid color-mix(in srgb, var(--tb-signal) 22%, var(--tb-ink-faint));
+}
+
+.menu-tool__lead-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 0.25rem;
+}
+
 .menu-tool {
   display: grid;
   gap: 1.75rem;
@@ -1883,6 +1994,10 @@
 }
 
 @media (max-width: 860px) {
+  .menu-tool__lead-grid {
+    grid-template-columns: 1fr;
+  }
+
   .menu-tool__steps {
     grid-template-columns: 1fr;
   }

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
@@ -9,12 +9,20 @@ import { MenuGuestPreview } from '../components/MenuGuestPreview'
 import { CONTACT_EMAIL } from '../data/site'
 import { extractMenuFromFile } from '../lib/menuExtract'
 import { fileToJpegDataUrl } from '../lib/menuImages'
+import { sealMenuFile, sealedFileName } from '../lib/menuSeal'
 import { buildMenuFile, countImages, newItemId, type MenuItemDraft } from '../lib/menuSchema'
+
+type Phase = 'idle' | 'digitizing' | 'ready'
 
 export function MenuAraci() {
   const inputRef = useRef<HTMLInputElement>(null)
   const itemImageRef = useRef<HTMLInputElement>(null)
+  const [phase, setPhase] = useState<Phase>('idle')
   const [venueName, setVenueName] = useState('')
+  const [contactName, setContactName] = useState('')
+  const [contactEmail, setContactEmail] = useState('')
+  const [contactPhone, setContactPhone] = useState('')
+  const [city, setCity] = useState('')
   const [fileName, setFileName] = useState('')
   const [method, setMethod] = useState<'pdf-text' | 'ocr' | 'manual'>('manual')
   const [items, setItems] = useState<MenuItemDraft[]>([])
@@ -23,11 +31,11 @@ export function MenuAraci() {
   const [activePage, setActivePage] = useState(0)
   const [assignItemId, setAssignItemId] = useState<string | null>(null)
   const [cropItemId, setCropItemId] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
   const [error, setError] = useState('')
-  const [rawOpen, setRawOpen] = useState(false)
-  const [rawText, setRawText] = useState('')
+  const [toast, setToast] = useState('')
+  const [sealedReady, setSealedReady] = useState(false)
+  const [shareSupported, setShareSupported] = useState(false)
 
   const categories = useMemo(() => {
     const set = new Set(items.map((i) => i.category || 'Genel'))
@@ -37,11 +45,22 @@ export function MenuAraci() {
   const readyItems = items.filter((i) => i.name.trim())
   const imaged = countImages(readyItems)
 
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(''), 5500)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
+  useEffect(() => {
+    setShareSupported(typeof navigator !== 'undefined' && typeof navigator.share === 'function')
+  }, [])
+
   async function onFile(file: File | undefined) {
     if (!file) return
     setError('')
-    setBusy(true)
-    setProgress('Dosya hazırlanıyor…')
+    setSealedReady(false)
+    setPhase('digitizing')
+    setProgress('Menü dijital hale getiriliyor…')
     setFileName(file.name)
     setAssignItemId(null)
     setCropItemId(null)
@@ -49,22 +68,25 @@ export function MenuAraci() {
       const result = await extractMenuFromFile(file, setProgress)
       setItems(result.items)
       setMethod(result.method)
-      setRawText(result.rawText)
       setPageDataUrls(result.pageDataUrls)
       setImagePool(result.imagePool)
       setActivePage(0)
+      setPhase('ready')
+      setToast(
+        result.items.length
+          ? `Dijital menü hazır: ${result.items.length} ürün, ${countImages(result.items)} görsel eşlendi.`
+          : 'Metin bulundu ama ürün ayrılmadı — satırları elle tamamlayın.',
+      )
       if (result.items.length === 0) {
-        setError('Ürün satırı bulunamadı. Ham metni kontrol edip elle ekleyin veya kırpın.')
-      } else if (result.imagePool.length === 0 && result.pageDataUrls.length > 0) {
-        setError('')
+        setError('Ürün satırı bulunamadı. Ham eşlemeyi kırparak veya elle tamamlayın.')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Dosya okunamadı.')
       setItems([])
       setPageDataUrls([])
       setImagePool([])
+      setPhase('idle')
     } finally {
-      setBusy(false)
       setProgress('')
       if (inputRef.current) inputRef.current.value = ''
     }
@@ -72,10 +94,12 @@ export function MenuAraci() {
 
   function updateItem(id: string, patch: Partial<MenuItemDraft>) {
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+    setSealedReady(false)
   }
 
   function removeItem(id: string) {
     setItems((prev) => prev.filter((item) => item.id !== id))
+    setSealedReady(false)
   }
 
   function addItem() {
@@ -90,6 +114,8 @@ export function MenuAraci() {
         available: true,
       },
     ])
+    setPhase((p) => (p === 'idle' ? 'ready' : p))
+    setSealedReady(false)
   }
 
   function assignPoolImage(dataUrl: string) {
@@ -107,44 +133,87 @@ export function MenuAraci() {
     if (itemImageRef.current) itemImageRef.current.value = ''
   }
 
-  function downloadJson() {
-    const payload = buildMenuFile(readyItems, venueName, {
+  function buildPayload() {
+    return buildMenuFile(readyItems, venueName || 'İsimsiz işletme', {
       fileName: fileName || 'manual',
       method,
     })
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  }
+
+  async function makeSealedBlob() {
+    const sealed = await sealMenuFile(buildPayload())
+    const text = JSON.stringify(sealed, null, 2)
+    return {
+      sealed,
+      blob: new Blob([text], { type: 'application/octet-stream' }),
+      name: sealedFileName(venueName || 'isletme'),
+    }
+  }
+
+  async function downloadSealed() {
+    if (!readyItems.length) return
+    if (!venueName.trim()) {
+      setError('İndirmeden önce işletme adını yazın — başvuru paketine işlenir.')
+      return
+    }
+    const { blob, name } = await makeSealedBlob()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `tellboss-menu-${slugify(venueName || 'isletme')}.json`
+    a.download = name
     a.click()
     URL.revokeObjectURL(url)
+    setSealedReady(true)
+    setToast('Şifreli menü dosyası indirildi. Bunu başvuru mailine ekleyin — yalnızca TellBoss açabilir.')
   }
 
-  function mailReady() {
-    const payload = buildMenuFile(readyItems, venueName, {
-      fileName: fileName || 'manual',
-      method,
-    })
+  async function shareSealed() {
+    if (!readyItems.length) return
+    const { blob, name } = await makeSealedBlob()
+    const file = new File([blob], name, { type: 'application/octet-stream' })
+    if (!navigator.canShare?.({ files: [file] })) {
+      setToast('Bu tarayıcı dosya paylaşımını desteklemiyor. İndirip mailinize ekleyin.')
+      await downloadSealed()
+      return
+    }
+    try {
+      await navigator.share({
+        files: [file],
+        title: 'TellBoss menü paketi',
+        text: 'Şifreli tellboss-menu dosyası — yalnızca TellBoss açabilir.',
+      })
+      setSealedReady(true)
+      setToast('Dosya paylaşım sayfasına gönderildi. Gmail seçerseniz ek olarak gidebilir.')
+    } catch {
+      // user cancelled
+    }
+  }
+
+  function openApplicationMail() {
+    const payload = buildPayload()
     const count = payload.categories.reduce((n, c) => n + c.items.length, 0)
-    const withImg = payload.categories.reduce(
-      (n, c) => n + c.items.filter((i) => i.imageDataUrl).length,
-      0,
-    )
+    const withImg = countImages(readyItems)
     const body = [
-      'TellBoss menü dosyası hazır (görselli, tıklanabilir menü).',
+      'TellBoss Standart başvurusu — şifreli menü paketi',
       '',
-      `İşletme: ${payload.venueName}`,
-      `Ürün: ${count} · görselli: ${withImg}`,
-      `Kaynak: ${payload.source.fileName} (${payload.source.method})`,
-      `Şema: ${payload.schema}`,
+      `İşletme: ${venueName || '—'}`,
+      `Yetkili: ${contactName || '—'}`,
+      `E-posta: ${contactEmail || '—'}`,
+      `Telefon: ${contactPhone || '—'}`,
+      `Şehir: ${city || '—'}`,
       '',
-      'Lütfen indirdiğiniz tellboss-menu-*.json dosyasını ekleyin.',
-      'PDF göndermenize gerek yok — JSON doğrudan dijital menüye yüklenir.',
+      `Menü: ${count} ürün · ${withImg} görselli`,
+      `Kaynak dosya: ${fileName || '—'}`,
+      '',
+      'EK: tellboss-menu-*.tbmenu (şifreli — yalnızca TellBoss açar)',
+      'Lütfen indirdiğiniz .tbmenu dosyasını bu mailin eki olarak ekleyin.',
+      'Ham PDF göndermenize gerek yok.',
+      '',
+      'Not: mailto eki tarayıcıdan otomatik ekleyemez; dosyayı eklerden seçmeniz gerekir.',
     ].join('\n')
 
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      `TellBoss menü JSON — ${payload.venueName}`,
+      `TellBoss menü paketi — ${venueName || contactName || 'başvuru'}`,
     )}&body=${encodeURIComponent(body)}`
   }
 
@@ -153,114 +222,199 @@ export function MenuAraci() {
       <Seo title="Menü dijitalleştirici" />
       <PageHero
         eyebrow="Standart araç"
-        title="PDF’den görselli, tıklanabilir menü"
-        text="Ürünleri ve görsellerini ayırır; tek TellBoss şablonunda gezinilebilir menüye çevirir. JSON indirip başvuruya ekleyin — ham PDF ile uğraşmayız."
+        title="PDF’yi görselli dijital menüye çevirin"
+        text="Yükleyin; yazı ile görsel eşlenir, tıklanabilir menü oluşur. İndirdiğiniz paket şifrelidir — yalnızca TellBoss açar; bedava genel araç değildir."
         primaryTo="#arac"
-        primaryLabel="Aracı aç"
+        primaryLabel="Menüyü yükle"
         secondaryTo="/kayit"
-        secondaryLabel="Başvuruya geç"
+        secondaryLabel="Başvuru"
       />
+
+      {toast ? (
+        <div className="menu-toast" role="status">
+          {toast}
+        </div>
+      ) : null}
+
+      {phase === 'digitizing' ? (
+        <div className="menu-digitize" role="alertdialog" aria-busy="true" aria-label="Dijitalleştirme">
+          <div className="menu-digitize__card">
+            <div className="menu-digitize__pulse" aria-hidden="true" />
+            <p className="eyebrow">Dijitalleştiriliyor</p>
+            <h2 className="display display-lg">Menü PDF’den dijital hale geliyor</h2>
+            <p className="lede">{progress || 'Ürünler ve görseller ayrılıyor…'}</p>
+            <div className="menu-digitize__form">
+              <p className="menu-digitize__form-title">Bu sırada başvuru bilgilerinizi doldurun</p>
+              <label>
+                İşletme adı
+                <input value={venueName} onChange={(e) => setVenueName(e.target.value)} placeholder="Köşe Kahve" />
+              </label>
+              <label>
+                Yetkili
+                <input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Ad Soyad" />
+              </label>
+              <label>
+                E-posta
+                <input
+                  type="email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="isletme@mail.com"
+                />
+              </label>
+              <label>
+                Telefon
+                <input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="05…" />
+              </label>
+              <label>
+                Şehir
+                <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="İstanbul" />
+              </label>
+              <p className="menu-digitize__note">
+                İşlem bitince şifreli menü dosyasını indirip başvuru mailine ekleyeceksiniz. Ham PDF gerekmez.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <section className="section" id="arac">
         <div className="container menu-tool">
           <Reveal className="section-head">
-            <p className="eyebrow">Ne üretir</p>
-            <h2 className="display display-lg">Ürün + görsel → tıklanır menü</h2>
+            <p className="eyebrow">Akış</p>
+            <h2 className="display display-lg">Yükle → dijitalleşsin → şifreli paket</h2>
             <p className="lede">
-              PDF’deki gömülü fotoğraflar ürünlerle eşlenir; eksik kalanları sayfadan kırparak veya galeriden
-              bağlarsınız. Sağda misafirin göreceği Standart şablon canlıdır.
+              Hangi yazının hangi görsele ait olduğu konumla eşlenir. Siz yalnızca sonucu kontrol edip TellBoss’a
+              iletirsiniz.
             </p>
           </Reveal>
 
           <div className="menu-tool__steps">
             <div>
               <strong>01</strong>
-              <p>PDF / fotoğraf yükle</p>
+              <p>PDF yükle — dijitalleştirme ekranı</p>
             </div>
             <div>
               <strong>02</strong>
-              <p>Ürün + görsel eşle</p>
+              <p>Başvuru bilgisi + görsel kontrol</p>
             </div>
             <div>
               <strong>03</strong>
-              <p>Önizle → JSON ilet</p>
+              <p>Şifreli .tbmenu indir → mail ekle</p>
             </div>
           </div>
 
           <div className="menu-tool__panel">
-            <label className="menu-tool__venue">
-              İşletme adı
-              <input
-                value={venueName}
-                onChange={(e) => setVenueName(e.target.value)}
-                placeholder="Örn. Köşe Kahve"
-                autoComplete="organization"
-              />
-            </label>
+            {phase !== 'digitizing' ? (
+              <>
+                <div className="menu-tool__lead-grid">
+                  <label className="menu-tool__venue">
+                    İşletme adı
+                    <input
+                      value={venueName}
+                      onChange={(e) => setVenueName(e.target.value)}
+                      placeholder="Örn. Köşe Kahve"
+                      autoComplete="organization"
+                    />
+                  </label>
+                  <label className="menu-tool__venue">
+                    Yetkili
+                    <input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Ad Soyad" />
+                  </label>
+                  <label className="menu-tool__venue">
+                    E-posta
+                    <input
+                      type="email"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      placeholder="isletme@mail.com"
+                    />
+                  </label>
+                  <label className="menu-tool__venue">
+                    Telefon
+                    <input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+                  </label>
+                </div>
 
-            <div
-              className={`menu-tool__drop ${busy ? 'is-busy' : ''}`}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault()
-                void onFile(e.dataTransfer.files?.[0])
-              }}
-            >
-              <input
-                ref={inputRef}
-                type="file"
-                accept="application/pdf,image/jpeg,image/png,image/webp,image/*"
-                capture="environment"
-                disabled={busy}
-                onChange={(e) => void onFile(e.target.files?.[0])}
-              />
-              <p className="menu-tool__drop-title">
-                {busy ? progress || 'İşleniyor…' : 'Menü PDF veya fotoğraf bırakın / seçin'}
-              </p>
-              <p className="menu-tool__drop-hint">
-                Gömülü ürün görselleri otomatik çıkarılır. Telefonda kamera veya galeri.
-              </p>
-              {fileName ? <p className="menu-tool__file">{fileName}</p> : null}
-            </div>
+                <div
+                  className="menu-tool__drop"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    void onFile(e.dataTransfer.files?.[0])
+                  }}
+                >
+                  <input
+                    ref={inputRef}
+                    type="file"
+                    accept="application/pdf,image/jpeg,image/png,image/webp,image/*"
+                    capture="environment"
+                    onChange={(e) => void onFile(e.target.files?.[0])}
+                  />
+                  <p className="menu-tool__drop-title">Menü PDF veya fotoğraf yükleyin</p>
+                  <p className="menu-tool__drop-hint">
+                    Yükleme sonrası “dijital hale getiriliyor” ekranı açılır. Çıktı şifreli .tbmenu’dur.
+                  </p>
+                  {fileName ? <p className="menu-tool__file">{fileName}</p> : null}
+                </div>
+              </>
+            ) : null}
 
             {error ? <p className="menu-tool__error">{error}</p> : null}
           </div>
 
-          {items.length > 0 || pageDataUrls.length > 0 ? (
+          {phase === 'ready' && (items.length > 0 || pageDataUrls.length > 0) ? (
             <div className="menu-tool__workspace">
               <div className="menu-tool__editor">
                 <div className="menu-tool__toolbar">
                   <p>
-                    <strong>{readyItems.length}</strong> ürün · <strong>{imaged}</strong> görselli ·{' '}
-                    {method === 'pdf-text' ? 'PDF metin' : method === 'ocr' ? 'OCR' : 'Elle'}
+                    <strong>{readyItems.length}</strong> ürün · <strong>{imaged}</strong> görsel eşli
                   </p>
                   <div className="menu-tool__actions">
                     <button type="button" className="btn btn--ghost" onClick={addItem}>
                       Ürün ekle
                     </button>
-                    <button type="button" className="btn btn--ghost" onClick={() => setRawOpen((v) => !v)}>
-                      {rawOpen ? 'Ham metni gizle' : 'Ham metin'}
-                    </button>
                     <button
                       type="button"
                       className="btn btn--primary"
-                      onClick={downloadJson}
+                      onClick={() => void downloadSealed()}
                       disabled={!readyItems.length}
                     >
-                      JSON indir
+                      Şifreli menüyü indir
                     </button>
+                    {shareSupported ? (
+                      <button
+                        type="button"
+                        className="btn btn--ghost"
+                        onClick={() => void shareSealed()}
+                        disabled={!readyItems.length}
+                      >
+                        Paylaş / mail’e gönder
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="btn btn--ghost"
-                      onClick={mailReady}
+                      onClick={openApplicationMail}
                       disabled={!readyItems.length}
                     >
-                      Mail taslağı
+                      Başvuru maili aç
                     </button>
                   </div>
                 </div>
 
-                {rawOpen && rawText ? <pre className="menu-tool__raw">{rawText}</pre> : null}
+                <p className="menu-tool__lock-note">
+                  İndirdiğiniz <strong>.tbmenu</strong> dosyası RSA + AES ile mühürlüdür; tarayıcıda veya başka bir
+                  ücretsiz araçta açılamaz. Yalnızca TellBoss private anahtarıyla çözülür. Mailto eki otomatik
+                  eklenemez — dosyayı indirdikten sonra mailinize eklerden seçin
+                  {shareSupported ? ' (veya “Paylaş” ile Gmail’i deneyin)' : ''}.
+                </p>
+
+                {sealedReady ? (
+                  <p className="menu-tool__next">
+                    Paket hazır. <button type="button" className="text-link-btn" onClick={openApplicationMail}>Başvuru mailini açın</button> ve indirdiğiniz .tbmenu dosyasını ekleyin.
+                  </p>
+                ) : null}
 
                 {imagePool.length > 0 ? (
                   <div className="menu-tool__pool">
@@ -268,8 +422,8 @@ export function MenuAraci() {
                       <strong>PDF görselleri</strong>
                       <span>
                         {assignItemId
-                          ? 'Bir görsele tıklayın — seçili ürüne bağlanır'
-                          : 'Önce üründe “Görsel bağla”, sonra buradan seçin'}
+                          ? 'Doğru ürüne bağlamak için görsele tıklayın'
+                          : 'Önce üründe + / Görsel bağla'}
                       </span>
                     </div>
                     <div className="menu-tool__pool-grid">
@@ -292,7 +446,7 @@ export function MenuAraci() {
                   <div className="menu-tool__pages">
                     <div className="menu-tool__pool-head">
                       <strong>Sayfadan kırp</strong>
-                      <span>Ürün fotoğrafı ayrı değilse menü sayfasından seçin</span>
+                      <span>Eşleşme kaçtıysa ürün fotoğrafını seçin</span>
                     </div>
                     <div className="menu-tool__page-tabs">
                       {pageDataUrls.map((_, i) => (
@@ -335,11 +489,7 @@ export function MenuAraci() {
                         onClick={() => setAssignItemId((id) => (id === item.id ? null : item.id))}
                         title="Görsel bağla"
                       >
-                        {item.imageDataUrl ? (
-                          <img src={item.imageDataUrl} alt="" />
-                        ) : (
-                          <span>+</span>
-                        )}
+                        {item.imageDataUrl ? <img src={item.imageDataUrl} alt="" /> : <span>+</span>}
                       </button>
                       <div className="menu-tool__fields">
                         <input
@@ -372,7 +522,7 @@ export function MenuAraci() {
                         <input
                           aria-label="Açıklama"
                           value={item.description}
-                          placeholder="Açıklama (opsiyonel)"
+                          placeholder="Açıklama"
                           onChange={(e) => updateItem(item.id, { description: e.target.value })}
                         />
                       </div>
@@ -421,8 +571,8 @@ export function MenuAraci() {
                 />
 
                 <p className="menu-tool__next">
-                  Sağdaki önizleme misafir menüsüdür. JSON’u indirip{' '}
-                  <Link to="/kayit">Standart başvurusuna</Link> ekleyin.
+                  Kontrol bitince şifreli dosyayı indirin, ardından{' '}
+                  <Link to="/kayit">başvuru</Link> / mail ile .tbmenu’yu ekleyin.
                 </p>
               </div>
 
@@ -431,32 +581,14 @@ export function MenuAraci() {
                 <MenuGuestPreview venueName={venueName} items={items} />
               </aside>
             </div>
-          ) : (
-            <p className="menu-tool__empty">
-              Henüz ürün yok. Menü PDF’i yükleyin — ürün satırları ve görseller ayrılır. İsterseniz{' '}
-              <button type="button" className="text-link-btn" onClick={addItem}>
-                boş satır
-              </button>{' '}
-              da ekleyebilirsiniz.
-            </p>
-          )}
+          ) : null}
         </div>
       </section>
 
       <FinalCta
-        title="Görselli menü hazırsa başvurun"
-        text="Üyelik yok. JSON’u ekleyin; tek şablonda işletmenizin tıklanabilir menüsü oluşur."
+        title="Şifreli menü paketini gönderin"
+        text="Üyelik yok. .tbmenu dosyasını mailinize ekleyin — yalnızca biz açarız; ücretsiz genel dönüştürücü değildir."
       />
     </>
-  )
-}
-
-function slugify(value: string) {
-  return (
-    value
-      .toLocaleLowerCase('tr-TR')
-      .replace(/[^a-z0-9ğüşıöç]+/gi, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 40) || 'isletme'
   )
 }

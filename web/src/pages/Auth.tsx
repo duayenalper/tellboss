@@ -66,7 +66,7 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
       '',
       `Not: ${note || '—'}`,
       '',
-      'Menü: tellboss-menu JSON ekleyin (menü aracından). Ham PDF gerekmez.',
+      'Menü: menü aracından indirdiğiniz şifreli .tbmenu dosyasını ekleyin. Ham PDF gerekmez.',
     ]
       .filter(Boolean)
       .join('\n')
@@ -233,7 +233,7 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
 
           <p className="auth__note">
             Üyelik açılmaz. Gönder, e-posta uygulamanızı açar; başvuru {CONTACT_EMAIL} adresine iletilir. Menüyü{' '}
-            <Link to="/menu-araci">menü aracından</Link> JSON olarak ekleyin.
+            <Link to="/menu-araci">menü aracından</Link> şifreli .tbmenu olarak indirip ekleyin.
           </p>
           <p className="center-note">
             {pkg === 'standart' ? (
