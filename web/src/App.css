@@ -1532,7 +1532,7 @@
   padding: 0.85rem;
   border-radius: var(--tb-radius-sm);
   border: 1px solid var(--tb-ink-faint);
-  background: color-mix(in srgb, var(--tb-mist) 65%, #fff);
+  background: color-mix(in srgb, #EEF1F5 65%, #fff);
 }
 
 .menu-tool__pool-head {
@@ -1619,7 +1619,7 @@
   padding: 0.65rem;
   border: 1px solid var(--tb-ink-faint);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--tb-mist) 40%, #fff);
+  background: color-mix(in srgb, #EEF1F5 40%, #fff);
 }
 
 .menu-tool__thumb {
