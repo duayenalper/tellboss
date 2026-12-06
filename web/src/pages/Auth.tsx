@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
@@ -17,7 +17,7 @@ const packageMeta: Record<
   },
   plus: {
     label: 'Plus · seviye 1',
-    title: 'Plus operasyon başvurusu',
+    title: 'Plus başvurusu',
     lede: 'Kafe: masa/kasa sipariş + tahta. Otel: oda istek kataloğu + departman kuyruğu. Menü dosyanız varsa ekleyin.',
     mailLabel: 'Plus (ücretli · seviye 1)',
     defaultServices: [
@@ -36,7 +36,7 @@ const packageMeta: Record<
   },
   premium: {
     label: 'Premium · seviye 2',
-    title: 'Premium portal başvurusu',
+    title: 'Premium başvurusu',
     lede: 'Plus + otel portalı / oda servisi; kafede sold-out, günün fırsatı, garson, sezon menüsü, masa etiketleri, tam marka. Menü dosyanız varsa ekleyin.',
     mailLabel: 'Premium (ücretli · seviye 2)',
     defaultServices: serviceCatalog.map((s) => s.id),
@@ -63,6 +63,12 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
   )
 
   const meta = packageMeta[pkg]
+
+  useEffect(() => {
+    const next = parsePackage(params.get('paket'), mode)
+    setPkg(next)
+    setSelected(new Set(packageMeta[next].defaultServices))
+  }, [params, mode])
 
   function choosePackage(next: PlanId) {
     setPkg(next)

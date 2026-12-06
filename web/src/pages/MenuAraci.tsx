@@ -771,7 +771,11 @@ export function MenuAraci() {
 
       <FinalCta
         title="Menüyü indirip bize gönderin"
-        text="Önizlemeyi burada gördünüz. Dosyayı indirin, mailinize ekleyin — sisteme TellBoss ekler."
+        text="Önizlemeyi burada gördünüz. Dosyayı indirin, mailinize ekleyin — canlı yayını TellBoss kurar."
+        primaryTo="/kayit"
+        primaryLabel="Standart başvur"
+        secondaryTo="/giris?paket=plus"
+        secondaryLabel="Plus başvur"
       />
     </>
   )

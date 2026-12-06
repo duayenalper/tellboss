@@ -3,6 +3,7 @@ import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
+import { productCopy } from '../data/site'
 
 const rows = [
   ['Talep nerede yaşar?', 'Sohbet / not / bellek', 'Tek kayıt'],
@@ -10,7 +11,7 @@ const rows = [
   ['Vardiya değişimi', 'Sözlü aktarım', 'Geçmiş okunur'],
   ['Misafire durum', 'Tahmin / tekrar soru', 'Durum alanından okunur'],
   ['Geciken iş', 'Geç fark edilir', 'Açık listede durur'],
-  ['Sonraki adım (kanal)', 'Yeni grup açmak', 'Rutin oturunca köprü'],
+  ['Menü', 'PDF / basılı', 'Kart menü + QR'],
 ]
 
 export function Karsilastirma() {
@@ -20,9 +21,9 @@ export function Karsilastirma() {
       <PageHero
         eyebrow="Karşılaştırma"
         title="Manuel takip mi, TellBoss mu?"
-        text="Ana sayfadaki vaadi tekrarlamıyoruz. Aşağıda yalnızca operasyon ölçütleri var — hangi kırılmanın sizin için pahalı olduğuna bakın."
-        primaryTo="/kayit"
-        primaryLabel="Ücretsiz başvur"
+        text="Dağınık notlar yerine tek kayıt. Önce ücretsiz menü; operasyon Plus veya Premium’da açılır."
+        primaryTo="/menu-araci"
+        primaryLabel={productCopy.ctaMenu}
         secondaryTo="/demo"
         secondaryLabel="Demo"
       />
@@ -50,13 +51,13 @@ export function Karsilastirma() {
             </table>
           </Reveal>
           <p className="center-note">
-            Ürün sınırları için <Link to="/cozumler/operasyon-katmani">operasyon katmanı</Link>; kurulum için{' '}
-            <Link to="/blog/pilot-kurulumunda-ilk-hafta">pilot ilk hafta</Link> yazısına bakın.
+            Paket farkı için <Link to="/fiyatlandirma">fiyatlandırmaya</Link>; otel istek akışı için{' '}
+            <Link to="/cozumler/oda-istekleri">oda isteklerine</Link> bakın.
           </p>
         </div>
       </section>
 
-      <FinalCta title="Ölçütler size uyuyorsa pilotu açın" text="Kart gerekmez. İlk talep akışını birlikte kurarız." />
+      <FinalCta title="Önce menüyü çevirin" text="Ölçütler uyuyorsa ücretsiz araçla başlayın; operasyonu birlikte açarız." />
     </>
   )
 }

@@ -942,6 +942,18 @@
   font-weight: 650;
 }
 
+.plan-note {
+  margin: 0 0 1.15rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--tb-radius-sm);
+  background: color-mix(in srgb, var(--tb-signal) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--tb-signal) 35%, var(--tb-ink-faint));
+  color: var(--tb-ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-weight: 550;
+}
+
 .plan-static {
   background: #fff;
   border: 1px solid var(--tb-ink-faint);
@@ -952,10 +964,30 @@
   height: 100%;
 }
 
+.plan__badge {
+  margin: 0 0 0.55rem !important;
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tb-signal-deep) !important;
+  background: var(--tb-signal-soft);
+  opacity: 1 !important;
+}
+
 .plan-static.is-featured {
   background: var(--tb-ink);
   color: #f4f6fa;
   border-color: transparent;
+}
+
+.plan-static.is-featured .plan__badge {
+  color: #dbeafe;
+  background: rgba(37, 99, 235, 0.35);
 }
 
 .plan-static ul {

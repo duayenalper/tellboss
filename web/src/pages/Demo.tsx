@@ -3,6 +3,7 @@ import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
+import { productCopy } from '../data/site'
 
 type DemoLane = {
   tier: string
@@ -41,11 +42,11 @@ const lanes: DemoLane[] = [
   {
     tier: 'Plus · otel',
     title: 'Oda istekleri + departman',
-    text: 'Oda QR → katalog → kuyruk. OPEN → IN_PROGRESS → RESOLVED.',
+    text: 'Oda QR → katalog → kuyruk. Açık → işlemde → çözüldü.',
     items: [
-      { title: 'Oda 214 · Klima', meta: 'Teknik · OPEN' },
-      { title: 'Oda 118 · Ek havlu', meta: 'Kat · IN PROGRESS' },
-      { title: 'Üstlen / kapat', meta: 'Departman paneli' },
+      { title: 'Oda 214 · Klima', meta: 'Teknik · Açık' },
+      { title: 'Oda 118 · Ek havlu', meta: 'Kat · İşlemde' },
+      { title: 'Üstlen / kapat', meta: 'Departman paneli · Çözüldü' },
     ],
     ctaTo: '/cozumler/oda-istekleri',
     ctaLabel: 'Otel Plus akışı',
@@ -57,7 +58,7 @@ const lanes: DemoLane[] = [
     items: [
       { title: 'Oda servisi · Sufle', meta: 'Kod + odaya yazdır' },
       { title: 'Günün fırsatı', meta: 'Vitrin · zaman penceresi' },
-      { title: 'Sold-out · Latte', meta: 'Misafirde gri · tahtada kilit' },
+      { title: 'Tükendi · Latte', meta: 'Misafirde gri · tahtada kilit' },
     ],
     ctaTo: '/giris?paket=premium',
     ctaLabel: 'Premium başvur',
@@ -71,11 +72,11 @@ export function Demo() {
       <PageHero
         eyebrow="Demo"
         title="Üç katmanı ekranda görün"
-        text="Standart menü, Plus operasyon (kafe sipariş / otel istek), Premium portal ve vitrin. Canlı yayın bu sürümde TellBoss kurar — self-serve panel yok."
+        text={`${productCopy.ladder}. ${productCopy.publishBound}`}
         primaryTo="/menu-araci"
-        primaryLabel="Ücretsiz menü aracı"
+        primaryLabel={productCopy.ctaMenu}
         secondaryTo="/fiyatlandirma"
-        secondaryLabel="Paketler"
+        secondaryLabel={productCopy.ctaPlans}
       />
 
       <section className="section">

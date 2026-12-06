@@ -3,7 +3,7 @@ import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
-import { plannedFeatures, solutions } from '../data/site'
+import { plannedFeatures, productCopy, solutions } from '../data/site'
 
 export function Ozellikler() {
   return (
@@ -12,11 +12,11 @@ export function Ozellikler() {
       <PageHero
         eyebrow="Özellikler"
         title="Planladığımız TellBoss yetenekleri"
-        text="Ücretsiz dijital menüden başlayın; Plus’ta sipariş veya oda istekleri, Premium’da portal + oda servisi. Tek omurga, ödeme gateway yok."
+        text={`${productCopy.ladder}. ${productCopy.noPayment}`}
         primaryTo="/menu-araci"
-        primaryLabel="Menü aracını aç"
+        primaryLabel={productCopy.ctaMenu}
         secondaryTo="/fiyatlandirma"
-        secondaryLabel="Paketleri gör"
+        secondaryLabel={productCopy.ctaPlans}
       />
 
       <section className="section">

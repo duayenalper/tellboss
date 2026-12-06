@@ -70,7 +70,7 @@ const content: Record<
     ],
     why: 'Ücretsiz menüden sonra otelin Plus ürünü',
     whyBody:
-      'Ücretsiz katmanda yalnızca oda QR menü-only vardır. Plus ücretlidir: housekeeping, teknik, amenity, resepsiyon → departman kuyruğu (OPEN → IN_PROGRESS → RESOLVED). Oda servisi Premium’dadır.',
+      'Ücretsiz katmanda yalnızca oda QR menü-only vardır. Plus ücretlidir: housekeeping, teknik, amenity, resepsiyon → departman kuyruğu (açık → işlemde → çözüldü). Oda servisi Premium’dadır.',
     steps: [
       { title: 'Menü ile başla', text: 'Ücretsiz oda QR menü-only (Standart).' },
       { title: 'Katalog aç', text: 'Plus: istek tiplerini seç.' },

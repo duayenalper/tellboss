@@ -4,7 +4,7 @@ import { FinalCta } from '../components/FinalCta'
 import { FaqList } from '../components/FaqList'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
-import { featureMatrix, plans } from '../data/site'
+import { featureMatrix, plans, productCopy } from '../data/site'
 
 const pricingFaqs = [
   {
@@ -44,20 +44,22 @@ export function Fiyatlandirma() {
       <PageHero
         eyebrow="Fiyatlandırma"
         title="Ücretsiz menü · iki ücretli seviye"
-        text="Standart herkese açık. Plus sipariş veya oda isteklerini açar. Premium misafir portalı, oda servisi ve gelişmiş vitrini ekler."
+        text={productCopy.ladder}
         primaryTo="/menu-araci"
-        primaryLabel="Ücretsiz menü aracı"
+        primaryLabel={productCopy.ctaMenu}
         secondaryTo="/giris?paket=plus"
-        secondaryLabel="Plus başvur"
+        secondaryLabel={productCopy.ctaPlus}
       />
 
       <section className="section">
         <div className="container">
+          <p className="plan-note">{productCopy.publishBound}</p>
           <div className="plan-grid plan-grid--three">
             {plans.map((p, i) => (
               <Reveal key={p.id} delay={0.04 * i}>
                 <article className={`plan-static ${p.featured ? 'is-featured' : ''}`}>
                   <div className="plan__head">
+                    <p className="plan__badge">{p.id === 'standart' ? 'Ücretsiz' : p.id === 'plus' ? 'Seviye 1' : 'Seviye 2'}</p>
                     <h3>{p.name}</h3>
                     <p>{p.detail}</p>
                     <strong>{p.priceMonthly}</strong>

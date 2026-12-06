@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CONTACT_EMAIL, legalPages, solutions } from '../data/site'
+import { CONTACT_EMAIL, legalPages, productCopy, solutions } from '../data/site'
 
 export function Footer() {
   return (
@@ -9,7 +9,7 @@ export function Footer() {
           <Link className="wordmark" to="/">
             Tell<span>Boss</span>
           </Link>
-          <p className="footer__blurb">Kafe ve otel için hesapsız QR sipariş + misafir istekleri. Ödeme almayız.</p>
+          <p className="footer__blurb">{productCopy.oneLiner}</p>
         </div>
 
         <div>
@@ -50,7 +50,7 @@ export function Footer() {
       </div>
       <div className="container footer__bottom">
         <span>© {new Date().getFullYear()} TellBoss</span>
-        <span>Standart ücretsiz · Üyelik yok</span>
+        <span>Standart · Plus · Premium · Üyelik yok</span>
       </div>
     </footer>
   )

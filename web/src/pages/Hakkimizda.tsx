@@ -3,7 +3,7 @@ import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
-import { CONTACT_EMAIL, founder } from '../data/site'
+import { CONTACT_EMAIL, founder, productCopy } from '../data/site'
 
 export function Hakkimizda() {
   return (
@@ -11,8 +11,12 @@ export function Hakkimizda() {
       <Seo title="Hakkımızda" />
       <PageHero
         eyebrow="Hakkımızda"
-        title="Küçük işletmeler için sakin operasyon"
-        text="TellBoss; kafe ve butik otellerde hesapsız QR sipariş ile misafir isteğini bir araya getirmek için kuruluyor. Platform ödeme almaz."
+        title="Önce menü, sonra operasyon"
+        text={`${productCopy.oneLiner} ${productCopy.noPayment}`}
+        primaryTo="/menu-araci"
+        primaryLabel={productCopy.ctaMenu}
+        secondaryTo="/fiyatlandirma"
+        secondaryLabel={productCopy.ctaPlans}
       />
 
       <section className="section">
@@ -34,11 +38,14 @@ export function Hakkimizda() {
         <div className="container snap-grid">
           <Reveal>
             <strong>Ne yapıyoruz</strong>
-            <p>Menü QR, sipariş kodu, istek/şikayet ve departman kuyruğu. Tek ürün, paketle aç-kapa.</p>
+            <p>
+              Ücretsiz kart menü; Plus’ta kafe sipariş veya otel oda istekleri; Premium’da portal, oda servisi ve
+              vitrin. Tek omurga, paketle açılır.
+            </p>
           </Reveal>
           <Reveal delay={0.05}>
             <strong>Ne yapmıyoruz</strong>
-            <p>Kart gateway, PMS, stok muhasebesi, misafir zorunlu hesabı. Kapsam dışı kalır.</p>
+            <p>Kart gateway, PMS, stok muhasebesi, misafir zorunlu hesabı, self-serve yayın paneli (bu sürüm).</p>
           </Reveal>
           <Reveal delay={0.1}>
             <strong>Tüzel yapı</strong>
@@ -50,7 +57,7 @@ export function Hakkimizda() {
         </div>
       </section>
 
-      <FinalCta title="Birlikte başlayalım" text="Ücretsiz Standart başvurusu birkaç dakika sürer." />
+      <FinalCta />
     </>
   )
 }

@@ -7,6 +7,21 @@ export const founder = {
   note: 'TellBoss şu an tek kişilik şahıs işletmesi olarak yürütülüyor.',
 }
 
+/** Sabit ürün dili — tüm sayfalar buradan beslenir. */
+export const productCopy = {
+  oneLiner: 'Ücretsiz kart menü, sonra hesapsız QR operasyon. Tahsilat sizde.',
+  heroLede:
+    'PDF’yi herkese ücretsiz kart menüye dönüştürün. Operasyon için Plus, portal / oda servisi için Premium — üyelik yok.',
+  ladder: 'Standart: menü-only · Plus: sipariş / oda istekleri · Premium: portal + vitrin',
+  publishBound:
+    'Bu sürümde self-serve yayın paneli yok. Önizlemeyi siz görürsünüz; canlı QR yayınını TellBoss kurar.',
+  noPayment: 'TellBoss kart / gateway almaz. Tahsilat kasada veya odaya yazdır.',
+  ctaMenu: 'Ücretsiz menü aracı',
+  ctaPlus: 'Plus başvur',
+  ctaPremium: 'Premium başvur',
+  ctaPlans: 'Paketleri gör',
+}
+
 export type PlanId = 'standart' | 'plus' | 'premium'
 
 export const plans = [
@@ -192,7 +207,7 @@ export const solutions = [
   {
     slug: 'departman-paneli',
     title: 'Departman paneli',
-    eyebrow: 'Otel · Plus+',
+    eyebrow: 'Otel · Plus',
     summary: 'İstek ve şikayet kuyruğu: açık → işlemde → çözüldü. Oda istekleriyle birlikte gelir.',
     hero: 'Ekip kendi kuyruğunu görür ve kapatır.',
   },

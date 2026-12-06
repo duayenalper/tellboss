@@ -63,8 +63,8 @@ export function Nav() {
         </nav>
 
         <div className="nav__right">
-          <Link className="nav__login" to="/giris?paket=plus">
-            Plus / Premium
+          <Link className="nav__login" to="/fiyatlandirma">
+            Paketler
           </Link>
           <Link className="btn btn--primary nav__cta" to="/menu-araci">
             Ücretsiz menü
@@ -99,11 +99,12 @@ export function Nav() {
             <Link to="/karsilastirma/manuel" onClick={() => setMenuOpen(false)}>
               Manuel vs TellBoss
             </Link>
-            <Link to="/giris?paket=plus" onClick={() => setMenuOpen(false)}>
-              Plus / Premium
-            </Link>
-            <Link to="/menu-araci" onClick={() => setMenuOpen(false)}>
+            <p className="nav__sheet-label">Başla</p>
+            <Link className="btn btn--primary" to="/menu-araci" onClick={() => setMenuOpen(false)}>
               Ücretsiz menü
+            </Link>
+            <Link className="btn btn--ghost" to="/giris?paket=plus" onClick={() => setMenuOpen(false)}>
+              Plus başvur
             </Link>
           </div>
         </div>

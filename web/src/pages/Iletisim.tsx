@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
-import { CONTACT_EMAIL } from '../data/site'
+import { CONTACT_EMAIL, productCopy } from '../data/site'
 
 const topics = [
   {
@@ -43,7 +43,11 @@ export function Iletisim() {
       <PageHero
         eyebrow="İletişim"
         title="Bize ulaşın"
-        text={`${CONTACT_EMAIL} — başvurular üyeliksiz form ile, sorular doğrudan mail ile.`}
+        text={`${CONTACT_EMAIL} — başvurular üyeliksiz form ile. ${productCopy.ladder}`}
+        primaryTo="/menu-araci"
+        primaryLabel={productCopy.ctaMenu}
+        secondaryTo="/fiyatlandirma"
+        secondaryLabel={productCopy.ctaPlans}
       />
 
       <section className="section">

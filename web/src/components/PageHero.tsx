@@ -6,7 +6,7 @@ export function PageHero({
   title,
   text,
   primaryTo,
-  primaryLabel = 'Ücretsiz başvur',
+  primaryLabel = 'Ücretsiz menü aracı',
   secondaryTo,
   secondaryLabel,
 }: {

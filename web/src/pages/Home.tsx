@@ -4,7 +4,7 @@ import { Reveal } from '../components/Reveal'
 import { FaqList } from '../components/FaqList'
 import { FinalCta } from '../components/FinalCta'
 import { Seo } from '../components/Seo'
-import { homeFaqs, plans, socialProofDemo } from '../data/site'
+import { homeFaqs, plans, productCopy, socialProofDemo } from '../data/site'
 
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=80'
@@ -47,16 +47,13 @@ export function Home() {
               Tell<span>Boss</span>
             </p>
             <h1 className="display display-xl">Menüyü dijitale çevir.</h1>
-            <p className="lede">
-              PDF’yi herkese ücretsiz kart menüye dönüştürün. Operasyon için Plus, portal / oda servisi için
-              Premium — üyelik yok.
-            </p>
+            <p className="lede">{productCopy.heroLede}</p>
             <div className="hero__actions">
               <Link className="btn btn--primary" to="/menu-araci">
-                Ücretsiz menü aracını aç
+                {productCopy.ctaMenu}
               </Link>
               <Link className="btn btn--ghost" to="/fiyatlandirma">
-                Paketleri gör
+                {productCopy.ctaPlans}
               </Link>
             </div>
           </motion.div>
@@ -185,9 +182,7 @@ export function Home() {
           <Reveal className="section-head">
             <p className="eyebrow">Paketler</p>
             <h2 className="display display-lg">Ücretsiz menü · iki ücretli seviye</h2>
-            <p className="lede">
-              Standart: menü-only. Plus: kafe sipariş veya otel oda istekleri. Premium: portal + oda servisi.
-            </p>
+            <p className="lede">{productCopy.ladder}</p>
           </Reveal>
 
           <div className="plan-grid plan-grid--three">
@@ -195,6 +190,7 @@ export function Home() {
               <Reveal key={p.id} delay={0.04 * i}>
                 <article className={`plan-static ${p.featured ? 'is-featured' : ''}`}>
                   <div className="plan__head">
+                    <p className="plan__badge">{p.id === 'standart' ? 'Ücretsiz' : p.id === 'plus' ? 'Seviye 1' : 'Seviye 2'}</p>
                     <h3>{p.name}</h3>
                     <p>{p.detail}</p>
                     <strong>{p.priceMonthly}</strong>
