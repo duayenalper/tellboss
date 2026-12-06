@@ -12,9 +12,9 @@ export function Ozellikler() {
       <PageHero
         eyebrow="Özellikler"
         title="Planladığımız TellBoss yetenekleri"
-        text="QR menüden oda servisine — tek omurga, paketle açılır. Ödeme gateway yok; misafir hesap yok."
-        primaryTo="/demo"
-        primaryLabel="Demo’yu aç"
+        text="QR menüden oda servisine — tek omurga, paketle açılır. Menü aracından PDF’yi JSON’a çevirin; ödeme gateway yok."
+        primaryTo="/menu-araci"
+        primaryLabel="Menü aracını aç"
         secondaryTo="/fiyatlandirma"
         secondaryLabel="Paketleri gör"
       />
