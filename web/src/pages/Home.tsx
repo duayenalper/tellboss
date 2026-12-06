@@ -212,24 +212,24 @@ export function Home() {
         <div className="container narrow">
           <Reveal className="section-head">
             <p className="eyebrow">Bir bakışta</p>
-            <h2 className="display display-lg">TellBoss nedir?</h2>
+            <h2 className="display display-lg">Bugün neyi açıyoruz?</h2>
             <p className="lede">
-              TellBoss, oteller için talep yönlendirme katmanıdır. Misafir veya front desk talebi yazar; sistem doğru
-              ekibe taşır; cevap aynı kayda döner. PMS’nin yerini almaz.
+              Pilot: talep oluşturma, departman atama, OPEN → IN_PROGRESS → RESOLVED. Mail / WhatsApp köprüleri ve
+              akıllı yönlendirme Operasyon planında; rezervasyon sisteminin yerine geçmeyiz.
             </p>
           </Reveal>
           <div className="snap-grid">
             <Reveal>
-              <strong>Amaç</strong>
-              <p>Talebi kaybetmeden doğru kişiye ulaştırmak.</p>
+              <strong>Kim için</strong>
+              <p>Butik otel ve küçük zincirlerde front desk + departman ekipleri.</p>
             </Reveal>
             <Reveal delay={0.05}>
-              <strong>Kapsam</strong>
-              <p>Kayıt, yönlendirme, durum, cevap döngüsü.</p>
+              <strong>Şimdi</strong>
+              <p>Kayıt ve durum takibi. Kart gerekmez.</p>
             </Reveal>
             <Reveal delay={0.1}>
-              <strong>Sınır</strong>
-              <p>Rezervasyon, muhasebe ve PMS işlevleri dışındadır.</p>
+              <strong>Sonra</strong>
+              <p>Kanal köprüleri, otomasyon, çok otel yönetimi.</p>
             </Reveal>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
@@ -5,12 +6,12 @@ import { Seo } from '../components/Seo'
 
 const principles = [
   {
-    title: 'Amaç',
-    text: 'Talebi doğru kişiye ulaştırmayan hiçbir özellik eklenmez. Her özellik bir operasyon boşluğunu kapatmalıdır.',
+    title: 'İşlev şartı',
+    text: 'Özellik, bir operasyon boşluğunu kapatmıyorsa eklenmez. “Olsa iyi olur” listesi ürün değildir.',
   },
   {
-    title: 'Sadelik',
-    text: 'Az ekran, net durum, görünür sonuç. Minimalizm değil; front desk’in saniyeler içinde kayıt açabildiği sadelik.',
+    title: 'Hızlı kayıt',
+    text: 'Front desk saniyeler içinde açabilmeli. Form şişirmek, yoğun saatte ürünü kullanılamaz kılar.',
   },
   {
     title: 'Craft',
@@ -20,16 +21,16 @@ const principles = [
 
 const milestones = [
   {
-    title: 'Sorun',
-    text: 'Otellerde talep WhatsApp, telefon ve notlara dağılıyor. Cevap kayboluyor, takip güvensizleşiyor.',
+    title: 'Neden buradayız',
+    text: 'Otel ekiplerinin görünmeyen iş yükü: talep dağılır, cevap kaybolur, yönetici geç öğrenir. Bunu sakinleştirmek istiyoruz.',
   },
   {
-    title: 'Yaklaşım',
-    text: 'Önce tek kayıt ve yönlendirme. Sonra mail/WhatsApp köprüleri ve akıllı sınıflandırma.',
+    title: 'Nasıl ilerliyoruz',
+    text: 'Önce kayıt ve durum. Kanallar ve otomasyon, rutin oturduktan sonra. Ters sıra gürültüyü büyütür.',
   },
   {
-    title: 'Bugün',
-    text: 'Pilot ile talep oluşturma, departman atama ve durum takibi. Marka sitesi ve çözüm anlatımları yayında.',
+    title: 'Bugün neredeyiz',
+    text: 'Pilot çekirdeği: talep, departman, durum. Marka sitesi ve çözüm anlatımları yayında; kanal köprüleri sırada.',
   },
 ]
 
@@ -40,21 +41,21 @@ export function Hakkimizda() {
       <PageHero
         eyebrow="Hakkımızda"
         title="Görünmeyen otel iş yükünü sakinleştiriyoruz"
-        text="TellBoss, otel ekiplerinin talep karmaşasını kayıtlı ve yönlendirilebilir hale getirmek için kuruluyor. Amaç gürültüyü azaltmak; paneli şişirmek değil."
+        text="TellBoss bir ekip ürünüdür. Amaç paneli şişirmek değil; front desk ve departmanların aynı gerçeğe bakmasını sağlamak."
       />
 
       <section className="section">
         <div className="container prose-wide">
           <Reveal>
-            <h2 className="display display-lg">Görünmeyen iş yükü</h2>
+            <h2 className="display display-lg">Neden TellBoss</h2>
             <p className="lede">
-              Misafir talebi çoğu zaman telefonda, WhatsApp’ta veya not kâğıdında kalır. Doğru kişiye ulaşmazsa gecikir;
-              cevap kaybolursa güven erir. Yönetici ise sorunu çoğu zaman misafir sorduktan sonra görür.
+              Kuruluş motivasyonu, misafir memnuniyet sloganı değil; ekip içi takip güvenidir. Yönetici sorunu çoğu zaman
+              misafir sorduktan sonra görür. Biz o gecikmeyi kabul etmiyoruz.
             </p>
             <p>
-              TellBoss bu boşluğu kapatmayı hedefler: talep tek yerde doğar, ilgili ekibe gider, sonuç aynı kayda döner.
-              PMS’nin yerini almayız. Rezervasyon ve muhasebe başka sistemlerin işidir; bizim işimiz operasyonun görünür
-              kısmıdır.
+              Ürünü büyütürken rezervasyon veya muhasebe iddiası taşımıyoruz. İşimiz, talebin görünür ve yönlendirilebilir
+              kalması. Detaylı konumlandırma için{' '}
+              <Link to="/cozumler/operasyon-katmani">operasyon katmanı</Link> sayfasına bakın.
             </p>
           </Reveal>
         </div>
@@ -64,7 +65,7 @@ export function Hakkimizda() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Hikâye</p>
-            <h2 className="display display-lg">Nasıl düşünüyoruz</h2>
+            <h2 className="display display-lg">Nasıl ilerliyoruz</h2>
           </Reveal>
           <div className="snap-grid">
             {milestones.map((m, i) => (

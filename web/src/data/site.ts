@@ -83,36 +83,36 @@ export const solutions = [
     slug: 'misafir-portali',
     title: 'Misafir talep portali',
     eyebrow: 'Misafir deneyimi',
-    summary: 'Misafir talebini tek girişten alın, doğru ekibe taşıyın.',
-    hero: 'Odadaki talep, otelinizin dijital resepsiyonuna düşsün.',
+    summary: 'Odadaki isteği kayıtsız bırakmayın. Pilotta front desk de aynı modeli kullanır.',
+    hero: 'Misafir isteği için sürtünmesiz bir giriş yüzeyi.',
   },
   {
     slug: 'front-office',
     title: 'Front office dijitallesme',
     eyebrow: 'Resepsiyon',
-    summary: 'Telefon ve notlardan çıkan talepleri panele taşıyın.',
-    hero: 'Misafir talepleri telefondan çıkar, doğru departmanın paneline düşer.',
+    summary: 'Telefon sonrası talebi saniyeler içinde sabitleyin; vardiyada kaybolmasın.',
+    hero: 'Yoğun saatte hızlı kayıt, vardiyada süreklilik.',
   },
   {
     slug: 'departman-paneli',
     title: 'Departman paneli',
     eyebrow: 'Operasyon',
-    summary: 'Kat, teknik ve diğer ekipler kendi kuyruklarını görür.',
-    hero: 'Her departman kendi taleplerini net görür ve kapatır.',
+    summary: 'Kat ve teknik kendi kuyruğunu görür, üstlenir, kapatır.',
+    hero: 'Ekip tarafında kuyruk disiplini.',
   },
   {
     slug: 'geri-bildirim',
     title: 'Geri bildirim yönlendirme',
     eyebrow: 'Kalite',
-    summary: 'Şikâyet ve övgüyü ayırın; doğru aksiyonu tetikleyin.',
-    hero: 'Geri bildirimi kaydedin, gerekirse iç talebe çevirin.',
+    summary: 'Şikâyeti aksiyona, övgüyü öğrenmeye ayırın.',
+    hero: 'Geri bildirimi iç kalite döngüsüne bağlayın.',
   },
   {
     slug: 'operasyon-katmani',
     title: 'Operasyon katmanı',
     eyebrow: 'Konumlandırma',
-    summary: 'PMS yerine geçmez; talep operasyonunu düzenler.',
-    hero: 'TellBoss bir PMS değil; otel talep operasyon katmanıdır.',
+    summary: 'Rezervasyon PMS’de kalır; talep yönlendirme TellBoss’ta yaşar.',
+    hero: 'TellBoss’u hangi rafa koyacağınız.',
   },
 ]
 
@@ -177,19 +177,19 @@ export const changelog = [
 export const homeFaqs = [
   {
     q: 'TellBoss ne yapar?',
-    a: 'Otel taleplerini alır, doğru kişiye yönlendirir ve cevabı tek kayıtta toplar.',
+    a: 'Otel taleplerini alır, ilgili departmana bağlar ve durumu tek kayıtta tutar.',
   },
   {
     q: 'Kim kullanır?',
-    a: 'Otel sahibi, front desk ve departman ekipleri aynı akışta buluşur.',
+    a: 'Front desk talebi açar; kat, teknik ve diğer ekipler kendi kuyruğunu yönetir. Yönetici geciken işi görür.',
   },
   {
     q: 'Mail ve WhatsApp var mı?',
-    a: 'Yol haritasında. Önce sağlam kayıt ve yönlendirme, sonra kanallar.',
+    a: 'Operasyon planında. Pilot önce kayıt ve durum takibini oturtur.',
   },
   {
     q: 'PMS’nin yerini alır mı?',
-    a: 'Hayır. TellBoss rezervasyon sisteminin yerine geçmez; talep operasyonunu düzenler.',
+    a: 'Hayır. Rezervasyon ve muhasebe başka sistemlerde kalır; TellBoss talep operasyonuna bakar.',
   },
 ]
 

@@ -11,13 +11,13 @@ export const blogBodies: Record<string, { headings: string[]; paragraphs: string
       headings: ['Sözlü aktarımın maliyeti'],
       paragraphs: [
         'Sözlü veya sohbet tabanlı aktarım vardiya değişiminde kırılır. Sabah açılan talep akşam unutulabilir. Kayıt yoksa gecikme görünmez; görünmeyen gecikme de yönetilemez.',
-        'TellBoss bakışı nettir: her talep tek kayıtta yaşamalıdır. Başlık, açıklama, departman ve durum aynı yerde durursa ekip tahmin etmez; bakar.',
+        'Bu yazının konusu ürün özelliği değil, kırılma noktasıdır: ortak kayıt olmadan hız, sadece gürültüyü hızlandırır.',
       ],
     },
     {
-      headings: ['Ne yapılmalı'],
+      headings: ['Önce modeli sadeleştirin'],
       paragraphs: [
-        'İlk adım yeni bir kanal açmak değil, mevcut karmaşayı tek modele indirmektir. Front desk talebi açar, ilgili departman üstlenir, cevap aynı kayda döner. Bu üç adım oturmadan otomasyon eklemek gürültüyü büyütür.',
+        'İlk adım yeni bir kanal açmak değil, mevcut karmaşayı tek modele indirmektir. Aç → ilgili ekibe bağla → kapat. Bu üç adım oturmadan otomasyon eklemek gürültüyü büyütür.',
         'Pilot haftasında amaç mükemmel süreç değil; görünür süreçtir. Birkaç gerçek talebi bu modele alın; tıkanan yerler kendiliğinden ortaya çıkar.',
       ],
     },
@@ -26,21 +26,21 @@ export const blogBodies: Record<string, { headings: string[]; paragraphs: string
     {
       headings: ['Resepsiyon köprüdür, depo değildir'],
       paragraphs: [
-        'Front desk her talebi çözmek zorunda değildir; doğru yere ulaştırmak zorundadır. Telefonu kapatıp not bırakmak köprü kurmaz. Köprü, talebin departman paneline düşmesi ve durumunun izlenebilir olmasıdır.',
+        'Front desk her talebi çözmek zorunda değildir; doğru yere ulaştırmak zorundadır. Telefonu kapatıp not bırakmak köprü kurmaz. Köprü, talebin departman listesine düşmesi ve durumunun izlenebilir olmasıdır.',
         'İyi bir köprü üç şeyi taşır: ne istendiği, nereye gittiği, şu an hangi durumda olduğu. Bunlardan biri eksikse misafire net cevap verilemez.',
       ],
     },
     {
-      headings: ['Sade kayıt modeli'],
+      headings: ['Sade alan seti'],
       paragraphs: [
-        'Karmaşık formlar front desk hızını öldürür. Pilot için yeterli alanlar azdır: başlık, açıklama, departman. Durum alanları iş ilerleyince güncellenir. Amaç dakikalar içinde kayıt açmak, saatlerce form doldurmak değil.',
+        'Karmaşık formlar front desk hızını öldürür. Pilot için yeterli alanlar azdır: başlık, açıklama, departman. Durum alanları iş ilerleyince güncellenir.',
         'Departman tarafında da aynı sadelik gerekir: kuyruğu gör, üstlen, kapat. Ek adımlar ancak tekrarlayan ihtiyaç kanıtlanınca eklenir.',
       ],
     },
     {
-      headings: ['Köprü kırılınca ne olur'],
+      headings: ['Köprü kırılınca tipik sahne'],
       paragraphs: [
-        'Misafir aynı soruyu ikinci kez sorar. Resepsiyon tekrar arar. Teknik ekip “bizim işimiz değil” der. Köprü kurulduğunda bu üç sahne aynı kayda iner; tartışma azalır, takip artar.',
+        'Misafir aynı soruyu ikinci kez sorar. Resepsiyon tekrar arar. Teknik ekip “bizim işimiz değil” der. Ortak kayıtta bu üç sahne tek izde birleşir; tartışma azalır, takip artar.',
       ],
     },
   ],
@@ -48,15 +48,15 @@ export const blogBodies: Record<string, { headings: string[]; paragraphs: string
     {
       headings: ['Açmak yetmez, kapatmak gerekir'],
       paragraphs: [
-        'Talep açılıp cevap kayda bağlanmazsa sistem yarım kalır. Misafir “ne oldu?” diye sorduğunda front desk yine kanalları tarar. Cevap döngüsü, operasyonun görünür kısmıdır.',
-        'Kapanış iki parçalıdır: durum RESOLVED olur ve mümkünse kısa bir sonuç notu düşer. Böylece hem ekip hem yönetim aynı sonucu görür.',
+        'Talep açılıp cevap kayda bağlanmazsa sistem yarım kalır. Misafir “ne oldu?” diye sorduğunda front desk yine kanalları tarar. Kapanış disiplini, operasyonun görünür kısmıdır.',
+        'İyi bir kapanış iki parçalıdır: durum RESOLVED olur ve mümkünse kısa bir sonuç notu düşer. Böylece hem ekip hem yönetim aynı sonucu görür.',
       ],
     },
     {
-      headings: ['Cevabı kayda bağlamak'],
+      headings: ['Kişisel sohbette kalan cevap'],
       paragraphs: [
-        'İleride mail ve WhatsApp köprüleri aynı mantığa oturur: giden mesaj bir ticket’a bağlıdır, gelen yanıt da o ticket’a yazılır. Bugünden kurulacak alışkanlık budur — cevap kişisel sohbette kalmaz.',
-        'Alışkanlık oturmadan kanal eklemek, dağınıklığı dijitalleştirir. Önce kapanış disiplinini kurun; sonra köprüleri açın.',
+        'Cevap WhatsApp’ta veya telefonda kalırsa bir sonraki vardiya onu bulamaz. Alışkanlık şudur: sonuç kayda yazılır; sohbet yalnızca hız için kullanılır.',
+        'Mail veya WhatsApp köprüleri ileride aynı mantığa oturur: giden mesaj bir kayda bağlıdır, gelen yanıt da o kayda yazılır. Köprüden önce kapanış disiplini şarttır; aksi halde kanal sadece dağınıklığı çoğaltır.',
       ],
     },
   ],

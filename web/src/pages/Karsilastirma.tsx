@@ -1,26 +1,16 @@
+import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
 
 const rows = [
-  ['Talep kaydı', 'Dağınık / yok', 'Tek kayıt'],
-  ['Yönlendirme', 'Manuel, hataya açık', 'Departmana bağlı'],
-  ['Durum görünürlüğü', 'Zayıf', 'OPEN → RESOLVED'],
-  ['Cevap döngüsü', 'Kaybolabilir', 'Kayıda bağlı'],
-  ['Vardiya geçişi', 'Sözlü aktarım', 'Geçmiş görünür'],
-  ['Raporlanabilirlik', 'Zor', 'İzlenebilir'],
-]
-
-const points = [
-  {
-    title: 'Manuel takip',
-    text: 'WhatsApp, telefon ve notlar hızlı görünür ama ortak gerçek sunmaz. “Kim bakıyor?” sorusu her vardiyada yeniden doğar.',
-  },
-  {
-    title: 'TellBoss',
-    text: 'Talep tek yerde açılır, ilgili ekibe gider, cevap aynı kayda döner. Amaç paneli şişirmek değil; görünürlüğü artırmak.',
-  },
+  ['Talep nerede yaşar?', 'Sohbet / not / bellek', 'Tek kayıt'],
+  ['Kim üstlendi?', 'Belirsiz', 'IN_PROGRESS ile görünür'],
+  ['Vardiya değişimi', 'Sözlü aktarım', 'Geçmiş okunur'],
+  ['Misafire durum', 'Tahmin / tekrar soru', 'Durum alanından okunur'],
+  ['Geciken iş', 'Geç fark edilir', 'Açık listede durur'],
+  ['Sonraki adım (kanal)', 'Yeni grup açmak', 'Rutin oturunca köprü'],
 ]
 
 export function Karsilastirma() {
@@ -30,24 +20,13 @@ export function Karsilastirma() {
       <PageHero
         eyebrow="Karşılaştırma"
         title="Manuel takip mi, TellBoss mu?"
-        text="Aynı işi iki yolla yapmanın farkı. Hangisi size uygun, tabloda net görünsün."
+        text="Ana sayfadaki vaadi tekrarlamıyoruz. Aşağıda yalnızca operasyon ölçütleri var — hangi kırılmanın sizin için pahalı olduğuna bakın."
         primaryTo="/kayit"
         secondaryTo="/demo"
         secondaryLabel="Demo"
       />
 
       <section className="section">
-        <div className="container snap-grid">
-          {points.map((p, i) => (
-            <Reveal key={p.title} delay={0.05 * i}>
-              <strong>{p.title}</strong>
-              <p>{p.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="section surface">
         <div className="container table-wrap">
           <Reveal>
             <table className="compare-table">
@@ -69,10 +48,14 @@ export function Karsilastirma() {
               </tbody>
             </table>
           </Reveal>
+          <p className="center-note">
+            Ürün sınırları için <Link to="/cozumler/operasyon-katmani">operasyon katmanı</Link>; kurulum için{' '}
+            <Link to="/blog/pilot-kurulumunda-ilk-hafta">pilot ilk hafta</Link> yazısına bakın.
+          </p>
         </div>
       </section>
 
-      <FinalCta title="Manuel karmaşayı bırakın" text="Kart gerekmez. Pilot ile ilk talep akışını kurun." />
+      <FinalCta title="Ölçütler size uyuyorsa pilotu açın" text="Kart gerekmez. İlk talep akışını birlikte kurarız." />
     </>
   )
 }

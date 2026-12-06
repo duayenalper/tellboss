@@ -7,7 +7,7 @@ import { Seo } from '../components/Seo'
 const demos = [
   {
     title: 'Front desk akışı',
-    text: 'Talep açılır, departmana bağlanır, durum güncellenir.',
+    text: 'Telefon sonrası kayıt: başlık, departman, durum.',
     tag: 'Pilot',
     tickets: [
       { title: 'Oda 214 · Klima çalışmıyor', meta: 'Teknik Servis · OPEN' },
@@ -17,7 +17,7 @@ const demos = [
   },
   {
     title: 'Departman paneli',
-    text: 'Her ekip kendi kuyruğunu görür, işi üstlenir ve kapatır.',
+    text: 'Ekip kendi kuyruğunu görür, üstlenir, kapatır.',
     tag: 'Operasyon',
     tickets: [
       { title: 'Klima arızası · 214', meta: 'Sizin kuyruğunuz · Üstlen' },
@@ -27,7 +27,7 @@ const demos = [
   },
   {
     title: 'Cevap döngüsü',
-    text: 'Çalışanın yanıtı kayda düşer; front desk sonucu görür.',
+    text: 'Sonuç kayda düşer; front desk misafire net söyler.',
     tag: 'Yol haritası',
     tickets: [
       { title: 'Teknik: “Parça değiştirildi”', meta: 'Cevap kayda işlendi' },
@@ -43,8 +43,8 @@ export function Demo() {
       <Seo title="Demo" />
       <PageHero
         eyebrow="Demo"
-        title="TellBoss’u gerçek bir otel akışı gibi görün"
-        text="Aşağıdaki kareler ürünün mantığını gösterir. Canlı panel hesabı için demo talebi bırakın; birlikte gezeriz."
+        title="Ürünü ekranda görün"
+        text="Bu kareler paneli simgeler: front desk kaydı, departman kuyruğu, kapanış notu. Canlı hesap için panel demo talebi bırakın."
         primaryTo="/iletisim?konu=panel-demo"
         primaryLabel="Panel erişimi iste"
         secondaryTo="/kayit"
@@ -73,8 +73,8 @@ export function Demo() {
             ))}
           </div>
           <p className="center-note">
-            Ürünü yerinde görmek için <Link to="/iletisim?konu=panel-demo">panel demo talebi</Link> bırakın. Pilot için{' '}
-            <Link to="/kayit">ücretsiz hesap</Link> açabilirsiniz.
+            Canlı gezi için <Link to="/iletisim?konu=panel-demo">panel demo talebi</Link>. Hesap açmak için{' '}
+            <Link to="/kayit">kayıt</Link>.
           </p>
         </div>
       </section>
@@ -82,12 +82,12 @@ export function Demo() {
       <section className="section surface">
         <div className="container prose-wide">
           <Reveal>
-            <p className="eyebrow">Ne göreceksiniz</p>
-            <h2 className="display display-lg">Panel demosunda birlikte baktıklarımız</h2>
+            <p className="eyebrow">Panel demosunda</p>
+            <h2 className="display display-lg">Birlikte baktığımız ekranlar</h2>
             <ul className="check-list">
               <li>Talep oluşturma ve departman seçimi</li>
-              <li>Durum geçişleri ve liste görünümü</li>
-              <li>Ekip tarafında kuyruk okuma</li>
+              <li>Durum geçişleri (OPEN → IN_PROGRESS → RESOLVED)</li>
+              <li>Departman kuyruğu ve üstlenme</li>
               <li>Pilot için ilk departman setinin kurulumu</li>
             </ul>
           </Reveal>
