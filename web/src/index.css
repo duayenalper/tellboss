@@ -1,26 +1,4 @@
-:root {
-  --cream: #fcfbf9;
-  --white: #ffffff;
-  --ink: #25202e;
-  --ink-soft: rgba(37, 32, 46, 0.72);
-  --muted: rgba(37, 32, 46, 0.58);
-  --line: rgba(37, 32, 46, 0.1);
-  --gold: #ebb433;
-  --gold-deep: #d49a1c;
-  --rose: #e8b4b8;
-  --rose-soft: #f8ecee;
-  --radius: 28px;
-  --radius-sm: 16px;
-  --font-display: "Syne", sans-serif;
-  --font-body: "Figtree", sans-serif;
-  --max: 1180px;
-  color: var(--ink);
-  background: var(--cream);
-  font-family: var(--font-body);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
+@import './brand.css';
 
 *,
 *::before,
@@ -35,8 +13,11 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--cream);
-  color: var(--ink);
+  background:
+    radial-gradient(900px 480px at 85% -5%, rgba(37, 99, 235, 0.1), transparent 55%),
+    radial-gradient(700px 420px at -10% 30%, rgba(15, 159, 110, 0.06), transparent 50%),
+    var(--tb-canvas);
+  color: var(--tb-ink);
 }
 
 a {
@@ -59,42 +40,64 @@ img {
 }
 
 .container {
-  width: min(100% - 2rem, var(--max));
+  width: min(100% - 2rem, var(--tb-max));
   margin-inline: auto;
 }
 
 .section {
-  padding: clamp(4.5rem, 9vw, 7rem) 0;
+  padding: clamp(4.5rem, 10vw, 7.5rem) 0;
 }
 
 .section-head {
+  max-width: 38rem;
+  margin: 0 auto 3rem;
   text-align: center;
-  max-width: 40rem;
-  margin: 0 auto 2.75rem;
 }
 
-.section-kicker {
+.eyebrow {
   margin: 0 0 0.85rem;
+  font-family: var(--tb-font-display);
   font-size: 0.78rem;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-deep);
-  font-weight: 800;
+  color: var(--tb-signal);
 }
 
-.section-title {
+.display {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.6vw, 2.55rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  font-family: var(--tb-font-display);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
 }
 
-.section-lead {
-  margin: 0.9rem auto 0;
-  color: var(--muted);
-  font-size: 1.05rem;
+.display-xl {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.display-lg {
+  font-size: clamp(1.85rem, 4vw, 2.85rem);
+}
+
+.lede {
+  margin: 1rem 0 0;
+  color: var(--tb-ink-soft);
+  font-size: 1.08rem;
   line-height: 1.6;
+  letter-spacing: 0;
   max-width: 36rem;
+}
+
+.section-head .lede {
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
