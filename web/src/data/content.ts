@@ -91,30 +91,30 @@ export const legalBodies: Record<
 > = {
   kvkk: {
     intro:
-      'Bu metin, TellBoss hizmetleri kapsamında kişisel verilerin 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) çerçevesinde işlenmesine ilişkin genel bilgilendirmeyi amaçlar. Nihai metin hukuk danışmanınızla kesinleştirilmelidir.',
+      'Bu metin, TellBoss markası altında şahıs işletmesi olarak sunulan hizmetlerde kişisel verilerin 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) çerçevesinde işlenmesine ilişkin genel bilgilendirmeyi amaçlar. Nihai metin gerektiğinde hukuk danışmanıyla kesinleştirilir.',
     sections: [
       {
         title: 'Veri sorumlusu',
         paragraphs: [
-          'TellBoss markası altında sunulan hizmetlerde veri sorumlusu, hizmeti sağlayan işletmedir. İletişim: hello@tellboss.app',
+          'Veri sorumlusu, TellBoss markasını işleten şahıs işletmesidir (Alper). İletişim: tellllbossss@gmail.com',
         ],
       },
       {
         title: 'İşlenen veriler',
         paragraphs: [
-          'Hesap oluşturma ve kullanım sırasında e-posta, ad-soyad, otel bilgisi, rol bilgisi ve talep içerikleri işlenebilir. Destek görüşmelerinde paylaştığınız bilgiler de kayda alınabilir.',
+          'Başvuru formları ve iletişim sırasında ad-soyad, e-posta, telefon, işletme adı, şehir ve seçilen hizmet listesi işlenebilir. Destek yazışmaları da kayda alınabilir. Zorunlu üyelik hesabı yoktur.',
         ],
       },
       {
         title: 'İşleme amaçları',
         paragraphs: [
-          'Veriler; hesabın kurulması, taleplerin yönlendirilmesi, destek sağlanması, güvenlik ve yasal yükümlülüklerin yerine getirilmesi amacıyla işlenir. Pazarlama iletişimi ayrıca açık rızaya dayanır.',
+          'Veriler; başvurunun alınması, kurulumun planlanması, destek, güvenlik ve yasal yükümlülükler için işlenir. Pazarlama iletişimi ayrıca açık rızaya dayanır.',
         ],
       },
       {
         title: 'Haklarınız',
         paragraphs: [
-          'KVKK md. 11 kapsamında verilerinize erişme, düzeltme, silme, işlemeyi kısıtlama ve itiraz etme haklarına sahipsiniz. Taleplerinizi hello@tellboss.app adresine iletebilirsiniz.',
+          'KVKK md. 11 kapsamında verilerinize erişme, düzeltme, silme, işlemeyi kısıtlama ve itiraz etme haklarına sahipsiniz. Taleplerinizi tellllbossss@gmail.com adresine iletebilirsiniz.',
         ],
       },
     ],
@@ -167,7 +167,7 @@ export const legalBodies: Record<
       },
       {
         title: 'İletişim',
-        paragraphs: ['Gizlilik soruları için: hello@tellboss.app'],
+        paragraphs: ['Gizlilik soruları için: tellllbossss@gmail.com'],
       },
     ],
   },
@@ -191,18 +191,18 @@ export const legalBodies: Record<
   },
   'kullanim-sartlari': {
     intro:
-      'TellBoss web sitesini ve hizmetlerini kullanarak aşağıdaki şartları kabul etmiş sayılırsınız.',
+      'TellBoss web sitesini ve hizmetlerini kullanarak aşağıdaki şartları kabul etmiş sayılırsınız. Hizmet şahıs işletmesi sıfatıyla sunulur.',
     sections: [
       {
         title: 'Hizmetin tanımı',
         paragraphs: [
-          'TellBoss, otel talep yönlendirme ve takip için yazılım hizmeti sunmayı hedefler. Özellikler plana göre değişebilir; yol haritası taahhüt değildir.',
+          'TellBoss; küçük kafe ve oteller için QR menü, hesapsız sipariş ve misafir istek/şikayet yazılımı sunmayı hedefler. Platform ödeme/gateway sağlamaz. Özellikler plana göre değişebilir.',
         ],
       },
       {
         title: 'Hesap sorumluluğu',
         paragraphs: [
-          'Hesap bilgilerinizin gizliliğinden siz sorumlusunuz. Yetkisiz kullanımı derhal bildirin. Yasadışı veya zararlı içerik yüklemek yasaktır.',
+          'Başvuru ve panel erişim bilgilerinizin gizliliğinden siz sorumlusunuz. Yetkisiz kullanımı derhal bildirin. Yasadışı veya zararlı içerik yasaktır.'
         ],
       },
       {
@@ -260,7 +260,7 @@ export const legalBodies: Record<
       },
       {
         title: 'Destek',
-        paragraphs: ['İade/iptal talepleri için: hello@tellboss.app'],
+        paragraphs: ['İade/iptal talepleri için: tellllbossss@gmail.com'],
       },
     ],
   },

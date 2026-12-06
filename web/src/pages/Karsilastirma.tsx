@@ -22,6 +22,7 @@ export function Karsilastirma() {
         title="Manuel takip mi, TellBoss mu?"
         text="Ana sayfadaki vaadi tekrarlamıyoruz. Aşağıda yalnızca operasyon ölçütleri var — hangi kırılmanın sizin için pahalı olduğuna bakın."
         primaryTo="/kayit"
+        primaryLabel="Ücretsiz başvur"
         secondaryTo="/demo"
         secondaryLabel="Demo"
       />

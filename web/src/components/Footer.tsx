@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { legalPages, solutions } from '../data/site'
+import { CONTACT_EMAIL, legalPages, solutions } from '../data/site'
 
 export function Footer() {
   return (
@@ -9,7 +9,7 @@ export function Footer() {
           <Link className="wordmark" to="/">
             Tell<span>Boss</span>
           </Link>
-          <p className="footer__blurb">Otel talep yönlendirme otomasyonu. Sakin, net, izlenebilir.</p>
+          <p className="footer__blurb">Kafe ve otel için hesapsız QR sipariş + misafir istekleri. Ödeme almayız.</p>
         </div>
 
         <div>
@@ -33,7 +33,7 @@ export function Footer() {
         <div>
           <h3>Destek</h3>
           <Link to="/iletisim">İletişim</Link>
-          <a href="mailto:hello@tellboss.app">hello@tellboss.app</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <Link to="/blog">Blog</Link>
           <Link to="/karsilastirma/manuel">Karşılaştırma</Link>
         </div>
@@ -49,7 +49,7 @@ export function Footer() {
       </div>
       <div className="container footer__bottom">
         <span>© {new Date().getFullYear()} TellBoss</span>
-        <span>Pilot ile başlayın · Kart gerekmez</span>
+        <span>Standart ücretsiz · Üyelik yok</span>
       </div>
     </footer>
   )

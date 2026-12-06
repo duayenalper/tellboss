@@ -18,148 +18,114 @@ const content: Record<
     faqs: { q: string; a: string }[]
   }
 > = {
-  'misafir-portali': {
+  'qr-menu': {
     stats: [
-      { value: 'Düşük', label: 'sürtünme hedefi' },
+      { value: 'QR', label: 'masa / oda token' },
       { value: '0', label: 'uygulama indirme' },
-      { value: 'Front desk', label: 'pilotta kayıt açabilir' },
+      { value: 'Standart', label: 'pakette açık' },
     ],
-    why: 'Misafir isteğini “başka bir sohbete” çevirmeyin',
+    why: 'Menüyü cebine koy, siparişi sonra aç',
     whyBody:
-      'Bu çözüm giriş yüzeyi hakkındadır: misafirin ihtiyacı kısa ve net yazılsın. Pilotta kayıt çoğu zaman front desk tarafından açılır; self-serve yüzey yol haritasında olgunlaşır. Asıl mesele, odadaki isteğin kayıtsız kalmamasıdır.',
+      'Standart paketin omurgası dijital menüdür. Sipariş kapalı kalabilir; misafir yalnızca menüyü görür. Token tahmin edilemez — URL’de düz masa numarası yok.',
     steps: [
-      { title: 'Kısa bırakım', text: 'Oda / konu / istek — uzun form yok. Amaç sürtünmesiz başlangıç.' },
-      { title: 'Front desk köprüsü', text: 'Misafir yazamasa bile resepsiyon aynı modeli kullanır; kanal ayrışmaz.' },
-      { title: 'Departmana düşüş', text: 'Kayıt ilgili ekibin listesine bağlanır; grup sohbetine dağılmaz.' },
-      { title: 'Sonuç okunur', text: 'Front desk misafire durum söyleyebilecek zemine sahip olur.' },
+      { title: 'QR bas', text: 'Her masa veya oda için sunucuda üretilmiş token.' },
+      { title: 'Misafir tarar', text: 'Mobil web açılır; hesap yok.' },
+      { title: 'Menü okunur', text: 'Kategori ve fiyatlar; markalama pakete göre.' },
+      { title: 'Sipariş sonra', text: 'Premium’da aynı yüzeyden sipariş açılır.' },
     ],
-    scopeDo: ['Talep giriş yüzeyi', 'Front desk adına kayıt', 'Departmana bağlama'],
-    scopeDont: ['Rezervasyon motoru', 'Ödeme alma', 'Misafir sadakat programı'],
+    scopeDo: ['Dijital menü', 'Masa / oda QR', 'Menü-only mod'],
+    scopeDont: ['Ödeme alma', 'Stok muhasebesi', 'Native guest app'],
     faqs: [
-      {
-        q: 'Misafir uygulama indirir mi?',
-        a: 'Hayır. Hedef sürtünmesiz bırakımdır. Pilotta front desk de aynı kaydı açabilir.',
-      },
-      {
-        q: 'Self-serve ne zaman?',
-        a: 'Önce ekip içi kayıt disiplini oturur. Misafir yüzeyi, bu disiplin kanıtlandıktan sonra genişler.',
-      },
-      {
-        q: 'Hangi istekler uygun?',
-        a: 'Teknik, temizlik, minibar, genel oda istekleri. Rezervasyon ve ödeme bu yüzeyin dışı.',
-      },
+      { q: 'Sipariş zorunlu mu?', a: 'Hayır. Standart’ta sipariş kapalı kalabilir.' },
+      { q: 'Uygulama indirilir mi?', a: 'Hayır. Misafir PWA / mobil web.' },
     ],
   },
-  'front-office': {
+  'masa-siparis': {
     stats: [
-      { value: 'Az alan', label: 'hızlı kayıt' },
-      { value: 'Vardiya', label: 'bilgi kaybını keser' },
-      { value: 'Panel', label: 'not kâğıdı yerine' },
+      { value: 'Kod', label: 'her siparişte' },
+      { value: 'Kasa', label: 'tahsil eder' },
+      { value: '0', label: 'kart gateway' },
     ],
-    why: 'Resepsiyon hızını koruyun, bilgiyi sabitleyin',
+    why: 'Hesapsız sipariş, kasada ödeme',
     whyBody:
-      'Yoğun saatte uzun form işe yaramaz. Front office çözümü, telefonu kapattıktan sonra talebi saniyeler içinde sabitlemeye odaklanır: az alan, net departman, vardiya değişince kaybolmayan durum.',
+      'Premium kafe akışı: misafir sipariş verir, publicOrderCode alır, mutfak tahtaya düşer. TellBoss kart almaz; etiket “kasada ödenecek”, personel “ödendi” işaretler.',
     steps: [
-      { title: 'Telefon sonrası kayıt', text: 'Başlık + kısa açıklama yeter. Detay sonra eklenebilir.' },
-      { title: 'Departmanı seç', text: 'İş ilgili ekibe bağlanır; “birine söyle” yerine panel.' },
-      { title: 'Misafire durum söyle', text: 'OPEN / IN_PROGRESS / RESOLVED ile net cevap verilebilir.' },
-      { title: 'Vardiyaya bırak', text: 'Sonraki ekip aynı kaydı okur; sözlü aktarım zorunlu olmaz.' },
+      { title: 'Sipariş yaz', text: 'Masa token’ı ile sepet; not ve varyasyon.' },
+      { title: 'Kod / QR', text: 'Takip için publicOrderCode üretilir.' },
+      { title: 'Tahta', text: 'Personel durumu ilerletir; ses uyarısı.' },
+      { title: 'Tahsilat', text: 'İşletmenin kasası — platform ödeme almaz.' },
     ],
-    scopeDo: ['Hızlı talep açma', 'Departman seçimi', 'Durum okuma', 'Vardiya sürekliliği'],
-    scopeDont: ['Santral yazılımı', 'Check-in / check-out otomasyonu', 'Muhasebe'],
+    scopeDo: ['Masadan sipariş', 'Durum takibi', 'Sold-out', 'Sipariş tahtası'],
+    scopeDont: ['Stripe / iyzico', 'Cüzdan', 'Komisyon'],
     faqs: [
-      {
-        q: 'Personel eğitimi uzun mu?',
-        a: 'Temel akış kısa: aç, bağla, durumu oku. Form şişirmek yok.',
-      },
-      {
-        q: 'Yoğun saatlerde yavaşlatır mı?',
-        a: 'Alanlar bilerek az tutulur. Not yazmaktan hızlı bir kayıt hedefidir.',
-      },
+      { q: 'Ödeme TellBoss’ta mı?', a: 'Hayır. Asla gateway yok.' },
+      { q: 'Garson çağır var mı?', a: 'Premium planda kısayol olarak planlandı.' },
+    ],
+  },
+  'oda-istekleri': {
+    stats: [
+      { value: 'Oda', label: 'token ile otomatik' },
+      { value: 'Katalog', label: 'aç/kapa tipler' },
+      { value: 'Yok', label: 'oda servisi (Paket 1)' },
+    ],
+    why: 'Odadaki istek doğru ekibe',
+    whyBody:
+      'Otel Paket 1: housekeeping, teknik, amenity, resepsiyon kısayolları. Departman paneli OPEN → IN_PROGRESS → RESOLVED. Oda servisi ve sipariş QR bu pakette yok.',
+    steps: [
+      { title: 'Oda QR', text: 'Token oda numarasını taşır.' },
+      { title: 'Katalog', text: 'Misafir tip seçer; spam koruması.' },
+      { title: 'Departman', text: 'İstek ilgili kuyruğa düşer.' },
+      { title: 'Durum', text: 'Misafir görünür döngüyü takip eder.' },
+    ],
+    scopeDo: ['Oda istekleri', 'Departman paneli', 'Anonim + opsiyonel iletişim'],
+    scopeDont: ['Oda servisi menüsü', 'PMS', 'Ödeme gateway'],
+    faqs: [
+      { q: 'Oda servisi var mı?', a: 'Paket 1’de yok. Misafir Portalı’nda var.' },
+      { q: 'Dil?', a: 'Misafir yüzeyi TR + EN minimum.' },
+    ],
+  },
+  'misafir-portali': {
+    stats: [
+      { value: 'İstek', label: '+ oda servisi' },
+      { value: 'Etiket', label: 'odaya yazdır / teslimatta' },
+      { value: 'Menü', label: 'ortak motor' },
+    ],
+    why: 'Tek portal: istek ve oda servisi',
+    whyBody:
+      'Otel Paket 2: Oda İstekleri’nin tümü + foto menü, sold-out, mutfak tahtası. Tahsilat etiketi charge_to_room veya pay_on_delivery — platform tahsil etmez.',
+    steps: [
+      { title: 'Portal aç', text: 'Oda token ile markalı yüzey.' },
+      { title: 'İstek veya menü', text: 'Katalog veya oda servisi siparişi.' },
+      { title: 'Kod', text: 'Siparişte publicOrderCode + durum.' },
+      { title: 'Etiket', text: 'Odaya yazdır veya teslimatta öde.' },
+    ],
+    scopeDo: ['Oda servisi', 'İstek kataloğu', 'Markalı portal', 'Günün fırsatı'],
+    scopeDont: ['Kart ödemesi', 'PMS entegrasyonu', 'Sadakat CRM'],
+    faqs: [
+      { q: 'Lobi masası ile aynı menü?', a: 'Evet — ortak menü motoru paylaşılabilir.' },
+      { q: 'Self-serve zorunlu mu?', a: 'Hayır; front desk de aynı modeli kullanabilir.' },
     ],
   },
   'departman-paneli': {
     stats: [
       { value: 'Kuyruk', label: 'departman bazlı' },
-      { value: 'Üstlen', label: 'çift işi azaltır' },
-      { value: 'Kapat', label: 'sonuçla birlikte' },
+      { value: 'Durum', label: 'üç adım' },
+      { value: 'Uyarı', label: 'yeni kayıt' },
     ],
-    why: 'Ekip “bizim işimiz hangisi?” diye aramasın',
+    why: 'Ekip kendi işini görsün',
     whyBody:
-      'Bu sayfa yönlendirme vaadini değil, ekip tarafındaki kuyruk disiplinini anlatır. Kat ve teknik kendi listesini görür, işi üstlenir, kısa notla kapatır. Grup sohbetindeki “ben bakıyorum” belirsizliği burada azalır.',
+      'İstek ve şikayetler ilgili departmana düşer. Personel üstlenir, ilerletir, kapatır. Büyük yazı, tek dokunuş — tablet / masaüstü panel.',
     steps: [
-      { title: 'Kendi listeni gör', text: 'Departmana bağlı açık talepler ekranda durur.' },
-      { title: 'Üstlen', text: 'IN_PROGRESS ile iş alınır; aynı işe iki kişinin girmesi zorlaşır.' },
-      { title: 'Not düş', text: 'Gerekirse kısa ilerleme notu; front desk durumu okuyabilir.' },
-      { title: 'Kapat', text: 'RESOLVED + sonuç. Geçmiş, “kim ne zaman bitirdi” sorusunu cevaplar.' },
+      { title: 'Liste', text: 'Açık istekler departmana göre.' },
+      { title: 'Üstlen', text: 'İşlemde işaretle.' },
+      { title: 'Not', text: 'Kısa sonuç notu.' },
+      { title: 'Kapat', text: 'Çözüldü — geçmiş kalır.' },
     ],
-    scopeDo: ['Departman kuyruğu', 'Üstlenme', 'Durum güncelleme', 'Sonuç notu'],
-    scopeDont: ['Vardiya planlama', 'Stok / depo', 'Bordro'],
+    scopeDo: ['Departman kuyruğu', 'Durum geçişleri', 'Uyarı'],
+    scopeDont: ['Vardiya planlama', 'Bordro', 'Stok'],
     faqs: [
-      {
-        q: 'Bildirim nasıl olacak?',
-        a: 'Önce panel üzerinden takip. Mail ve WhatsApp bildirimleri Operasyon planında.',
-      },
-      {
-        q: 'Bir kişi birden fazla departmanı görebilir mi?',
-        a: 'Pilotta roller sade tutulur. Yetki ayrımı otel büyüdükçe netleşir.',
-      },
-    ],
-  },
-  'geri-bildirim': {
-    stats: [
-      { value: 'Şikâyet', label: 'iç talebe dönüşebilir' },
-      { value: 'Övgü', label: 'öğrenme kaydı' },
-      { value: 'İz', label: 'tekrarlayan konular' },
-    ],
-    why: 'Geri bildirimi “okudum” ile bırakmayın',
-    whyBody:
-      'Operasyon talebinden farklı bir iş: şikâyet ve övgüyü ayırmak. Olumsuzsa aksiyon doğabilir; olumluysa ekip neyin işe yaradığını görür. Amaç yorum botu değil, iç kalite döngüsüdür.',
-    steps: [
-      { title: 'Kaydet', text: 'Geri bildirim kaybolmadan yazılır.' },
-      { title: 'Sınıflandır', text: 'Şikâyet mi, övgü mü, yoksa genel not mu?' },
-      { title: 'Gerekirse talep aç', text: 'Olumsuz konu ilgili departmana iç iş olarak bağlanabilir.' },
-      { title: 'Tekrarları gör', text: 'Aynı konu sık geliyorsa kök neden konuşulabilir.' },
-    ],
-    scopeDo: ['Geri bildirim kaydı', 'Şikâyet / övgü ayrımı', 'İç talebe bağlama'],
-    scopeDont: ['Reklam kampanyası', 'Otomatik Google yorum çekimi', 'SEO araçları'],
-    faqs: [
-      {
-        q: 'Google yorumları otomatik çekilir mi?',
-        a: 'Hayır. Önce iç operasyon. Dış kanal bağları ihtiyaçla gelir.',
-      },
-      {
-        q: 'Anonim bırakılabilir mi?',
-        a: 'Alanlar otelinizin politikasına göre ayarlanır; pilotta esneklik vardır.',
-      },
-    ],
-  },
-  'operasyon-katmani': {
-    stats: [
-      { value: 'PMS yanı', label: 'yerine değil' },
-      { value: 'Talep', label: 'tek odak' },
-      { value: 'Kanal', label: 'sonra eklenir' },
-    ],
-    why: 'TellBoss’u hangi rafa koyacağınız',
-    whyBody:
-      'Bu sayfa ürün vaadini değil, konumlandırmayı netleştirir. Rezervasyon ve muhasebe PMS / diğer sistemlerde kalır. TellBoss, misafir ve ekip isteklerinin yönlendirildiği operasyon katmanıdır; kanal köprüleri bu katmanın üzerine gelir.',
-    steps: [
-      { title: 'Sınırı çiz', text: 'Rezervasyon ≠ talep. TellBoss ikincisine bakar.' },
-      { title: 'Modeli kur', text: 'Departmanlar ve roller; talepler tek kayıt tipinde yaşar.' },
-      { title: 'Tıkanmayı gör', text: 'Geciken işler görünür olmadan otomasyon anlamsızdır.' },
-      { title: 'Kanal ekle', text: 'Mail / WhatsApp köprüleri, rutin oturunca Operasyon planında gelir.' },
-    ],
-    scopeDo: ['Talep operasyonu', 'Yönlendirme zemini', 'İzlenebilirlik', 'Kanal köprüsü için hazırlık'],
-    scopeDont: ['PMS', 'Kanal yöneticisi', 'Muhasebe', 'Fiyat motoru'],
-    faqs: [
-      {
-        q: 'Mevcut sistemlerle çalışır mı?',
-        a: 'Önce bağımsız çalışır. Entegrasyonlar ihtiyaç kanıtlanınca gelir.',
-      },
-      {
-        q: 'Neden ayrı bir katman?',
-        a: 'PMS rezervasyon için tasarlanmıştır. Talep yönlendirme farklı bir operasyon problemidir.',
-      },
+      { q: 'Kim giriş yapar?', a: 'Sadece personel paneli. Misafir hesap açmaz.' },
+      { q: 'Şimdilik başvuru?', a: 'Üyeliksiz form ile bize mail atın; kurulumu birlikte açarız.' },
     ],
   },
 }
@@ -188,6 +154,7 @@ export function SolutionPage() {
         title={meta.hero}
         text={meta.summary}
         primaryTo="/kayit"
+        primaryLabel="Ücretsiz başvur"
         secondaryTo="/demo"
         secondaryLabel="Demo"
       />

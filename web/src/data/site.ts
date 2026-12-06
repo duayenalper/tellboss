@@ -1,118 +1,179 @@
+/** Lead ve iletişim — üyelik yok; başvurular e-posta ile gelir. */
+export const CONTACT_EMAIL = 'tellllbossss@gmail.com'
+
+export const founder = {
+  name: 'Alper',
+  role: 'Kurucu',
+  note: 'TellBoss şu an tek kişilik şahıs işletmesi olarak yürütülüyor.',
+}
+
 export const plans = [
   {
-    id: 'pilot',
-    name: 'Pilot',
+    id: 'standart',
+    name: 'Standart',
     priceMonthly: 'Ücretsiz',
     priceYearly: 'Ücretsiz',
-    detail: 'Tek otel · temel talep akışı',
-    points: ['Talep oluşturma', 'Departman yönlendirme', 'Durum takibi', 'Kurulum desteği'],
+    detail: 'Kafe veya küçük işletme · menü + temel istek',
+    points: [
+      'Dijital menü + masa / oda QR',
+      'Menü-only (sipariş kapalı kalabilir)',
+      'Basit anonim istek / şikayet formu',
+      'Temel kuyruk görünümü',
+      'Sınırlı markalama',
+    ],
     featured: true,
-    cta: 'Pilot başlat',
+    cta: 'Ücretsiz başvur',
   },
   {
-    id: 'ops',
-    name: 'Operasyon',
-    priceMonthly: 'Yakında',
-    priceYearly: 'Yakında',
-    detail: 'Tek otel · kanal + otomasyon',
-    points: ['Pilot’daki her şey', 'Mail / WhatsApp köprüsü', 'Otomatik yönlendirme', 'Cevap yakalama'],
-    cta: 'Bilgi al',
-  },
-  {
-    id: 'chain',
-    name: 'Zincir',
-    priceMonthly: 'Özel',
-    priceYearly: 'Özel',
-    detail: 'Çok otelli yapılar',
-    points: ['Merkezi yönetim', 'Otel bazlı ekipler', 'Raporlama', 'Öncelikli destek'],
-    cta: 'Teklif iste',
+    id: 'premium',
+    name: 'Premium',
+    priceMonthly: 'Ücretli',
+    priceYearly: 'Ücretli',
+    detail: 'Sipariş, oda servisi ve tam markalı portal',
+    points: [
+      'Standart’taki her şey',
+      'Masadan / odadan sipariş (hesapsız)',
+      'Sipariş kodu + durum takibi',
+      'Canlı sipariş tahtası + sold-out',
+      'Günün fırsatı',
+      'Departman routing',
+      'Otel: oda istekleri + (portalda) oda servisi',
+      'Tam markalı misafir arayüzü',
+    ],
+    featured: false,
+    cta: 'Premium başvur',
   },
 ]
 
 export const featureMatrix = [
-  { name: 'Talep oluşturma', pilot: true, ops: true, chain: true },
-  { name: 'Departman yönlendirme', pilot: true, ops: true, chain: true },
-  { name: 'Durum takibi', pilot: true, ops: true, chain: true },
-  { name: 'Mail / WhatsApp köprüsü', pilot: false, ops: true, chain: true },
-  { name: 'Otomatik yönlendirme', pilot: false, ops: true, chain: true },
-  { name: 'Cevap yakalama', pilot: false, ops: true, chain: true },
-  { name: 'Çok otel yönetimi', pilot: false, ops: false, chain: true },
-  { name: 'Raporlama', pilot: false, ops: false, chain: true },
+  { name: 'Dijital menü + QR', standart: true, premium: true },
+  { name: 'Menü-only (sipariş kapalı)', standart: true, premium: true },
+  { name: 'Basit istek / şikayet', standart: true, premium: true },
+  { name: 'Masadan / odadan sipariş', standart: false, premium: true },
+  { name: 'Sipariş kodu + durum', standart: false, premium: true },
+  { name: 'Canlı sipariş tahtası', standart: false, premium: true },
+  { name: 'Sold-out / günün fırsatı', standart: false, premium: true },
+  { name: 'Departman routing', standart: false, premium: true },
+  { name: 'Oda istek kataloğu', standart: false, premium: true },
+  { name: 'Oda servisi (portal)', standart: false, premium: true },
+  { name: 'Tam markalama', standart: false, premium: true },
 ]
 
-export const liveFeatures = [
+/** Planlanan ürün yetenekleri — özellikler sayfası */
+export const plannedFeatures = [
   {
-    title: 'Talep kaydı',
-    text: 'Başlık, açıklama, departman ve durum tek kayıtta tutulur.',
+    title: 'QR menü',
+    text: 'Masa veya oda token’ı ile dijital menü. Misafir uygulama indirmez.',
+    tag: 'Standart',
   },
   {
-    title: 'Departman yönlendirme',
-    text: 'Talebi ilgili ekibe bağlayın; yanlış elden geçmesin.',
+    title: 'Hesapsız sipariş',
+    text: 'Masadan veya odadan sipariş; TellBoss ödeme almaz — kasada / odaya yazdır etiketi.',
+    tag: 'Premium',
   },
   {
-    title: 'Durum akışı',
-    text: 'OPEN → IN_PROGRESS → RESOLVED ile görünür takip.',
+    title: 'Sipariş kodu + QR',
+    text: 'Her siparişte publicOrderCode; durum: alındı → hazırlanıyor → hazır → tamamlandı.',
+    tag: 'Premium',
   },
   {
-    title: 'Ek dosya (URL)',
-    text: 'Kanıt veya görseli talebe bağlayın.',
+    title: 'Canlı tahta',
+    text: 'Personel panelinde büyük yazı, tek dokunuş durum, sesli uyarı.',
+    tag: 'Premium',
+  },
+  {
+    title: 'İstek / şikayet',
+    text: 'Anonim veya isteğe bağlı iletişim; departmana yönlendirme.',
+    tag: 'Standart+',
+  },
+  {
+    title: 'Oda istek kataloğu',
+    text: 'Housekeeping, teknik, amenity, resepsiyon kısayolları — otel Paket 1.',
+    tag: 'Premium · Otel',
+  },
+  {
+    title: 'Oda servisi',
+    text: 'Foto menü, sold-out, mutfak tahtası — otel Misafir Portalı.',
+    tag: 'Premium · Portal',
+  },
+  {
+    title: 'Günün fırsatı',
+    text: 'Tek vitrin veya tek indirim kuralı + zaman penceresi.',
+    tag: 'Premium',
   },
 ]
 
-export const roadmapFeatures = [
-  {
-    title: 'Mail köprüsü',
-    text: 'Giden mail ve gelen cevabı aynı ticket’a işleme.',
-  },
-  {
-    title: 'WhatsApp kanalı',
-    text: 'Çalışana mesaj, cevabı sisteme geri alma.',
-  },
-  {
-    title: 'Akıllı yönlendirme',
-    text: 'İçeriğe göre otomatik departman/kişi önerisi.',
-  },
-  {
-    title: 'Rol bazlı yetki',
-    text: 'Front desk, agent, supervisor ayrımı.',
-  },
+/** Başvuru formunda varsayılan seçili hizmetler — olmayanı çarpı ile çıkar */
+export const serviceCatalog = [
+  { id: 'digital-menu', label: 'Dijital menü', group: 'Kafe & ortak' },
+  { id: 'table-qr', label: 'Masa QR', group: 'Kafe & ortak' },
+  { id: 'table-order', label: 'Masadan sipariş', group: 'Kafe & ortak' },
+  { id: 'order-board', label: 'Canlı sipariş tahtası', group: 'Kafe & ortak' },
+  { id: 'sold-out', label: 'Sold-out / günün fırsatı', group: 'Kafe & ortak' },
+  { id: 'call-waiter', label: 'Garson çağır / hesap iste', group: 'Kafe & ortak' },
+  { id: 'guest-request', label: 'İstek / şikayet formu', group: 'Kafe & ortak' },
+  { id: 'dept-routing', label: 'Departman yönlendirme', group: 'Kafe & ortak' },
+  { id: 'room-qr', label: 'Oda QR', group: 'Otel' },
+  { id: 'room-requests', label: 'Oda istek kataloğu', group: 'Otel' },
+  { id: 'housekeeping', label: 'Housekeeping zamanlama / DND', group: 'Otel' },
+  { id: 'room-service', label: 'Oda servisi menüsü', group: 'Otel' },
+  { id: 'branding', label: 'Tam markalı misafir arayüzü', group: 'Marka' },
+  { id: 'i18n', label: 'TR + EN misafir metinleri', group: 'Marka' },
 ]
 
 export const solutions = [
   {
-    slug: 'misafir-portali',
-    title: 'Misafir talep portali',
-    eyebrow: 'Misafir deneyimi',
-    summary: 'Odadaki isteği kayıtsız bırakmayın. Pilotta front desk de aynı modeli kullanır.',
-    hero: 'Misafir isteği için sürtünmesiz bir giriş yüzeyi.',
+    slug: 'qr-menu',
+    title: 'QR menü',
+    eyebrow: 'Kafe · Standart',
+    summary: 'Masa QR ile dijital menü. Sipariş kapalı da kalabilir.',
+    hero: 'Menüyü cebine indir, siparişi sonra aç.',
   },
   {
-    slug: 'front-office',
-    title: 'Front office dijitallesme',
-    eyebrow: 'Resepsiyon',
-    summary: 'Telefon sonrası talebi saniyeler içinde sabitleyin; vardiyada kaybolmasın.',
-    hero: 'Yoğun saatte hızlı kayıt, vardiyada süreklilik.',
+    slug: 'masa-siparis',
+    title: 'Masadan sipariş',
+    eyebrow: 'Kafe · Premium',
+    summary: 'Hesapsız sipariş, kod + durum, kasada ödeme etiketi.',
+    hero: 'Misafir tarar, mutfak tahtaya düşer, kasa tahsil eder.',
+  },
+  {
+    slug: 'oda-istekleri',
+    title: 'Oda istekleri',
+    eyebrow: 'Otel · Paket 1',
+    summary: 'Oda QR, istek kataloğu, departman paneli. Oda servisi yok.',
+    hero: 'Odadaki istek doğru ekibe, durum görünür.',
+  },
+  {
+    slug: 'misafir-portali',
+    title: 'Misafir portalı',
+    eyebrow: 'Otel · Paket 2',
+    summary: 'Oda istekleri + oda servisi menüsü ve sipariş kodu.',
+    hero: 'Tek portal: istek ve oda servisi.',
   },
   {
     slug: 'departman-paneli',
     title: 'Departman paneli',
     eyebrow: 'Operasyon',
-    summary: 'Kat ve teknik kendi kuyruğunu görür, üstlenir, kapatır.',
-    hero: 'Ekip tarafında kuyruk disiplini.',
+    summary: 'İstek ve şikayet kuyruğu: açık → işlemde → çözüldü.',
+    hero: 'Ekip kendi kuyruğunu görür ve kapatır.',
+  },
+]
+
+export const socialProofDemo = [
+  {
+    venue: 'Sahil Butik Otel',
+    quote: 'Oda istekleri WhatsApp’tan çıktı; kat ekibi kendi listesini görüyor.',
+    role: 'İşletme sahibi · örnek',
   },
   {
-    slug: 'geri-bildirim',
-    title: 'Geri bildirim yönlendirme',
-    eyebrow: 'Kalite',
-    summary: 'Şikâyeti aksiyona, övgüyü öğrenmeye ayırın.',
-    hero: 'Geri bildirimi iç kalite döngüsüne bağlayın.',
+    venue: 'Köşe Kahve',
+    quote: 'Masa QR menü yeterliydi; siparişi Premium’da açmayı planlıyoruz.',
+    role: 'Kafe · örnek',
   },
   {
-    slug: 'operasyon-katmani',
-    title: 'Operasyon katmanı',
-    eyebrow: 'Konumlandırma',
-    summary: 'Rezervasyon PMS’de kalır; talep yönlendirme TellBoss’ta yaşar.',
-    hero: 'TellBoss’u hangi rafa koyacağınız.',
+    venue: 'Ada Pansiyon',
+    quote: 'Misafir hesap açmadan havlu ve klima isteğini bıraktı.',
+    role: 'Resepsiyon · örnek',
   },
 ]
 
@@ -149,47 +210,37 @@ export const blogPosts = [
 
 export const changelog = [
   {
-    date: '2026-03-06',
-    title: 'İçerik ve sayfa derinliği',
+    date: '2026-12-06',
+    title: 'Başvuru formu ve paket sadeleşmesi',
     items: [
-      'Blog yazıları ve yasal metinler tamamlandı',
-      'Demo, çözüm ve hakkında sayfaları güçlendirildi',
-      'Auth ve iletişim kopyaları netleştirildi',
+      'Üyeliksiz Standart / Premium başvuru formu',
+      'İki paket fiyatlandırma',
+      'Çözümler MVP planına hizalandı',
     ],
   },
   {
     date: '2026-03-01',
     title: 'Marka sitesi ve çok sayfalı yapı',
-    items: ['Pazarlama sitesi yenilendi', 'Çözüm ve yasal sayfalar eklendi', 'Fiyat karşılaştırma tablosu'],
-  },
-  {
-    date: '2026-01-15',
-    title: 'Talep çekirdeği',
-    items: ['Complaint CRUD', 'Departman listesi', 'Durum güncelleme'],
-  },
-  {
-    date: '2025-12-01',
-    title: 'Kimlik ve başlangıç',
-    items: ['JWT auth', 'Prisma şema', 'Mobil iskelet'],
+    items: ['Pazarlama sitesi yenilendi', 'Çözüm ve yasal sayfalar eklendi'],
   },
 ]
 
 export const homeFaqs = [
   {
-    q: 'TellBoss ne yapar?',
-    a: 'Otel taleplerini alır, ilgili departmana bağlar ve durumu tek kayıtta tutar.',
+    q: 'Üye olmam gerekiyor mu?',
+    a: 'Hayır. Standart veya Premium için formu doldurursunuz; başvuru bize e-posta olarak gelir. Hesap açmadan ilerleriz.',
   },
   {
-    q: 'Kim kullanır?',
-    a: 'Front desk talebi açar; kat, teknik ve diğer ekipler kendi kuyruğunu yönetir. Yönetici geciken işi görür.',
+    q: 'TellBoss ödeme alır mı?',
+    a: 'Hayır. Misafir siparişinde kart/gateway yok. Tahsilat kasada veya otelin kendi sürecinde.',
   },
   {
-    q: 'Mail ve WhatsApp var mı?',
-    a: 'Operasyon planında. Pilot önce kayıt ve durum takibini oturtur.',
+    q: 'Kafe ve otel aynı ürün mü?',
+    a: 'Evet. Tek omurga; paket ve özelliklerle açılır. Ayrı ürün yok.',
   },
   {
-    q: 'PMS’nin yerini alır mı?',
-    a: 'Hayır. Rezervasyon ve muhasebe başka sistemlerde kalır; TellBoss talep operasyonuna bakar.',
+    q: 'Standart ile Premium farkı nedir?',
+    a: 'Standart: menü + QR + basit istek. Premium: sipariş, tahta, departman routing, otel portalı.',
   },
 ]
 
@@ -202,3 +253,12 @@ export const legalPages = [
   { slug: 'mesafeli-satis-sozlesmesi', title: 'Mesafeli Satış Sözleşmesi' },
   { slug: 'teslimat-iade', title: 'Teslimat ve İade' },
 ]
+
+/** Geriye dönük importlar */
+export const liveFeatures = plannedFeatures.filter((f) => f.tag.includes('Standart')).map((f) => ({
+  title: f.title,
+  text: f.text,
+}))
+export const roadmapFeatures = plannedFeatures
+  .filter((f) => f.tag.includes('Premium'))
+  .map((f) => ({ title: f.title, text: f.text }))

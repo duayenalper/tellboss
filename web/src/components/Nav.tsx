@@ -63,10 +63,10 @@ export function Nav() {
 
         <div className="nav__right">
           <Link className="nav__login" to="/giris">
-            Giriş
+            Premium
           </Link>
           <Link className="btn btn--primary nav__cta" to="/kayit">
-            Ücretsiz dene
+            Ücretsiz başvur
           </Link>
           <button
             type="button"
@@ -99,10 +99,10 @@ export function Nav() {
               Manuel vs TellBoss
             </Link>
             <Link to="/giris" onClick={() => setMenuOpen(false)}>
-              Giriş
+              Premium başvur
             </Link>
             <Link to="/kayit" onClick={() => setMenuOpen(false)}>
-              Ücretsiz dene
+              Ücretsiz başvur
             </Link>
           </div>
         </div>

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
@@ -9,60 +8,53 @@ import { featureMatrix, plans } from '../data/site'
 
 const pricingFaqs = [
   {
-    q: 'Pilot gerçekten ücretsiz mi?',
-    a: 'Evet. Kart gerekmez. Amaç ilk talep akışını kurmak ve değeri görmektir.',
+    q: 'Standart gerçekten ücretsiz mi?',
+    a: 'Evet. Form ile başvurursunuz; üyelik açılmaz. Menü + QR + temel istek için pratik giriş.',
   },
   {
-    q: 'Operasyon ne zaman açılır?',
-    a: 'Kanal ve otomasyon hazır olduğunda. Şimdilik “yakında” olarak listelenir.',
+    q: 'Premium ücreti nasıl?',
+    a: 'Başvuru sonrası birlikte netleştirilir. Formdaki hizmet seçiminiz teklifi şekillendirir.',
   },
   {
-    q: 'Zincir fiyatı neden özel?',
-    a: 'Otel sayısı, ekip yapısı ve rapor ihtiyacı değişir. Teklif konuşularak netleşir.',
+    q: 'Ödeme TellBoss üzerinden mi?',
+    a: 'Misafir ödemesi yok. Sizin Premium abonelik bedeliniz ayrı konuşulur; kart gateway ürünün parçası değil.',
   },
 ]
 
 export function Fiyatlandirma() {
-  const [yearly, setYearly] = useState(false)
-
   return (
     <>
       <Seo title="Fiyatlandırma" />
       <PageHero
         eyebrow="Fiyatlandırma"
-        title="İşletmenize göre büyüyen paketler"
-        text="Önce pilot. Sonra kanal otomasyonu. Zincirde merkezi yönetim."
+        title="İki paket: Standart ve Premium"
+        text="Ücretsiz Standart ile başlayın. Sipariş ve portal için Premium’a geçin. Üyelik yok — başvuru formu yeterli."
         primaryTo="/kayit"
-        secondaryTo="/iletisim"
-        secondaryLabel="Satış görüşmesi"
+        primaryLabel="Ücretsiz başvur"
+        secondaryTo="/giris"
+        secondaryLabel="Premium başvur"
       />
 
       <section className="section">
         <div className="container">
-          <div className="billing-toggle" role="group" aria-label="Faturalama">
-            <button type="button" className={!yearly ? 'is-on' : ''} onClick={() => setYearly(false)}>
-              Aylık
-            </button>
-            <button type="button" className={yearly ? 'is-on' : ''} onClick={() => setYearly(true)}>
-              Yıllık
-            </button>
-          </div>
-
-          <div className="plan-grid">
+          <div className="plan-grid plan-grid--two">
             {plans.map((p, i) => (
               <Reveal key={p.id} delay={0.04 * i}>
                 <article className={`plan-static ${p.featured ? 'is-featured' : ''}`}>
                   <div className="plan__head">
                     <h3>{p.name}</h3>
                     <p>{p.detail}</p>
-                    <strong>{yearly ? p.priceYearly : p.priceMonthly}</strong>
+                    <strong>{p.priceMonthly}</strong>
                   </div>
                   <ul>
                     {p.points.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
-                  <Link className="btn btn--primary" to={p.id === 'pilot' ? '/kayit' : '/iletisim'}>
+                  <Link
+                    className="btn btn--primary"
+                    to={p.id === 'standart' ? '/kayit' : '/giris'}
+                  >
                     {p.cta}
                   </Link>
                 </article>
@@ -83,18 +75,16 @@ export function Fiyatlandirma() {
               <thead>
                 <tr>
                   <th>Özellik</th>
-                  <th>Pilot</th>
-                  <th>Operasyon</th>
-                  <th>Zincir</th>
+                  <th>Standart</th>
+                  <th>Premium</th>
                 </tr>
               </thead>
               <tbody>
                 {featureMatrix.map((row) => (
                   <tr key={row.name}>
                     <td>{row.name}</td>
-                    <td>{row.pilot ? 'Var' : '—'}</td>
-                    <td>{row.ops ? 'Var' : '—'}</td>
-                    <td>{row.chain ? 'Var' : '—'}</td>
+                    <td>{row.standart ? 'Var' : '—'}</td>
+                    <td>{row.premium ? 'Var' : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -113,7 +103,7 @@ export function Fiyatlandirma() {
         </div>
       </section>
 
-      <FinalCta />
+      <FinalCta title="Ücretsiz Standart ile başlayın" text="Formu doldurun; menü ve hizmet seçiminiz mail olarak gelsin." />
     </>
   )
 }

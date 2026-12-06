@@ -45,10 +45,10 @@ export function Demo() {
         eyebrow="Demo"
         title="Ürünü ekranda görün"
         text="Bu kareler paneli simgeler: front desk kaydı, departman kuyruğu, kapanış notu. Canlı hesap için panel demo talebi bırakın."
-        primaryTo="/iletisim?konu=panel-demo"
-        primaryLabel="Panel erişimi iste"
-        secondaryTo="/kayit"
-        secondaryLabel="Pilot başlat"
+        primaryTo="/kayit"
+        primaryLabel="Ücretsiz başvur"
+        secondaryTo="/giris"
+        secondaryLabel="Premium başvur"
       />
 
       <section className="section">
@@ -73,8 +73,8 @@ export function Demo() {
             ))}
           </div>
           <p className="center-note">
-            Canlı gezi için <Link to="/iletisim?konu=panel-demo">panel demo talebi</Link>. Hesap açmak için{' '}
-            <Link to="/kayit">kayıt</Link>.
+            Canlı gezi için <Link to="/iletisim?konu=soru">mail yazın</Link>. Başlamak için{' '}
+            <Link to="/kayit">ücretsiz başvurun</Link>.
           </p>
         </div>
       </section>
@@ -94,7 +94,7 @@ export function Demo() {
         </div>
       </section>
 
-      <FinalCta title="Demo sonrası pilotu açın" text="Kart gerekmez. Departmanlarınızı ekleyip ilk talepleri birlikte açarız." />
+      <FinalCta title="Demo sonrası başvurun" text="Üyelik yok. Standart ücretsiz; Premium için hizmetlerinizi formda işaretleyin." />
     </>
   )
 }

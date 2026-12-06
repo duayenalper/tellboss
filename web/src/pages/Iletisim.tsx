@@ -1,27 +1,28 @@
 import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
+import { CONTACT_EMAIL } from '../data/site'
 
 const topics = [
   {
-    id: 'satis',
-    title: 'Satış görüşmesi',
-    text: 'Pilot paketleri, otel yapınız ve sonraki Operasyon planı için konuşalım. Kısa bir keşif yeter.',
-    mail: 'hello@tellboss.app?subject=Satis',
+    id: 'standart',
+    title: 'Ücretsiz Standart',
+    text: 'Menü + QR + temel istek. Formu doldurun; üyelik yok.',
+    to: '/kayit',
   },
   {
-    id: 'destek',
-    title: 'Kurulum desteği',
-    text: 'Departmanlar, roller veya ilk talep setinde takıldığınız noktayı birlikte çözelim.',
-    mail: 'hello@tellboss.app?subject=Destek',
+    id: 'premium',
+    title: 'Premium başvuru',
+    text: 'Sipariş, tahta, oda portalı. Hizmetleri işaretleyip gönderin.',
+    to: '/giris',
   },
   {
-    id: 'panel-demo',
-    title: 'Panel demo talebi',
-    text: 'Ürünü ekranda birlikte gezelim: talep açma, yönlendirme ve durum takibi.',
-    mail: 'hello@tellboss.app?subject=Panel%20Demo',
+    id: 'soru',
+    title: 'Direkt mail',
+    text: 'Kısa bir soru için doğrudan yazın.',
+    mail: `${CONTACT_EMAIL}?subject=TellBoss%20iletisim`,
   },
 ]
 
@@ -35,27 +36,35 @@ export function Iletisim() {
       <Seo title="İletişim" />
       <PageHero
         eyebrow="İletişim"
-        title="Nasıl yardımcı olabiliriz?"
-        text="Satış, kurulum desteği veya panel demosu. Konuyu seçin; mail ile devam ederiz. hello@tellboss.app adresine doğrudan da yazabilirsiniz."
+        title="Bize ulaşın"
+        text={`${CONTACT_EMAIL} — başvurular üyeliksiz form ile, sorular doğrudan mail ile.`}
       />
 
       <section className="section">
         <div className="container card-grid">
           {topics.map((t, i) => (
             <Reveal key={t.id} delay={0.04 * i}>
-              <a
-                className={`soft-card ${highlighted === t.id ? 'is-highlight' : ''}`}
-                href={`mailto:${t.mail}`}
-              >
-                <h3>{t.title}</h3>
-                <p>{t.text}</p>
-                <span className="text-link">Mail gönder →</span>
-              </a>
+              {'to' in t && t.to ? (
+                <Link className={`soft-card ${highlighted === t.id ? 'is-highlight' : ''}`} to={t.to}>
+                  <h3>{t.title}</h3>
+                  <p>{t.text}</p>
+                  <span className="text-link">Formu aç →</span>
+                </Link>
+              ) : (
+                <a
+                  className={`soft-card ${highlighted === t.id ? 'is-highlight' : ''}`}
+                  href={`mailto:${(t as { mail: string }).mail}`}
+                >
+                  <h3>{t.title}</h3>
+                  <p>{t.text}</p>
+                  <span className="text-link">{CONTACT_EMAIL} →</span>
+                </a>
+              )}
             </Reveal>
           ))}
         </div>
         <p className="center-note">
-          Yanıt süremiz genelde bir iş günü içindedir. Acil kurulum için mail konusuna “acil” yazmanız yeterli.
+          Yanıt genelde bir iş günü içinde. Acil kurulum için mail konusuna “acil” yazmanız yeterli.
         </p>
       </section>
     </>

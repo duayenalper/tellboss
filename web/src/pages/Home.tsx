@@ -4,8 +4,7 @@ import { Reveal } from '../components/Reveal'
 import { FaqList } from '../components/FaqList'
 import { FinalCta } from '../components/FinalCta'
 import { Seo } from '../components/Seo'
-import { homeFaqs, plans } from '../data/site'
-import { useState } from 'react'
+import { homeFaqs, plans, socialProofDemo } from '../data/site'
 
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=80'
@@ -13,31 +12,29 @@ const HERO_IMAGE =
 const springIn = { type: 'spring' as const, bounce: 0, duration: 0.45 }
 
 const oldWays = [
-  { title: 'Dağınık kanallar', text: 'WhatsApp, notlar ve mailler arasında talep kayboluyor.' },
-  { title: 'Yanlış yön', text: 'İş ilgili ekibe değil, eline gelene düşüyor.' },
-  { title: 'Görünmeyen durum', text: 'Cevap geldi mi, kim bakıyor — kimse emin değil.' },
+  { title: 'Dağınık kanallar', text: 'WhatsApp, notlar ve menü PDF’leri arasında talep kayboluyor.' },
+  { title: 'Hesap duvarı', text: 'Misafire uygulama veya üyelik dayatmak siparişi öldürür.' },
+  { title: 'Görünmeyen durum', text: 'Sipariş veya istek nerede — kimse emin değil.' },
 ]
 
 const newWays = [
-  { title: 'Tek kayıt', text: 'Her talep tek yerde başlar ve orada kapanır.' },
-  { title: 'Net yönlendirme', text: 'İçerik doğru departmana veya çalışana gider.' },
-  { title: 'Cevap döngüsü', text: 'Yanıt sisteme işlenir; takip görünür kalır.' },
+  { title: 'QR ile giriş', text: 'Masa veya oda token’ı; hesap yok.' },
+  { title: 'Sipariş veya istek', text: 'Menü, sipariş kodu veya departman kuyruğu.' },
+  { title: 'Siz tahsil edersiniz', text: 'TellBoss kart almaz; kasa / odaya yazdır.' },
 ]
 
 const steps = [
-  { n: '01', title: 'Yaz', text: 'Misafir veya front desk talebi bırakır.' },
-  { n: '02', title: 'Yönlendir', text: 'İçerik okunur, doğru kişiye düşer.' },
-  { n: '03', title: 'Yanıtla', text: 'Çalışanın cevabı aynı kayda bağlanır.' },
+  { n: '01', title: 'Tara', text: 'Misafir QR’ı açar — uygulama indirmez.' },
+  { n: '02', title: 'İlet', text: 'Sipariş veya istek kayda düşer.' },
+  { n: '03', title: 'İşlet', text: 'Personel tahtada ilerletir; tahsilat sizde.' },
 ]
 
 export function Home() {
   const reduce = useReducedMotion()
-  const [yearly, setYearly] = useState(false)
-  const [plan, setPlan] = useState('pilot')
 
   return (
     <>
-      <Seo title="Otel talep yönlendirme" />
+      <Seo title="QR sipariş ve misafir istekleri" />
       <section className="hero">
         <div className="hero__stage">
           <motion.div
@@ -49,13 +46,14 @@ export function Home() {
             <p className="wordmark wordmark--hero">
               Tell<span>Boss</span>
             </p>
-            <h1 className="display display-xl">Talebi doğru kişiye ulaştır.</h1>
+            <h1 className="display display-xl">Tara, ilet, işlet.</h1>
             <p className="lede">
-              Oteller için sakin bir yönlendirme katmanı. Mesajı al, ilgili ekibe ver, cevabı tek kayıtta tut.
+              Küçük kafe ve oteller için hesapsız QR sipariş + misafir istekleri. Üyelik yok; Standart paket ücretsiz
+              başvuru ile başlar.
             </p>
             <div className="hero__actions">
               <Link className="btn btn--primary" to="/kayit">
-                Pilot başlat
+                Ücretsiz başvur
               </Link>
               <Link className="btn btn--ghost" to="/demo">
                 Demo’yu aç
@@ -77,14 +75,14 @@ export function Home() {
               <div className="signal-rail__item is-live">
                 <span className="signal-dot" />
                 <div>
-                  <strong>Oda 214 · Klima</strong>
-                  <p>Teknik Servis</p>
+                  <strong>Masa 4 · Latte</strong>
+                  <p>Hazırlanıyor · kod 8F2K</p>
                 </div>
               </div>
               <div className="signal-rail__item">
                 <div>
-                  <strong>Oda 118 · Temizlik</strong>
-                  <p>Kat Hizmetleri</p>
+                  <strong>Oda 214 · Havlu</strong>
+                  <p>Kat hizmetleri</p>
                 </div>
               </div>
             </aside>
@@ -97,7 +95,7 @@ export function Home() {
           <Reveal className="section-head">
             <p className="eyebrow">Neden TellBoss</p>
             <h2 className="display display-lg">Karmaşa yerine net sinyal</h2>
-            <p className="lede">Bir talep bir yere gider. Cevap geri döner. Kayıt kaybolmaz.</p>
+            <p className="lede">Menü, sipariş ve istek aynı sakin yüzeyde. Ödeme sizin sürecinizde.</p>
           </Reveal>
           <div className="pair">
             <Reveal delay={0.04} className="pair__pane pair__pane--muted">
@@ -130,8 +128,8 @@ export function Home() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Akış</p>
-            <h2 className="display display-lg">Üç adım. Bir kayıt.</h2>
-            <p className="lede">Gereksizi çıkardık. Ortak yol önce görünür.</p>
+            <h2 className="display display-lg">Üç adım. Hesap yok.</h2>
+            <p className="lede">Misafir sürtünmesiz; personel tek dokunuş.</p>
           </Reveal>
           <ol className="rail">
             {steps.map((step, i) => (
@@ -148,49 +146,63 @@ export function Home() {
       <section className="section plans" id="planlar">
         <div className="container">
           <Reveal className="section-head">
-            <p className="eyebrow">Planlar</p>
-            <h2 className="display display-lg">İşletmenizle birlikte büyüyen planlar</h2>
-            <p className="lede">Pilot ile başlayın. Operasyon ve zincir ihtiyaç oldukça açılsın.</p>
+            <p className="eyebrow">Paketler</p>
+            <h2 className="display display-lg">Standart ve Premium</h2>
+            <p className="lede">Ücretsiz menü + istek ile başlayın. Sipariş ve portal Premium’da.</p>
           </Reveal>
 
-          <div className="billing-toggle" role="group" aria-label="Faturalama">
-            <button type="button" className={!yearly ? 'is-on' : ''} onClick={() => setYearly(false)}>
-              Aylık
-            </button>
-            <button type="button" className={yearly ? 'is-on' : ''} onClick={() => setYearly(true)}>
-              Yıllık
-            </button>
-          </div>
-
-          <div className="plan-grid" role="tablist" aria-label="Planlar">
-            {plans.map((p, i) => {
-              const active = plan === p.id
-              return (
-                <Reveal key={p.id} delay={0.04 * i}>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`plan ${active ? 'is-active' : ''} ${p.featured ? 'is-featured' : ''}`}
-                    onClick={() => setPlan(p.id)}
-                  >
-                    <div className="plan__head">
-                      <h3>{p.name}</h3>
-                      <p>{p.detail}</p>
-                      <strong>{yearly ? p.priceYearly : p.priceMonthly}</strong>
-                    </div>
-                    <ul>
-                      {p.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </button>
-                </Reveal>
-              )
-            })}
+          <div className="plan-grid plan-grid--two">
+            {plans.map((p, i) => (
+              <Reveal key={p.id} delay={0.04 * i}>
+                <article className={`plan-static ${p.featured ? 'is-featured' : ''}`}>
+                  <div className="plan__head">
+                    <h3>{p.name}</h3>
+                    <p>{p.detail}</p>
+                    <strong>{p.priceMonthly}</strong>
+                  </div>
+                  <ul>
+                    {p.points.slice(0, 4).map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                  <Link className="btn btn--primary" to={p.id === 'standart' ? '/kayit' : '/giris'}>
+                    {p.cta}
+                  </Link>
+                </article>
+              </Reveal>
+            ))}
           </div>
           <p className="center-note">
-            Detaylı karşılaştırma için <Link to="/fiyatlandirma">fiyatlandırma sayfasına</Link> bakın.
+            Detay için <Link to="/fiyatlandirma">fiyatlandırma</Link>.
+          </p>
+        </div>
+      </section>
+
+      <section className="section surface" id="kanit">
+        <div className="container">
+          <Reveal className="section-head">
+            <p className="eyebrow">Sosyal kanıt · demo</p>
+            <h2 className="display display-lg">Müşterimiz olsaydı böyle görünürdü</h2>
+            <p className="lede">
+              Henüz canlı referans yok. Aşağıdakiler örnek yerleşim — gerçek isimler değil; ton ve format için.
+            </p>
+          </Reveal>
+          <div className="card-grid">
+            {socialProofDemo.map((item, i) => (
+              <Reveal key={item.venue} delay={0.04 * i}>
+                <blockquote className="soft-card proof-card">
+                  <p className="eyebrow">Örnek</p>
+                  <p>“{item.quote}”</p>
+                  <footer>
+                    <strong>{item.venue}</strong>
+                    <span className="meta">{item.role}</span>
+                  </footer>
+                </blockquote>
+              </Reveal>
+            ))}
+          </div>
+          <p className="center-note">
+            Ürün akışını görmek için <Link to="/demo">demo sayfasına</Link> bakın.
           </p>
         </div>
       </section>
@@ -198,40 +210,13 @@ export function Home() {
       <section className="section band">
         <div className="container band__inner">
           <div>
-            <p className="eyebrow">Otel operasyonu</p>
-            <h2 className="display display-lg">Konaklama işletmeniz mi var?</h2>
-            <p className="lede">Front office, departman paneli ve misafir talebi için çözüm sayfalarına bakın.</p>
+            <p className="eyebrow">Kafe ve otel</p>
+            <h2 className="display display-lg">İşletmenize uygun yüzey</h2>
+            <p className="lede">QR menü, masa siparişi, oda istekleri veya misafir portalı.</p>
           </div>
-          <Link className="btn btn--primary" to="/cozumler/front-office">
-            Otel çözümleri
+          <Link className="btn btn--light" to="/cozumler/qr-menu">
+            Çözümleri gör
           </Link>
-        </div>
-      </section>
-
-      <section className="section about-snap">
-        <div className="container narrow">
-          <Reveal className="section-head">
-            <p className="eyebrow">Bir bakışta</p>
-            <h2 className="display display-lg">Bugün neyi açıyoruz?</h2>
-            <p className="lede">
-              Pilot: talep oluşturma, departman atama, OPEN → IN_PROGRESS → RESOLVED. Mail / WhatsApp köprüleri ve
-              akıllı yönlendirme Operasyon planında; rezervasyon sisteminin yerine geçmeyiz.
-            </p>
-          </Reveal>
-          <div className="snap-grid">
-            <Reveal>
-              <strong>Kim için</strong>
-              <p>Butik otel ve küçük zincirlerde front desk + departman ekipleri.</p>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <strong>Şimdi</strong>
-              <p>Kayıt ve durum takibi. Kart gerekmez.</p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <strong>Sonra</strong>
-              <p>Kanal köprüleri, otomasyon, çok otel yönetimi.</p>
-            </Reveal>
-          </div>
         </div>
       </section>
 
