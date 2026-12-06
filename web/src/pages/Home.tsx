@@ -48,8 +48,8 @@ export function Home() {
             </p>
             <h1 className="display display-xl">Menüyü dijitale çevir.</h1>
             <p className="lede">
-              PDF’yi herkese ücretsiz, premium görünümlü menüye dönüştürün. Sipariş istediğinizde masa veya kasa QR
-              ile Premium’a geçin — üyelik yok.
+              PDF’yi herkese ücretsiz, premium görünümlü menüye dönüştürün. Operasyon için Plus, portal / oda
+              servisi için Premium — üyelik yok.
             </p>
             <div className="hero__actions">
               <Link className="btn btn--primary" to="/menu-araci">
@@ -184,13 +184,13 @@ export function Home() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Paketler</p>
-            <h2 className="display display-lg">Ücretsiz menü · ücretli operasyon</h2>
+            <h2 className="display display-lg">Ücretsiz menü · iki ücretli seviye</h2>
             <p className="lede">
-              Standart: menü-only QR. Premium kafe: sipariş. Premium otel: oda istekleri, sonra oda servisi.
+              Standart: menü-only. Plus: kafe sipariş veya otel oda istekleri. Premium: portal + oda servisi.
             </p>
           </Reveal>
 
-          <div className="plan-grid plan-grid--two">
+          <div className="plan-grid plan-grid--three">
             {plans.map((p, i) => (
               <Reveal key={p.id} delay={0.04 * i}>
                 <article className={`plan-static ${p.featured ? 'is-featured' : ''}`}>
@@ -204,7 +204,7 @@ export function Home() {
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
-                  <Link className="btn btn--primary" to={p.id === 'standart' ? '/kayit' : '/giris'}>
+                  <Link className="btn btn--primary" to={p.applyTo}>
                     {p.cta}
                   </Link>
                 </article>
@@ -250,14 +250,13 @@ export function Home() {
         <div className="container band__inner">
           <div>
             <p className="eyebrow">Kafe ve otel</p>
-            <h2 className="display display-lg">Aynı kanca, farklı ücretli ürün</h2>
+            <h2 className="display display-lg">Aynı kanca, iki ücretli seviye</h2>
             <p className="lede">
-              Ücretsiz: dijital menü + menü-only QR. Kafe Premium: masa/kasa sipariş. Otel Premium: oda
-              istekleri, sonra oda servisi.
+              Ücretsiz menü → Plus (sipariş / oda istekleri) → Premium (portal + oda servisi).
             </p>
           </div>
-          <Link className="btn btn--light" to="/cozumler/oda-istekleri">
-            Otel akışını gör
+          <Link className="btn btn--light" to="/fiyatlandirma">
+            Üç paketi gör
           </Link>
         </div>
       </section>

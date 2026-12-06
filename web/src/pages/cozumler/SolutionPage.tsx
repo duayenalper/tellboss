@@ -31,13 +31,13 @@ const content: Record<
       { title: 'Menüyü çevir', text: 'PDF → kategori / kart dijital menü (ücretsiz araç).' },
       { title: 'QR bas', text: 'Masa veya oda için token’lı QR.' },
       { title: 'Misafir tarar', text: 'Mobil web; hesap yok; yalnızca menü.' },
-      { title: 'Sonra yükselt', text: 'Kafe sipariş veya otel istek/portal Premium’da.' },
+      { title: 'Sonra yükselt', text: 'Plus’ta sipariş/istek; Premium’da portal + oda servisi.' },
     ],
     scopeDo: ['Dijital menü', 'Masa / oda QR', 'Menü-only mod', 'İstek → mail'],
     scopeDont: ['Masadan sipariş', 'Oda istek kuyruğu', 'Oda servisi', 'Ödeme gateway'],
     faqs: [
       { q: 'Otelde ücretsiz ne var?', a: 'Menü dijitalleştirici + oda QR menü-only + istek maili.' },
-      { q: 'Sipariş / oda talebi?', a: 'Premium’da açılır — kafe sipariş veya otel Paket 1/2.' },
+      { q: 'Sipariş / oda talebi?', a: 'Plus’ta sipariş veya oda istekleri; Premium’da oda servisi portalı.' },
     ],
   },
   'masa-siparis': {
@@ -48,7 +48,7 @@ const content: Record<
     ],
     why: 'Hesapsız sipariş, kasada ödeme',
     whyBody:
-      'Premium kafe akışı: misafir sipariş verir, publicOrderCode alır, mutfak tahtaya düşer. TellBoss kart almaz; etiket “kasada ödenecek”, personel “ödendi” işaretler.',
+      'Plus kafe akışı: misafir sipariş verir, publicOrderCode alır, mutfak tahtaya düşer. TellBoss kart almaz; etiket “kasada ödenecek”, personel “ödendi” işaretler.',
     steps: [
       { title: 'Sipariş yaz', text: 'Masa token’ı ile sepet; not ve varyasyon.' },
       { title: 'Kod / QR', text: 'Takip için publicOrderCode üretilir.' },
@@ -64,16 +64,16 @@ const content: Record<
   },
   'oda-istekleri': {
     stats: [
-      { value: 'Ücretli', label: 'otel Paket 1' },
+      { value: 'Plus', label: 'ücretli seviye 1' },
       { value: 'Katalog', label: 'aç/kapa tipler' },
       { value: 'Yok', label: 'oda servisi' },
     ],
-    why: 'Ücretsiz menüden sonra otelin ücretli ürünü',
+    why: 'Ücretsiz menüden sonra otelin Plus ürünü',
     whyBody:
-      'Ücretsiz katmanda yalnızca oda QR menü-only vardır. Paket 1 ücretlidir: housekeeping, teknik, amenity, resepsiyon → departman kuyruğu (OPEN → IN_PROGRESS → RESOLVED). Oda servisi yok.',
+      'Ücretsiz katmanda yalnızca oda QR menü-only vardır. Plus ücretlidir: housekeeping, teknik, amenity, resepsiyon → departman kuyruğu (OPEN → IN_PROGRESS → RESOLVED). Oda servisi Premium’dadır.',
     steps: [
       { title: 'Menü ile başla', text: 'Ücretsiz oda QR menü-only (Standart).' },
-      { title: 'Katalog aç', text: 'Premium Paket 1: istek tiplerini seç.' },
+      { title: 'Katalog aç', text: 'Plus: istek tiplerini seç.' },
       { title: 'Departman', text: 'İstek ilgili kuyruğa düşer.' },
       { title: 'Durum', text: 'Misafir görünür döngüyü takip eder.' },
     ],
@@ -81,18 +81,18 @@ const content: Record<
     scopeDont: ['Oda servisi menüsü', 'PMS', 'Ödeme gateway', 'Ücretsiz kuyruk'],
     faqs: [
       { q: 'Ücretsiz otel ürünü nedir?', a: 'Menü dijitalleştirici + oda QR menü-only + istek maili.' },
-      { q: 'Oda servisi var mı?', a: 'Paket 1’de yok. Misafir Portalı (Paket 2) ile gelir.' },
+      { q: 'Oda servisi var mı?', a: 'Plus’ta yok. Misafir Portalı (Premium) ile gelir.' },
     ],
   },
   'misafir-portali': {
     stats: [
-      { value: 'Paket 2', label: 'ücretli otel' },
+      { value: 'Premium', label: 'ücretli seviye 2' },
       { value: 'İstek', label: '+ oda servisi' },
       { value: 'Etiket', label: 'odaya / teslimatta' },
     ],
     why: 'Tek portal: istek ve oda servisi',
     whyBody:
-      'Otelin üst ücretli ürünü (Paket 2): Paket 1’in tümü + foto menü, sold-out, mutfak tahtası. Tahsilat etiketi charge_to_room veya pay_on_delivery — platform tahsil etmez.',
+      'Otelin üst ücretli ürünü (Premium): Plus’taki tümü + foto menü, sold-out, mutfak tahtası. Tahsilat etiketi charge_to_room veya pay_on_delivery — platform tahsil etmez.',
     steps: [
       { title: 'Portal aç', text: 'Oda token ile markalı yüzey.' },
       { title: 'İstek veya menü', text: 'Katalog veya oda servisi siparişi.' },
@@ -102,19 +102,19 @@ const content: Record<
     scopeDo: ['Oda servisi', 'İstek kataloğu', 'Markalı portal', 'Günün fırsatı'],
     scopeDont: ['Kart ödemesi', 'PMS entegrasyonu', 'Sadakat CRM'],
     faqs: [
-      { q: 'Ücretsiz menü ile ilişki?', a: 'Aynı menü motoru; ücretsizde sipariş kapalı, Paket 2’de oda servisi açılır.' },
+      { q: 'Ücretsiz menü ile ilişki?', a: 'Aynı menü motoru; Standart’ta sipariş kapalı, Premium’da oda servisi açılır.' },
       { q: 'Self-serve zorunlu mu?', a: 'Hayır; front desk de aynı modeli kullanabilir.' },
     ],
   },
   'departman-paneli': {
     stats: [
-      { value: 'Premium', label: 'otel operasyonu' },
+      { value: 'Plus', label: 'otel operasyonu' },
       { value: 'Kuyruk', label: 'departman bazlı' },
       { value: 'Durum', label: 'üç adım' },
     ],
     why: 'Ekip kendi işini görsün',
     whyBody:
-      'Oda istekleri (Paket 1+) ile birlikte gelir. İstekler ilgili departmana düşer; personel üstlenir, ilerletir, kapatır. Ücretsiz Standart’ta yalnızca mail isteği vardır.',
+      'Oda istekleri (Plus+) ile birlikte gelir. İstekler ilgili departmana düşer; personel üstlenir, ilerletir, kapatır. Ücretsiz Standart’ta yalnızca mail isteği vardır.',
     steps: [
       { title: 'Liste', text: 'Açık istekler departmana göre.' },
       { title: 'Üstlen', text: 'İşlemde işaretle.' },
@@ -153,8 +153,16 @@ export function SolutionPage() {
         eyebrow={meta.eyebrow}
         title={meta.hero}
         text={meta.summary}
-        primaryTo={slug === 'qr-menu' ? '/menu-araci' : '/kayit'}
-        primaryLabel={slug === 'qr-menu' ? 'Ücretsiz menü aracı' : 'Premium başvur'}
+        primaryTo={
+          slug === 'qr-menu'
+            ? '/menu-araci'
+            : slug === 'misafir-portali'
+              ? '/giris?paket=premium'
+              : '/giris?paket=plus'
+        }
+        primaryLabel={
+          slug === 'qr-menu' ? 'Ücretsiz menü aracı' : slug === 'misafir-portali' ? 'Premium başvur' : 'Plus başvur'
+        }
         secondaryTo="/fiyatlandirma"
         secondaryLabel="Paketler"
       />

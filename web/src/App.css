@@ -366,6 +366,12 @@
   margin-inline: auto;
 }
 
+.plan-grid--three {
+  grid-template-columns: 1fr;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
 .feature-grid--wide {
   display: grid;
   gap: 1rem;
@@ -417,6 +423,17 @@
 .chip-select .is-on {
   background: #fff;
   color: var(--tb-ink);
+}
+
+.package-toggle--three {
+  display: flex;
+  width: 100%;
+}
+
+.package-toggle--three button {
+  flex: 1 1 auto;
+  font-size: 0.86rem;
+  padding-inline: 0.55rem;
 }
 
 .auth__fieldset {
@@ -1317,6 +1334,10 @@
 
   .plan-grid--two {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .plan-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .feature-grid--wide {

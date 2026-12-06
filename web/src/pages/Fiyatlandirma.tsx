@@ -9,23 +9,23 @@ import { featureMatrix, plans } from '../data/site'
 const pricingFaqs = [
   {
     q: 'Standart gerçekten ücretsiz mi?',
-    a: 'Evet. Menü dijitalleştirici herkese açık; premium görünümlü menü-only QR ve istek maili ücretsizdir.',
+    a: 'Evet. Menü dijitalleştirici herkese açık; menü-only QR ve istek maili ücretsizdir.',
+  },
+  {
+    q: 'Neden iki ücretli katman?',
+    a: 'Plus operasyonu açar (kafe sipariş / otel oda istekleri). Premium üst yüzeydir: oda servisi portalı, günün fırsatı, tam marka.',
   },
   {
     q: 'Menümü nasıl hazırlarım?',
     a: 'Menü aracında PDF yükleyin, dijital menüyü önizleyin, indirip bize mail atın. Sisteme biz ekleriz.',
   },
   {
-    q: 'Premium’da ne açılır?',
-    a: 'Kafe: masa veya kasa QR sipariş + tahta. Otel: Paket 1 oda istekleri + departman kuyruğu; Paket 2 misafir portalı + oda servisi.',
-  },
-  {
-    q: 'Otelde ücretsiz / ücretli ayrımı?',
-    a: 'Ücretsiz: menü aracı + oda QR menü-only + istek maili. Ücretli: oda istek kataloğu; bir üstte oda servisi.',
+    q: 'Otelde hangi paketi seçmeliyim?',
+    a: 'Yalnızca menü: Standart. Oda talepleri: Plus. Oda servisi de istiyorsanız: Premium.',
   },
   {
     q: 'Ödeme TellBoss üzerinden mi?',
-    a: 'Misafir ödemesi yok. Sizin Premium abonelik bedeliniz ayrı konuşulur; kart gateway ürünün parçası değil.',
+    a: 'Misafir ödemesi yok. Sizin Plus/Premium abonelik bedeliniz ayrı konuşulur; kart gateway ürünün parçası değil.',
   },
 ]
 
@@ -35,17 +35,17 @@ export function Fiyatlandirma() {
       <Seo title="Fiyatlandırma" />
       <PageHero
         eyebrow="Fiyatlandırma"
-        title="Ücretsiz menü, ücretli operasyon"
-        text="Kafe ve otelde kanca aynı: dijital menü. Kafe Premium’da masa/kasa sipariş; otelde oda istekleri (Paket 1) veya oda servisi portalı (Paket 2)."
+        title="Ücretsiz menü · iki ücretli seviye"
+        text="Standart herkese açık. Plus sipariş veya oda isteklerini açar. Premium misafir portalı, oda servisi ve gelişmiş vitrini ekler."
         primaryTo="/menu-araci"
         primaryLabel="Ücretsiz menü aracı"
-        secondaryTo="/giris"
-        secondaryLabel="Premium başvur"
+        secondaryTo="/giris?paket=plus"
+        secondaryLabel="Plus başvur"
       />
 
       <section className="section">
         <div className="container">
-          <div className="plan-grid plan-grid--two">
+          <div className="plan-grid plan-grid--three">
             {plans.map((p, i) => (
               <Reveal key={p.id} delay={0.04 * i}>
                 <article className={`plan-static ${p.featured ? 'is-featured' : ''}`}>
@@ -59,10 +59,7 @@ export function Fiyatlandirma() {
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
-                  <Link
-                    className="btn btn--primary"
-                    to={p.id === 'standart' ? '/kayit' : '/giris'}
-                  >
+                  <Link className="btn btn--primary" to={p.applyTo}>
                     {p.cta}
                   </Link>
                 </article>
@@ -84,6 +81,7 @@ export function Fiyatlandirma() {
                 <tr>
                   <th>Özellik</th>
                   <th>Standart</th>
+                  <th>Plus</th>
                   <th>Premium</th>
                 </tr>
               </thead>
@@ -92,6 +90,7 @@ export function Fiyatlandirma() {
                   <tr key={row.name}>
                     <td>{row.name}</td>
                     <td>{row.standart ? 'Var' : '—'}</td>
+                    <td>{row.plus ? 'Var' : '—'}</td>
                     <td>{row.premium ? 'Var' : '—'}</td>
                   </tr>
                 ))}
@@ -113,7 +112,7 @@ export function Fiyatlandirma() {
 
       <FinalCta
         title="Önce menüyü dijitale çevirin"
-        text="Ücretsiz araçla başlayın. Kafe sipariş veya otel oda istekleri / oda servisi için Premium’a geçin."
+        text="Ücretsiz Standart ile başlayın. Operasyon için Plus, portal / oda servisi için Premium."
       />
     </>
   )

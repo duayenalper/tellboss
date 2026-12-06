@@ -1,14 +1,41 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Reveal } from '../components/Reveal'
 import { Seo } from '../components/Seo'
-import { CONTACT_EMAIL, serviceCatalog } from '../data/site'
+import { CONTACT_EMAIL, serviceCatalog, type PlanId } from '../data/site'
 
-type PackageId = 'standart' | 'premium'
+const packageMeta: Record<
+  PlanId,
+  { label: string; title: string; lede: string; mailLabel: string }
+> = {
+  standart: {
+    label: 'Menü · ücretsiz',
+    title: 'Ücretsiz dijital menü başvurusu',
+    lede: 'Kafe veya otel: PDF’yi premium menüye çevirin, masa/oda QR menü-only yayınlayın. İndirip mailinize ekleyin — yayınlamayı biz tamamlarız.',
+    mailLabel: 'Standart (ücretsiz)',
+  },
+  plus: {
+    label: 'Plus · seviye 1',
+    title: 'Plus operasyon başvurusu',
+    lede: 'Kafe: masa/kasa sipariş + tahta. Otel: oda istek kataloğu + departman kuyruğu. Menü dosyanız varsa ekleyin.',
+    mailLabel: 'Plus (ücretli · seviye 1)',
+  },
+  premium: {
+    label: 'Premium · seviye 2',
+    title: 'Premium portal başvurusu',
+    lede: 'Plus’taki her şey + otel misafir portalı / oda servisi, günün fırsatı ve tam markalama. Menü dosyanız varsa ekleyin.',
+    mailLabel: 'Premium (ücretli · seviye 2)',
+  },
+}
+
+function parsePackage(raw: string | null, mode: 'giris' | 'kayit'): PlanId {
+  if (raw === 'standart' || raw === 'plus' || raw === 'premium') return raw
+  return mode === 'kayit' ? 'standart' : 'plus'
+}
 
 export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
-  const defaultPackage: PackageId = mode === 'kayit' ? 'standart' : 'premium'
-  const [pkg, setPkg] = useState<PackageId>(defaultPackage)
+  const [params] = useSearchParams()
+  const [pkg, setPkg] = useState<PlanId>(() => parsePackage(params.get('paket'), mode))
   const [venueType, setVenueType] = useState<'kafe' | 'otel' | 'ikisi'>('kafe')
   const [name, setName] = useState('')
   const [business, setBusiness] = useState('')
@@ -20,11 +47,7 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
     () => new Set(serviceCatalog.map((s) => s.id)),
   )
 
-  const title = pkg === 'standart' ? 'Ücretsiz dijital menü başvurusu' : 'Premium operasyon başvurusu'
-  const lede =
-    pkg === 'standart'
-      ? 'Kafe veya otel: PDF’yi premium menüye çevirin, masa/oda QR menü-only yayınlayın. İndirip mailinize ekleyin — yayınlamayı biz tamamlarız.'
-      : 'Kafe: masa/kasa sipariş. Otel: oda istekleri (Paket 1) veya misafir portalı + oda servisi (Paket 2). Menü dosyanız varsa ekleyin.'
+  const meta = packageMeta[pkg]
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof serviceCatalog>()
@@ -50,7 +73,7 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
     const chosen = serviceCatalog.filter((s) => selected.has(s.id)).map((s) => s.label)
     const removed = serviceCatalog.filter((s) => !selected.has(s.id)).map((s) => s.label)
     const body = [
-      `Paket: ${pkg === 'standart' ? 'Standart (ücretsiz)' : 'Premium (ücretli)'}`,
+      `Paket: ${meta.mailLabel}`,
       `İşletme tipi: ${venueType}`,
       `Yetkili: ${name}`,
       `İşletme: ${business}`,
@@ -71,39 +94,33 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
       .filter(Boolean)
       .join('\n')
 
-    const subject = encodeURIComponent(
-      `TellBoss ${pkg === 'standart' ? 'Standart' : 'Premium'} başvuru — ${business || name}`,
-    )
+    const subject = encodeURIComponent(`TellBoss ${meta.mailLabel} başvuru — ${business || name}`)
     const href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodeURIComponent(body)}`
     window.location.href = href
   }
 
   return (
     <section className="section auth auth--wide">
-      <Seo title={title} />
+      <Seo title={meta.title} />
       <div className="container auth__card auth__card--wide">
         <Reveal>
           <p className="wordmark">
             Tell<span>Boss</span>
           </p>
-          <h1 className="display display-lg">{title}</h1>
-          <p className="lede">{lede}</p>
+          <h1 className="display display-lg">{meta.title}</h1>
+          <p className="lede">{meta.lede}</p>
 
-          <div className="package-toggle" role="group" aria-label="Paket">
-            <button
-              type="button"
-              className={pkg === 'standart' ? 'is-on' : ''}
-              onClick={() => setPkg('standart')}
-            >
-              Menü · ücretsiz
-            </button>
-            <button
-              type="button"
-              className={pkg === 'premium' ? 'is-on' : ''}
-              onClick={() => setPkg('premium')}
-            >
-              Sipariş · Premium
-            </button>
+          <div className="package-toggle package-toggle--three" role="group" aria-label="Paket">
+            {(['standart', 'plus', 'premium'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={pkg === id ? 'is-on' : ''}
+                onClick={() => setPkg(id)}
+              >
+                {packageMeta[id].label}
+              </button>
+            ))}
           </div>
 
           <form className="auth__form" onSubmit={onSubmit}>
@@ -130,129 +147,85 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
             </fieldset>
 
             <label>
-              Yetkili adı
-              <input
-                type="text"
-                name="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Adınız"
-                required
-              />
+              Yetkili ad soyad
+              <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
             </label>
             <label>
               İşletme adı
               <input
-                type="text"
-                name="business"
                 value={business}
                 onChange={(e) => setBusiness(e.target.value)}
-                placeholder="Örn. Sahil Butik Otel / Köşe Kahve"
                 required
+                autoComplete="organization"
               />
             </label>
             <label>
               E-posta
               <input
                 type="email"
-                name="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="isletme@ornek.com"
                 required
+                autoComplete="email"
               />
             </label>
             <label>
               Telefon
-              <input
-                type="tel"
-                name="phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="05xx xxx xx xx"
-              />
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
             </label>
             <label>
               Şehir
-              <input
-                type="text"
-                name="city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="İstanbul"
-              />
+              <input value={city} onChange={(e) => setCity(e.target.value)} />
             </label>
 
             <fieldset className="auth__fieldset">
-              <legend>Menü ve hizmetler</legend>
-              <p className="auth__hint">
-                Hepsi seçili gelir. İşletmenizde olmayanı çarpı ile çıkarın. Ekstra kurulum adımı yok — bu liste
-                başvurunuz olur.
-              </p>
+              <legend>İstediğiniz hizmetler</legend>
+              <p className="auth__hint">Varsayılan hepsi seçili — ihtiyacınız olmayanı çıkarın.</p>
               {groups.map(([group, items]) => (
                 <div key={group} className="service-group">
-                  <p className="eyebrow">{group}</p>
-                  <div className="service-chips">
+                  <p className="service-group__title">{group}</p>
+                  <ul className="service-list">
                     {items.map((item) => {
                       const on = selected.has(item.id)
                       return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          className={`service-chip ${on ? 'is-on' : 'is-off'}`}
-                          onClick={() => toggleService(item.id)}
-                          aria-pressed={on}
-                        >
-                          <span>{item.label}</span>
-                          <span className="service-chip__x" aria-hidden="true">
-                            {on ? '×' : '+'}
-                          </span>
-                        </button>
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            className={`service-chip ${on ? 'is-on' : 'is-off'}`}
+                            onClick={() => toggleService(item.id)}
+                            aria-pressed={on}
+                          >
+                            <span>{item.label}</span>
+                            <span aria-hidden="true">{on ? '✓' : '×'}</span>
+                          </button>
+                        </li>
                       )
                     })}
-                  </div>
+                  </ul>
                 </div>
               ))}
             </fieldset>
 
             <label>
-              Not (isteğe bağlı)
-              <textarea
-                name="note"
-                rows={3}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Masa / oda sayısı, özel istek…"
-              />
+              Not
+              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
             </label>
 
-            <button className="btn btn--primary" type="submit">
+            <button type="submit" className="btn btn--primary">
               Gönder — {CONTACT_EMAIL}
             </button>
           </form>
 
           <p className="auth__note">
             Üyelik açılmaz. Gönder, e-posta uygulamanızı açar; başvuru {CONTACT_EMAIL} adresine iletilir. Menüyü{' '}
-            <Link to="/menu-araci">menü aracından</Link> menüyü indirip mailinize ekleyin.
+            <Link to="/menu-araci">menü aracından</Link> indirip mailinize ekleyin.
           </p>
           <p className="center-note">
-            {pkg === 'standart' ? (
-              <>
-                <Link to="/menu-araci">Menü aracını aç</Link>
-                {' · '}
-                Premium mu düşünüyorsunuz? <button type="button" className="text-link-btn" onClick={() => setPkg('premium')}>Paketi değiştir</button>
-                {' · '}
-                <Link to="/fiyatlandirma">Fiyatlandırma</Link>
-              </>
-            ) : (
-              <>
-                Ücretsiz Standart için <button type="button" className="text-link-btn" onClick={() => setPkg('standart')}>paketi değiştir</button>
-                {' · '}
-                <Link to="/menu-araci">Menü aracı</Link>
-                {' · '}
-                <Link to="/demo">Demo</Link>
-              </>
-            )}
+            <Link to="/menu-araci">Menü aracı</Link>
+            {' · '}
+            <Link to="/fiyatlandirma">Fiyatlandırma</Link>
+            {' · '}
+            <Link to="/demo">Demo</Link>
           </p>
         </Reveal>
       </div>

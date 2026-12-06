@@ -237,7 +237,7 @@ export function MenuAraci() {
       <PageHero
         eyebrow="Herkese ücretsiz"
         title="Menüyü dijitale çevirin"
-        text="PDF’yi premium görünümlü menüye dönüştürün — kafe ve otelde ücretsiz kanca. Sonra kafe sipariş veya otel oda istekleri / oda servisi Premium’da açılır."
+        text="PDF’yi premium görünümlü menüye dönüştürün — ücretsiz Standart kanca. Sonra Plus’ta sipariş / oda istekleri, Premium’da portal + oda servisi."
         primaryTo="#arac"
         primaryLabel="PDF yükle"
         secondaryTo="/fiyatlandirma"

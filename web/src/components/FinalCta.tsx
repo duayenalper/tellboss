@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from '../data/site'
 
 export function FinalCta({
   title = 'Menüyü dijitale çevirin — ücretsiz',
-  text = 'PDF’yi premium menüye dönüştürün. Kafe sipariş veya otel oda istekleri / oda servisi için Premium’a geçin.',
+  text = 'PDF’yi premium menüye dönüştürün. Operasyon için Plus, portal / oda servisi için Premium.',
 }: {
   title?: string
   text?: string

@@ -194,7 +194,7 @@ export function MenuGuestPreview({
               {sheet.description ? <p>{sheet.description}</p> : null}
               <strong className="guest-menu__price">{formatPrice(sheet.price)}</strong>
               <p className="guest-menu__hint">
-                Ücretsiz menü-only — kafe sipariş veya otel oda istekleri / oda servisi Premium’da açılır.
+                Ücretsiz menü-only — Plus’ta sipariş / oda istekleri, Premium’da portal + oda servisi.
               </p>
               <button type="button" className="btn btn--primary guest-menu__close" onClick={() => setSheet(null)}>
                 Kapat

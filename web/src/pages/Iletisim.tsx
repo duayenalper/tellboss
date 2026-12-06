@@ -9,14 +9,20 @@ const topics = [
   {
     id: 'standart',
     title: 'Ücretsiz Standart',
-    text: 'Menü + QR + temel istek. Formu doldurun; üyelik yok.',
+    text: 'Menü + menü-only QR + istek maili. Formu doldurun; üyelik yok.',
     to: '/kayit',
+  },
+  {
+    id: 'plus',
+    title: 'Plus başvuru',
+    text: 'Kafe sipariş veya otel oda istekleri + departman kuyruğu.',
+    to: '/giris?paket=plus',
   },
   {
     id: 'premium',
     title: 'Premium başvuru',
-    text: 'Sipariş, tahta, oda portalı. Hizmetleri işaretleyip gönderin.',
-    to: '/giris',
+    text: 'Misafir portalı, oda servisi, günün fırsatı, tam marka.',
+    to: '/giris?paket=premium',
   },
   {
     id: 'soru',
