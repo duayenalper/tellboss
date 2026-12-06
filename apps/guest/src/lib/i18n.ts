@@ -9,6 +9,7 @@ const STRINGS = {
     askBill: 'Hesap iste',
     sending: 'Gönderiliyor…',
     feedback: 'Geri bildirim gönder',
+    loyalty: 'Sadakat',
     season: 'Sezon',
   },
   en: {
@@ -19,6 +20,7 @@ const STRINGS = {
     askBill: 'Ask for bill',
     sending: 'Sending…',
     feedback: 'Send feedback',
+    loyalty: 'Loyalty',
     season: 'Season',
   },
 } as const

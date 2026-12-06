@@ -341,6 +341,22 @@ body {
   padding-top: 1rem;
   border-top: 1px solid var(--line);
   text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  justify-content: center;
+}
+
+.guest-loyalty {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2rem;
+}
+
+.guest-loyalty__email {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
 }
 
 .guest-form {

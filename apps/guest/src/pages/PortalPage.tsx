@@ -49,6 +49,7 @@ export function PortalPage() {
   const hasFeedback = caps.features.includes('email_feedback')
   const hasRequests = caps.features.includes('room_requests')
   const hasRoomService = caps.features.includes('room_service')
+  const hasLoyalty = caps.features.includes('loyalty')
 
   if (!hasPortal) {
     return (
@@ -103,6 +104,14 @@ export function PortalPage() {
             to={`/m/${encodeURIComponent(slug)}/feedback${qs}`}
           >
             Geri bildirim
+          </Link>
+        ) : null}
+        {hasLoyalty ? (
+          <Link
+            className="guest-portal__link"
+            to={`/m/${encodeURIComponent(slug)}/sadakat${qs}`}
+          >
+            Sadakat
           </Link>
         ) : null}
       </nav>

@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client'
 import { ForbiddenException } from '@nestjs/common'
 import { AuthService } from '../identity/auth.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
+import { EventsService } from '../events/events.service'
 import { RequestsService } from './requests.service'
 
 const hasDb = Boolean(process.env.DATABASE_URL)
@@ -20,7 +21,11 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
 
   beforeAll(async () => {
     await prisma.$connect()
-    requests = new RequestsService(prisma as never, entitlements)
+    requests = new RequestsService(
+      prisma as never,
+      entitlements,
+      new EventsService(prisma as never),
+    )
     const auth = new AuthService(prisma as never)
     const ts = Date.now()
 
@@ -73,6 +78,11 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
     })
     expect(first.replayed).toBe(false)
     expect(first.request.status).toBe('OPEN')
+    expect(
+      await prisma.venueEvent.count({
+        where: { venueId, aggregateId: first.request.id, type: 'request.created' },
+      }),
+    ).toBe(1)
 
     const replay = await requests.createPublic({
       slug,
@@ -83,6 +93,11 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
     })
     expect(replay.replayed).toBe(true)
     expect(replay.request.id).toBe(first.request.id)
+    expect(
+      await prisma.venueEvent.count({
+        where: { venueId, aggregateId: first.request.id, type: 'request.created' },
+      }),
+    ).toBe(1)
 
     const queue = await requests.listQueue(venueId, orgId)
     expect(queue.items.some((r) => r.id === first.request.id)).toBe(true)
@@ -96,6 +111,15 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
     })
     expect(next.status).toBe('IN_PROGRESS')
     expect(next.version).toBe(2)
+    expect(
+      await prisma.venueEvent.count({
+        where: {
+          venueId,
+          aggregateId: first.request.id,
+          type: 'request.status_changed',
+        },
+      }),
+    ).toBe(1)
   })
 
   it('denies room_requests on plus cafe', async () => {

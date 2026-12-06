@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { FeedbackPage } from './pages/FeedbackPage'
+import { LoyaltyPage } from './pages/LoyaltyPage'
 import { MenuPage } from './pages/MenuPage'
 import { PortalPage } from './pages/PortalPage'
 import { RequestPage } from './pages/RequestPage'
@@ -13,6 +14,7 @@ export function App() {
       <Route path="/m/:slug/request" element={<RequestPage />} />
       <Route path="/m/:slug/room-service" element={<RoomServicePage />} />
       <Route path="/m/:slug/feedback" element={<FeedbackPage />} />
+      <Route path="/m/:slug/sadakat" element={<LoyaltyPage />} />
       <Route path="*" element={<Navigate to="/m/demo" replace />} />
     </Routes>
   )

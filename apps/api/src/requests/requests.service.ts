@@ -6,10 +6,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
-import { canTransitionRequest, type RequestStatus } from '@tellboss/domain'
+import { canTransitionRequest, VENUE_EVENTS, type RequestStatus } from '@tellboss/domain'
 import type { VenueRequestKind, VenueRequestStatus } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
+import { EventsService } from '../events/events.service'
 
 const KINDS = new Set<VenueRequestKind>([
   'housekeeping',
@@ -28,6 +29,7 @@ export class RequestsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(EntitlementsService) private readonly entitlements: EntitlementsService,
+    @Inject(EventsService) private readonly events: EventsService,
   ) {}
 
   async createPublic(input: {
@@ -89,6 +91,14 @@ export class RequestsService {
           status: 'OPEN',
           version: 1,
         },
+      })
+      await this.events.append({
+        venueId: venue.id,
+        type: VENUE_EVENTS.REQUEST_CREATED,
+        servicePointId: sp.id,
+        aggregateType: 'request',
+        aggregateId: request.id,
+        payload: { status: request.status, kind: request.kind },
       })
       return { request, replayed: false }
     } catch {
@@ -156,12 +166,26 @@ export class RequestsService {
     })
     if (updated.count !== 1) throw new ConflictException('version_conflict')
 
-    return this.prisma.venueRequest.findUniqueOrThrow({
+    const fresh = await this.prisma.venueRequest.findUniqueOrThrow({
       where: { id: row.id },
       include: {
         servicePoint: { select: { id: true, label: true, kind: true } },
       },
     })
+    await this.events.append({
+      venueId: input.venueId,
+      type: VENUE_EVENTS.REQUEST_STATUS_CHANGED,
+      servicePointId: fresh.servicePointId,
+      aggregateType: 'request',
+      aggregateId: fresh.id,
+      payload: {
+        from: row.status,
+        to: fresh.status,
+        kind: fresh.kind,
+        version: fresh.version,
+      },
+    })
+    return fresh
   }
 
   private assertCreateEntitled(

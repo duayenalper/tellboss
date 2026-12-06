@@ -213,3 +213,71 @@ export async function submitTableCall(
 export function tryToMinor(priceMajor: number): number {
   return Math.round(priceMajor * 100)
 }
+
+export type LoyaltyMe =
+  | { authenticated: false; venueId: string }
+  | { authenticated: true; venueId: string; account: { id: string; email: string } }
+
+export async function fetchLoyaltyMe(slug: string): Promise<LoyaltyMe | null> {
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/me`,
+    { credentials: 'include', cache: 'no-cache' },
+  )
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (!res.ok) return null
+  return (await res.json()) as LoyaltyMe
+}
+
+export async function requestLoyaltyOtp(slug: string, email: string): Promise<{ ok: boolean }> {
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/otp/request`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email }),
+    },
+  )
+  if (res.status === 429) throw new Error('otp_rate_limited')
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (res.status === 400) throw new Error('invalid_email')
+  if (!res.ok) throw new Error(`otp_request_failed_${res.status}`)
+  return (await res.json()) as { ok: boolean }
+}
+
+export async function verifyLoyaltyOtp(
+  slug: string,
+  email: string,
+  code: string,
+): Promise<{ ok: boolean; account: { id: string; email: string } }> {
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/otp/verify`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, code }),
+    },
+  )
+  if (res.status === 429) throw new Error('otp_locked')
+  if (res.status === 401) throw new Error('otp_invalid')
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 404) throw new Error('venue_not_found')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('otp_expired')) throw new Error('otp_expired')
+    if (text.includes('otp_not_found')) throw new Error('otp_not_found')
+    throw new Error('invalid_code')
+  }
+  if (!res.ok) throw new Error(`otp_verify_failed_${res.status}`)
+  return (await res.json()) as { ok: boolean; account: { id: string; email: string } }
+}
+
+export async function logoutLoyalty(slug: string): Promise<void> {
+  await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  }).catch(() => undefined)
+}

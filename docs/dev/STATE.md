@@ -2,23 +2,23 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | — (P00–P15 tamam) |
-| **Durum** | `ready` |
-| **Branch** | `main` |
+| **Aktif paket** | post-MVP |
+| **Durum** | `in_progress` |
+| **Branch** | `cursor/venue-event-emit-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P15` GEÇ (ADR-007 Accepted, PR #9) |
+| **Önceki tamamlanan** | emit + `/sadakat` UI |
 | **Sonraki paket** | post-MVP backlog |
 
 ## Şimdi ne yapılıyor?
 
-Master Plan mühendislik paketi kapandı. Aktif kod işi yok; backlog seçime bağlı.
+Guest `/m/:slug/sadakat` OTP UI (loyalty gate).
 
-## Sıradaki somut adım (post-MVP, öncelik sırası)
+## Sıradaki somut adım (post-MVP)
 
-1. Order/request → `VenueEvent` emit
-2. Guest `/sadakat` UI (OTP bağlama)
-3. Puan/damga stub (`loyalty` flag altında)
-4. Saha/satış kapıları doğrulama (R1–R5 insan onayı)
+1. CI yeşil / merge
+2. Puan/damga stub (`loyalty` flag)
+3. `feedback.received` emit (opsiyonel)
+4. R1–R5 saha/satış insan onayı
 
 ## Kısa komut
 
