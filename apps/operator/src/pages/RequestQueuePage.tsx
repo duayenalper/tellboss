@@ -12,6 +12,25 @@ import {
 const COLUMNS: QueueRequest['status'][] = ['OPEN', 'IN_PROGRESS']
 const POLL_MS = 12_000
 
+function kindLabel(kind: string) {
+  switch (kind) {
+    case 'call_waiter':
+      return 'Garson'
+    case 'bill_request':
+      return 'Hesap'
+    case 'housekeeping':
+      return 'Kat'
+    case 'frontdesk':
+      return 'Resepsiyon'
+    case 'maintenance':
+      return 'Teknik'
+    case 'amenity':
+      return 'Amenity'
+    default:
+      return kind
+  }
+}
+
 export function RequestQueuePage() {
   const { venueId = '' } = useParams()
   const navigate = useNavigate()
@@ -85,7 +104,7 @@ export function RequestQueuePage() {
       <header className="op-top">
         <div>
           <p className="op-brand">TellBoss</p>
-          <h1>Oda istekleri</h1>
+          <h1>İstekler</h1>
         </div>
         <div className="op-top__meta">
           <span className="op-live op-live--poll">poll 12s</span>
@@ -127,7 +146,7 @@ export function RequestQueuePage() {
                     </strong>
                     <time>{new Date(row.createdAt).toLocaleTimeString('tr-TR')}</time>
                   </div>
-                  <p className="op-card__kind">{row.kind}</p>
+                  <p className="op-card__kind">{kindLabel(row.kind)}</p>
                   <p className="op-card__note">{row.body}</p>
                   <div className="op-card__actions">
                     {nextRequestStatus(row.status) ? (

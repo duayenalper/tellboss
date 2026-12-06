@@ -108,4 +108,44 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
       }),
     ).rejects.toBeInstanceOf(ForbiddenException)
   })
+
+  it('allows call_waiter / bill_request on premium cafe table', async () => {
+    const auth = new AuthService(prisma as never)
+    const ts = Date.now()
+    const prem = await auth.founderBootstrap({
+      orgName: 'Prem Call Org',
+      venueName: 'Prem Call Cafe',
+      slug: `pcall-${ts}`,
+      vertical: 'cafe',
+      plan: 'premium',
+      ownerEmail: `pcall-${ts}@example.com`,
+      ownerPassword: 'password-call-12',
+    })
+    const table = await prisma.servicePoint.create({
+      data: { venueId: prem.venueId, kind: 'table', label: 'M3' },
+    })
+
+    const call = await requests.createPublic({
+      slug: `pcall-${ts}`,
+      servicePointId: table.id,
+      idempotencyKey: `waiter-${ts}-abcdef`,
+      kind: 'call_waiter',
+      body: '',
+    })
+    expect(call.replayed).toBe(false)
+    expect(call.request.kind).toBe('call_waiter')
+
+    const bill = await requests.createPublic({
+      slug: `pcall-${ts}`,
+      servicePointId: table.id,
+      idempotencyKey: `bill-${ts}-abcdef`,
+      kind: 'bill_request',
+      body: '',
+    })
+    expect(bill.request.kind).toBe('bill_request')
+
+    const queue = await requests.listQueue(prem.venueId, prem.organizationId)
+    expect(queue.items.some((r) => r.id === call.request.id)).toBe(true)
+  })
 })
+

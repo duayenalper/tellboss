@@ -48,7 +48,7 @@ export function HomePage() {
               Mutfak tahtası
             </Link>
             <Link className="op-home-link" to={`/requests/${venueId}`}>
-              Oda istekleri
+              İstekler
             </Link>
             <Link className="op-home-link" to={`/sold-out/${venueId}`}>
               Tükendi

@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { fetchPublicDeal, type PublicDeal } from '../lib/api'
+import {
+  fetchPublicDeal,
+  fetchVenueCapabilities,
+  submitTableCall,
+  type PublicDeal,
+} from '../lib/api'
 import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } from '../lib/snapshot'
 
 export function MenuPage() {
@@ -10,6 +15,9 @@ export function MenuPage() {
   const [menu, setMenu] = useState<MenuFile | null>(null)
   const [manifest, setManifest] = useState<SnapshotManifest | null>(null)
   const [deal, setDeal] = useState<PublicDeal | null>(null)
+  const [features, setFeatures] = useState<string[]>([])
+  const [callBusy, setCallBusy] = useState<string | null>(null)
+  const [callMsg, setCallMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [activeCat, setActiveCat] = useState('')
 
@@ -18,6 +26,7 @@ export function MenuPage() {
     setError(null)
     setMenu(null)
     setDeal(null)
+    setCallMsg(null)
     loadPublishedMenu(slug)
       .then(({ menu: m, manifest: man }) => {
         if (cancelled) return
@@ -32,10 +41,37 @@ export function MenuPage() {
     void fetchPublicDeal(slug).then((d) => {
       if (!cancelled) setDeal(d)
     })
+    void fetchVenueCapabilities(slug).then((caps) => {
+      if (!cancelled) setFeatures(caps?.features ?? [])
+    })
     return () => {
       cancelled = true
     }
   }, [slug])
+
+  async function onTableCall(kind: 'call_waiter' | 'bill_request') {
+    if (!servicePointId) {
+      setCallMsg('Masa QR gerekli.')
+      return
+    }
+    setCallBusy(kind)
+    setCallMsg(null)
+    try {
+      await submitTableCall(slug, { servicePointId, kind })
+      setCallMsg(kind === 'call_waiter' ? 'Garson çağrıldı.' : 'Hesap istendi.')
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'failed'
+      setCallMsg(
+        code === 'feature_not_entitled'
+          ? 'Bu planda kapalı.'
+          : code === 'table_call_requires_table' || code === 'invalid_service_point'
+            ? 'Masa bağlantısı geçersiz.'
+            : 'Gönderilemedi.',
+      )
+    } finally {
+      setCallBusy(null)
+    }
+  }
 
   if (error) {
     return (
@@ -61,6 +97,9 @@ export function MenuPage() {
   }
 
   const cats = menu.categories.map((c) => c.name)
+  const canCallWaiter = features.includes('call_waiter')
+  const canBill = features.includes('bill_request')
+  const showTableCalls = Boolean(servicePointId) && (canCallWaiter || canBill)
 
   return (
     <main className="guest">
@@ -80,6 +119,32 @@ export function MenuPage() {
           <p className="guest-deal__title">{deal.title}</p>
           {deal.body ? <p className="guest-deal__body">{deal.body}</p> : null}
         </aside>
+      ) : null}
+
+      {showTableCalls ? (
+        <div className="guest-calls">
+          {canCallWaiter ? (
+            <button
+              type="button"
+              className="guest-calls__btn"
+              disabled={callBusy !== null}
+              onClick={() => void onTableCall('call_waiter')}
+            >
+              {callBusy === 'call_waiter' ? 'Gönderiliyor…' : 'Garson çağır'}
+            </button>
+          ) : null}
+          {canBill ? (
+            <button
+              type="button"
+              className="guest-calls__btn"
+              disabled={callBusy !== null}
+              onClick={() => void onTableCall('bill_request')}
+            >
+              {callBusy === 'bill_request' ? 'Gönderiliyor…' : 'Hesap iste'}
+            </button>
+          ) : null}
+          {callMsg ? <p className="guest-calls__msg">{callMsg}</p> : null}
+        </div>
       ) : null}
 
       {cats.length > 1 ? (

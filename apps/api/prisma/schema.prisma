@@ -145,6 +145,8 @@ enum VenueRequestKind {
   maintenance
   amenity
   other
+  call_waiter
+  bill_request
 }
 
 model VenueRequest {

@@ -129,6 +129,44 @@ export async function fetchPublicDeal(slug: string): Promise<PublicDeal | null> 
   return data.deal
 }
 
+export async function fetchVenueCapabilities(slug: string): Promise<{
+  features: string[]
+} | null> {
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/capabilities`,
+    { cache: 'no-cache' },
+  )
+  if (!res.ok) return null
+  return (await res.json()) as { features: string[] }
+}
+
+export async function submitTableCall(
+  slug: string,
+  payload: { servicePointId: string; kind: 'call_waiter' | 'bill_request' },
+): Promise<{ ok: boolean; replayed: boolean }> {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/requests`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'idempotency-key': newIdempotencyKey(),
+    },
+    body: JSON.stringify({
+      servicePointId: payload.servicePointId,
+      kind: payload.kind,
+      body: payload.kind === 'call_waiter' ? 'Garson çağır' : 'Hesap iste',
+    }),
+  })
+  if (res.status === 403) throw new Error('feature_not_entitled')
+  if (res.status === 400) {
+    const text = await res.text().catch(() => '')
+    if (text.includes('table_call_requires_table')) throw new Error('table_call_requires_table')
+    if (text.includes('invalid_service_point')) throw new Error('invalid_service_point')
+    throw new Error(text || 'bad_request')
+  }
+  if (!res.ok) throw new Error(`submit_failed_${res.status}`)
+  return (await res.json()) as { ok: boolean; replayed: boolean }
+}
+
 /** Menu major TRY → order minor units. */
 export function tryToMinor(priceMajor: number): number {
   return Math.round(priceMajor * 100)
