@@ -16,9 +16,11 @@ import { LegalPage } from './pages/yasal/LegalPage'
 import { NotFound } from './pages/NotFound'
 import './App.css'
 
+const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename}>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
