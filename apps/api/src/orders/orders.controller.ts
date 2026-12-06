@@ -4,14 +4,17 @@ import {
   Get,
   Headers,
   Inject,
+  MessageEvent,
   Param,
   Post,
   Query,
   Req,
+  Sse,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common'
 import type { Request } from 'express'
+import { Observable, interval, startWith, switchMap } from 'rxjs'
 import { SessionGuard } from '../identity/session.guard'
 import { OrdersService } from './orders.service'
 
@@ -64,6 +67,37 @@ export class OrdersController {
   ) {
     const orgId = this.orgId(req, venueId)
     return this.orders.listForVenue(venueId, orgId, take ? Number(take) : 50)
+  }
+
+  /** Kitchen board snapshot (open statuses). */
+  @Get('venues/:venueId/orders/board')
+  @UseGuards(SessionGuard)
+  async board(@Param('venueId') venueId: string, @Req() req: Authed) {
+    const orgId = this.orgId(req, venueId)
+    return this.orders.listBoard(venueId, orgId)
+  }
+
+  /**
+   * SSE board feed — emits when fingerprint changes (ADR-005 poll/SSE path).
+   * Client should HTTP-resync on reconnect; 12s poll remains fallback.
+   */
+  @Sse('venues/:venueId/orders/stream')
+  @UseGuards(SessionGuard)
+  stream(@Param('venueId') venueId: string, @Req() req: Authed): Observable<MessageEvent> {
+    const orgId = this.orgId(req, venueId)
+    let lastFp = ''
+    return interval(3000).pipe(
+      startWith(0),
+      switchMap(async () => {
+        const board = await this.orders.listBoard(venueId, orgId)
+        const changed = board.fingerprint !== lastFp
+        lastFp = board.fingerprint
+        return {
+          type: changed ? 'board' : 'ping',
+          data: changed ? board : { ok: true, fingerprint: board.fingerprint },
+        } as MessageEvent
+      }),
+    )
   }
 
   @Post('venues/:venueId/orders/:orderId/transition')

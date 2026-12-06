@@ -6,7 +6,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
-import { canTransitionOrder, type OrderStatus } from '@tellboss/domain'
+import {
+  canTransitionOrder,
+  type FeatureFlag,
+  type OrderStatus,
+} from '@tellboss/domain'
 import type { VenueOrderStatus } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
@@ -108,7 +112,7 @@ export class OrdersService {
   }
 
   async listForVenue(venueId: string, organizationId: string, take = 50) {
-    await this.assertVenueEntitled(venueId, organizationId)
+    await this.assertVenueEntitled(venueId, organizationId, 'ordering')
     const items = await this.prisma.venueOrder.findMany({
       where: { venueId },
       orderBy: { createdAt: 'desc' },
@@ -118,6 +122,25 @@ export class OrdersService {
     return { items }
   }
 
+  /** Open kitchen board columns — requires kitchen_board. */
+  async listBoard(venueId: string, organizationId: string) {
+    await this.assertVenueEntitled(venueId, organizationId, 'kitchen_board')
+    const items = await this.prisma.venueOrder.findMany({
+      where: {
+        venueId,
+        status: { in: ['RECEIVED', 'PREPARING', 'READY'] },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 100,
+      include: {
+        items: { orderBy: { sortOrder: 'asc' } },
+        servicePoint: { select: { id: true, label: true, kind: true } },
+      },
+    })
+    const fingerprint = items.map((o) => `${o.id}:${o.version}:${o.status}`).join('|')
+    return { items, fingerprint }
+  }
+
   async transition(input: {
     venueId: string
     organizationId: string
@@ -125,7 +148,7 @@ export class OrdersService {
     to: string
     expectedVersion: number
   }) {
-    await this.assertVenueEntitled(input.venueId, input.organizationId)
+    await this.assertVenueEntitled(input.venueId, input.organizationId, 'kitchen_board')
 
     const to = input.to as OrderStatus
     if (!['RECEIVED', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'].includes(to)) {
@@ -166,14 +189,18 @@ export class OrdersService {
     })
   }
 
-  private async assertVenueEntitled(venueId: string, organizationId: string) {
+  private async assertVenueEntitled(
+    venueId: string,
+    organizationId: string,
+    feature: FeatureFlag,
+  ) {
     const venue = await this.prisma.venue.findFirst({
       where: { id: venueId, organizationId },
       include: { plan: true },
     })
     if (!venue) throw new NotFoundException('venue_not_found')
     if (!venue.plan) throw new ForbiddenException('plan_missing')
-    if (!this.entitlements.assert(venue.plan.plan, venue.vertical, 'ordering')) {
+    if (!this.entitlements.assert(venue.plan.plan, venue.vertical, feature)) {
       throw new ForbiddenException('feature_not_entitled')
     }
     return venue

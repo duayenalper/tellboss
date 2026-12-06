@@ -1,0 +1,288 @@
+:root {
+  --bg: #121820;
+  --panel: #1a2332;
+  --ink: #e8eef6;
+  --muted: rgba(232, 238, 246, 0.65);
+  --line: rgba(232, 238, 246, 0.12);
+  --accent: #3dd6c6;
+  --warn: #e2b15c;
+  --danger: #e07a6a;
+  --font: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 480px at 0% 0%, #243044 0%, transparent 55%),
+    linear-gradient(180deg, #121820, #0d1218);
+  font-family: var(--font);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+.op {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2.5rem;
+}
+
+.op--center {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+.op-brand {
+  margin: 0;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.op-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.op-top h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.6rem;
+}
+
+.op-top__meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.op-live {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.op-live--sse {
+  color: #0b1a18;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.op-live--poll {
+  color: var(--warn);
+}
+
+.op-ghost,
+.op-card__actions button,
+.op-login button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.op-ghost {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+}
+
+.op-error {
+  color: var(--danger);
+}
+
+.op-fp {
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.op-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .op-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+.op-col {
+  background: rgba(26, 35, 50, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem;
+  min-height: 12rem;
+}
+
+.op-col h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.op-col h2 span {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.op-col > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.op-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem;
+  background: rgba(12, 18, 28, 0.55);
+  animation: op-in 280ms ease both;
+}
+
+.op-card__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.op-card__head time {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.op-card__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.92rem;
+}
+
+.op-card__note {
+  margin: 0.4rem 0 0;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+.op-card__actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.op-card__actions button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #06201c;
+  font-weight: 600;
+  padding: 0.4rem 0.65rem;
+}
+
+.op-card__actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.op-card__actions .op-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(224, 122, 106, 0.4);
+}
+
+.op-login {
+  width: min(22rem, 100%);
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.op-login h1 {
+  margin: 0;
+}
+
+.op-sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+.op-login label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.op-login label span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.op-login input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0f1520;
+  color: var(--ink);
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+}
+
+.op-login button {
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #06201c;
+  font-weight: 700;
+  padding: 0.75rem;
+}
+
+.op-foot {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.op-foot a {
+  color: var(--accent);
+}
+
+@keyframes op-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-card {
+    animation: none;
+  }
+}
