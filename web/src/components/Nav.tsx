@@ -5,6 +5,7 @@ import { solutions } from '../data/site'
 const links = [
   { to: '/ozellikler', label: 'Özellikler' },
   { to: '/fiyatlandirma', label: 'Fiyatlandırma' },
+  { to: '/menu-araci', label: 'Menü aracı' },
   { to: '/demo', label: 'Demo' },
   { to: '/blog', label: 'Blog' },
   { to: '/iletisim', label: 'İletişim' },

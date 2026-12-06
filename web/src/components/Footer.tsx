@@ -16,6 +16,7 @@ export function Footer() {
           <h3>Ürün</h3>
           <Link to="/ozellikler">Özellikler</Link>
           <Link to="/fiyatlandirma">Fiyatlandırma</Link>
+          <Link to="/menu-araci">Menü aracı</Link>
           <Link to="/demo">Demo</Link>
           <Link to="/guncellemeler">Güncellemeler</Link>
           <Link to="/hakkimizda">Hakkımızda</Link>

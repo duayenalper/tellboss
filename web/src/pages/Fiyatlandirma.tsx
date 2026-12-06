@@ -9,7 +9,11 @@ import { featureMatrix, plans } from '../data/site'
 const pricingFaqs = [
   {
     q: 'Standart gerçekten ücretsiz mi?',
-    a: 'Evet. Form ile başvurursunuz; üyelik açılmaz. Menü + QR + temel istek için pratik giriş.',
+    a: 'Evet. Form ile başvurursunuz; üyelik açılmaz. Menü + QR + istek maili + menü dijitalleştirici.',
+  },
+  {
+    q: 'Menümü nasıl hazırlarım?',
+    a: 'Menü aracında PDF veya fotoğraf yükleyip tellboss-menu JSON indirin; başvuruya ekleyin. Ham PDF şart değil.',
   },
   {
     q: 'Premium ücreti nasıl?',

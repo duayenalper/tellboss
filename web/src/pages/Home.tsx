@@ -143,12 +143,49 @@ export function Home() {
         </div>
       </section>
 
+      <section className="section surface" id="menu-araci">
+        <div className="container">
+          <Reveal className="section-head">
+            <p className="eyebrow">Kurulum kolaylığı</p>
+            <h2 className="display display-lg">Menüyü PDF’den ürün listesine çevirin</h2>
+            <p className="lede">
+              Ham menü PDF’i değil; tellboss-menu JSON. Telefondan fotoğraf veya PDF yükleyin, satırları düzeltin,
+              başvuruya ekleyin.
+            </p>
+          </Reveal>
+          <Reveal>
+            <ol className="rail">
+              <li className="rail__item">
+                <span className="rail__n">01</span>
+                <h3>Yükle</h3>
+                <p>PDF veya menü fotoğrafı — OCR destekli.</p>
+              </li>
+              <li className="rail__item">
+                <span className="rail__n">02</span>
+                <h3>Düzelt</h3>
+                <p>Ürün, kategori, fiyat tek tek düzenlenir.</p>
+              </li>
+              <li className="rail__item">
+                <span className="rail__n">03</span>
+                <h3>İlet</h3>
+                <p>JSON indirip başvuru mailine ekleyin.</p>
+              </li>
+            </ol>
+            <p className="center-note" style={{ marginTop: '1.25rem' }}>
+              <Link className="btn btn--primary" to="/menu-araci">
+                Menü aracını aç
+              </Link>
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="section plans" id="planlar">
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Paketler</p>
             <h2 className="display display-lg">Standart ve Premium</h2>
-            <p className="lede">Ücretsiz menü + istek ile başlayın. Sipariş ve portal Premium’da.</p>
+            <p className="lede">Ücretsiz menü + istek maili ile başlayın. Sipariş ve portal Premium’da.</p>
           </Reveal>
 
           <div className="plan-grid plan-grid--two">

@@ -16,10 +16,10 @@ export const plans = [
     detail: 'Kafe veya küçük işletme · menü + temel istek',
     points: [
       'Dijital menü + masa / oda QR',
+      'Menü dijitalleştirici (PDF/foto → JSON)',
       'Menü-only (sipariş kapalı kalabilir)',
-      'Basit anonim istek / şikayet formu',
-      'Temel kuyruk görünümü',
-      'Sınırlı markalama',
+      'İstek formu → işletme maili',
+      'Sınırlı markalama (tek şablon)',
     ],
     featured: true,
     cta: 'Ücretsiz başvur',
@@ -47,13 +47,14 @@ export const plans = [
 
 export const featureMatrix = [
   { name: 'Dijital menü + QR', standart: true, premium: true },
+  { name: 'Menü dijitalleştirici (PDF → JSON)', standart: true, premium: true },
   { name: 'Menü-only (sipariş kapalı)', standart: true, premium: true },
-  { name: 'Basit istek / şikayet', standart: true, premium: true },
+  { name: 'İstek → işletme maili', standart: true, premium: true },
   { name: 'Masadan / odadan sipariş', standart: false, premium: true },
   { name: 'Sipariş kodu + durum', standart: false, premium: true },
   { name: 'Canlı sipariş tahtası', standart: false, premium: true },
   { name: 'Sold-out / günün fırsatı', standart: false, premium: true },
-  { name: 'Departman routing', standart: false, premium: true },
+  { name: 'Departman routing + kuyruk', standart: false, premium: true },
   { name: 'Oda istek kataloğu', standart: false, premium: true },
   { name: 'Oda servisi (portal)', standart: false, premium: true },
   { name: 'Tam markalama', standart: false, premium: true },
@@ -64,6 +65,11 @@ export const plannedFeatures = [
   {
     title: 'QR menü',
     text: 'Masa veya oda token’ı ile dijital menü. Misafir uygulama indirmez.',
+    tag: 'Standart',
+  },
+  {
+    title: 'Menü dijitalleştirici',
+    text: 'PDF veya fotoğraftan ürün satırları; tellboss-menu JSON indirip başvuruya ekleyin.',
     tag: 'Standart',
   },
   {
@@ -83,7 +89,7 @@ export const plannedFeatures = [
   },
   {
     title: 'İstek / şikayet',
-    text: 'Anonim veya isteğe bağlı iletişim; departmana yönlendirme.',
+    text: 'Standart’ta işletme mailine; Premium’da departman kuyruğu.',
     tag: 'Standart+',
   },
   {
@@ -106,12 +112,13 @@ export const plannedFeatures = [
 /** Başvuru formunda varsayılan seçili hizmetler — olmayanı çarpı ile çıkar */
 export const serviceCatalog = [
   { id: 'digital-menu', label: 'Dijital menü', group: 'Kafe & ortak' },
+  { id: 'menu-digitizer', label: 'Menü dijitalleştirici (PDF → JSON)', group: 'Kafe & ortak' },
   { id: 'table-qr', label: 'Masa QR', group: 'Kafe & ortak' },
   { id: 'table-order', label: 'Masadan sipariş', group: 'Kafe & ortak' },
   { id: 'order-board', label: 'Canlı sipariş tahtası', group: 'Kafe & ortak' },
   { id: 'sold-out', label: 'Sold-out / günün fırsatı', group: 'Kafe & ortak' },
   { id: 'call-waiter', label: 'Garson çağır / hesap iste', group: 'Kafe & ortak' },
-  { id: 'guest-request', label: 'İstek / şikayet formu', group: 'Kafe & ortak' },
+  { id: 'guest-request', label: 'İstek / şikayet formu (mail)', group: 'Kafe & ortak' },
   { id: 'dept-routing', label: 'Departman yönlendirme', group: 'Kafe & ortak' },
   { id: 'room-qr', label: 'Oda QR', group: 'Otel' },
   { id: 'room-requests', label: 'Oda istek kataloğu', group: 'Otel' },
@@ -211,6 +218,15 @@ export const blogPosts = [
 export const changelog = [
   {
     date: '2026-12-06',
+    title: 'Menü dijitalleştirici',
+    items: [
+      'PDF / fotoğraftan ürün satırları (metin + OCR)',
+      'tellboss-menu/v1 JSON indirme',
+      'Standart kurulumda ham PDF yerine yükleme dosyası',
+    ],
+  },
+  {
+    date: '2026-12-06',
     title: 'Başvuru formu ve paket sadeleşmesi',
     items: [
       'Üyeliksiz Standart / Premium başvuru formu',
@@ -240,7 +256,11 @@ export const homeFaqs = [
   },
   {
     q: 'Standart ile Premium farkı nedir?',
-    a: 'Standart: menü + QR + basit istek. Premium: sipariş, tahta, departman routing, otel portalı.',
+    a: 'Standart: menü + QR + istek maili + menü dijitalleştirici. Premium: sipariş, tahta, departman kuyruğu, otel portalı.',
+  },
+  {
+    q: 'Menümü nasıl ileteyim?',
+    a: 'Menü aracında PDF veya fotoğraf yükleyin, ürünleri düzenleyip tellboss-menu JSON indirin; başvuruya ekleyin. Ham PDF şart değil.',
   },
 ]
 

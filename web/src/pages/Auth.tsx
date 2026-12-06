@@ -23,8 +23,8 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
   const title = pkg === 'standart' ? 'Ücretsiz Standart başvuru' : 'Premium başvuru'
   const lede =
     pkg === 'standart'
-      ? 'Üye olmadan ilerleriz. Formu doldurun; menü ve hizmet seçiminiz bize e-posta olarak gelsin. Standart paket pratik ve hızlı kurulum içindir.'
-      : 'Üye olmadan Premium siparişini iletin. İstediğiniz hizmetleri bırakın, istemediklerinizi çarpı ile çıkarın — mail ile size dönüş yaparız.'
+      ? 'Üye olmadan ilerleriz. Önce menü aracından tellboss-menu JSON üretin; formu doldurunca mailinize o dosyayı ekleyin. Ham PDF şart değil.'
+      : 'Üye olmadan Premium siparişini iletin. İstediğiniz hizmetleri bırakın, istemediklerinizi çarpı ile çıkarın — menü JSON’u varsa ekleyin.'
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof serviceCatalog>()
@@ -65,6 +65,8 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
       ...removed.map((l) => `• ${l}`),
       '',
       `Not: ${note || '—'}`,
+      '',
+      'Menü: tellboss-menu JSON ekleyin (menü aracından). Ham PDF gerekmez.',
     ]
       .filter(Boolean)
       .join('\n')
@@ -230,12 +232,14 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
           </form>
 
           <p className="auth__note">
-            Üyelik açılmaz. Gönder, e-posta uygulamanızı açar; başvuru {CONTACT_EMAIL} adresine iletilir. Standart paket
-            için mümkün olan en pratik yolu kullanıyoruz.
+            Üyelik açılmaz. Gönder, e-posta uygulamanızı açar; başvuru {CONTACT_EMAIL} adresine iletilir. Menüyü{' '}
+            <Link to="/menu-araci">menü aracından</Link> JSON olarak ekleyin.
           </p>
           <p className="center-note">
             {pkg === 'standart' ? (
               <>
+                <Link to="/menu-araci">Menü aracını aç</Link>
+                {' · '}
                 Premium mu düşünüyorsunuz? <button type="button" className="text-link-btn" onClick={() => setPkg('premium')}>Paketi değiştir</button>
                 {' · '}
                 <Link to="/fiyatlandirma">Fiyatlandırma</Link>
@@ -243,6 +247,8 @@ export function Auth({ mode }: { mode: 'giris' | 'kayit' }) {
             ) : (
               <>
                 Ücretsiz Standart için <button type="button" className="text-link-btn" onClick={() => setPkg('standart')}>paketi değiştir</button>
+                {' · '}
+                <Link to="/menu-araci">Menü aracı</Link>
                 {' · '}
                 <Link to="/demo">Demo</Link>
               </>
