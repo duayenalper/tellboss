@@ -3,20 +3,21 @@
 | Alan | Değer |
 | --- | --- |
 | **Aktif paket** | `P15` |
-| **Durum** | `ready` |
+| **Durum** | `in_progress` |
 | **Branch** | `cursor/p13-billing-sync-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P14` GEÇ (ops health + realtime docs) |
-| **Sonraki paket** | — (P00–P15 zinciri) |
+| **Önceki tamamlanan** | `P14` GEÇ · P15 dilim 1 (ADR-007) |
+| **Sonraki paket** | — |
 
 ## Şimdi ne yapılıyor?
 
-P14 kapandı. P15 Guest/Loyalty hazır (ADR dilimi).
+P15 dilim 1: Guest/Loyalty ADR + örtük session envanteri.
 
 ## Sıradaki somut adım
 
-1. CI yeşil → P14 teyidi
-2. P15 dilim 1: Guest/Loyalty ADR taslağı + GuestSession envanteri
+1. CI yeşil
+2. P15 dilim 2: outbox/event isimleri + isteğe bağlı `visit` log  
+   veya ADR-007’yi Accepted kilitle (ürün sahibi)
 
 ## Kısa komut
 

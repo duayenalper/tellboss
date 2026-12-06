@@ -10,3 +10,4 @@ Kabul edilmiş mimari kararlar. Sapma = yeni ADR.
 | ADR-004 | Staff auth (opaque session) |
 | ADR-005 | Realtime — MVP SSE+poll; hedef Socket.IO + resync |
 | ADR-006 | Billing (manuel → iyzico) |
+| ADR-007 | Guest session & Loyalty (P15) — Proposed |
