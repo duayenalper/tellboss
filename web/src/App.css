@@ -924,14 +924,27 @@
   line-height: 1.7;
 }
 
-.prose-block + .prose-block {
+.prose .lede {
+  margin-bottom: 1.75rem;
+}
+
+.prose-block {
   margin-top: 1.75rem;
+}
+
+.prose-block:first-of-type {
+  margin-top: 0;
 }
 
 .prose h2 {
   margin: 0 0 0.65rem;
   font-family: var(--tb-font-display);
   letter-spacing: -0.03em;
+}
+
+.section-head .lede {
+  margin-top: 0.85rem;
+  max-width: 52ch;
 }
 
 .auth__note {
@@ -1133,7 +1146,7 @@
   }
 
   .rail {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.5rem;
   }
 
