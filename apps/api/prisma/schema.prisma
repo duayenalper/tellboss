@@ -107,14 +107,29 @@ model StaffMembership {
 }
 
 model Session {
-  id         String    @id @default(cuid())
-  tokenHash  String    @unique
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
   staffUserId String
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  createdAt  DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
 
   staffUser StaffUser @relation(fields: [staffUserId], references: [id])
 
   @@index([staffUserId])
+}
+
+model StaffInvite {
+  id             String    @id @default(cuid())
+  email          String
+  tokenHash      String    @unique
+  organizationId String
+  venueId        String?
+  role           StaffRole
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([email])
+  @@index([organizationId])
 }

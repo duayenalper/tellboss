@@ -9,19 +9,17 @@
 | **Branch** | `cursor/platform-dev-core-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
 | **Önceki tamamlanan** | `P01` GEÇ |
-| **Sonraki paket** | `P03` (P02 kapısından sonra) |
+| **Sonraki paket** | `P03` |
 
 ## Şimdi ne yapılıyor?
 
-P02 dilim 1: Nest bootstrap + Prisma tenant şeması + entitlement matrisi testleri.
+P02 dilim 2: opaque session + invite + founder seed + tenant isolation test (CI PG).
 
 ## Sıradaki somut adım
 
-1. Staff invite + opaque session (login/logout)
-2. Founder onboarding CLI/seed (org+venue+plan)
-3. Cross-tenant integration test (CI PG)
-4. Session revocation + downgrade smoke
-5. P02 GEÇ → P03
+1. CI’da migrate + tenant.isolation.spec yeşil teyit
+2. Downgrade notunu acceptance’ta kapat (matrix deny)
+3. P02 GEÇ → P03 catalog/.menu import
 
 ## Kısa komut
 
@@ -29,4 +27,4 @@ P02 dilim 1: Nest bootstrap + Prisma tenant şeması + entitlement matrisi testl
 
 ## Blokörler
 
-- Agent’ta Docker yok; migrate/ready CI PG service ile
+- Local Docker yok; isolation testleri CI’da koşar

@@ -49,12 +49,13 @@ jobs:
       - run: pnpm --filter @tellboss/api prisma:generate
       - run: pnpm --filter @tellboss/api typecheck
       - run: pnpm --filter @tellboss/api test
-      - name: Migrate + API health
+      - name: Migrate + integration tests + health
         env:
           DATABASE_URL: postgresql://tellboss:tellboss@127.0.0.1:5432/tellboss
           API_PORT: 3000
         run: |
           pnpm --filter @tellboss/api exec prisma migrate deploy
+          pnpm --filter @tellboss/api test
           pnpm --filter @tellboss/api start &
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:3000/health/live; then
