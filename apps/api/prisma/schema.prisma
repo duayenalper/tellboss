@@ -1,0 +1,240 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Vertical {
+  cafe
+  hotel
+}
+
+enum PlanId {
+  standart
+  plus
+  premium
+}
+
+enum OperationalStatus {
+  draft
+  live
+  suspended
+}
+
+enum StaffRole {
+  platform_admin
+  owner
+  manager
+  kitchen
+  housekeeping
+  frontdesk
+  agent
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venues      Venue[]
+  memberships StaffMembership[]
+}
+
+model Venue {
+  id                 String            @id @default(cuid())
+  organizationId     String
+  slug               String            @unique
+  name               String
+  vertical           Vertical
+  timezone           String            @default("Europe/Istanbul")
+  locale             String            @default("tr-TR")
+  currency           String            @default("TRY")
+  operationalStatus  OperationalStatus @default(draft)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id])
+  plan         PlanAssignment?
+  memberships   StaffMembership[]
+  menuVersions  MenuVersion[]
+  servicePoints ServicePoint[]
+  publications  Publication[]
+  feedback      FeedbackMessage[]
+
+  @@index([organizationId])
+}
+
+enum FeedbackStatus {
+  received
+  notified
+  archived
+}
+
+model FeedbackMessage {
+  id             String         @id @default(cuid())
+  venueId        String
+  servicePointId String?
+  rating         Int?
+  body           String
+  contactEmail   String?
+  clientIpHash   String?
+  userAgent      String?
+  status         FeedbackStatus @default(received)
+  createdAt      DateTime       @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, createdAt])
+  @@index([clientIpHash, createdAt])
+}
+
+enum ServicePointKind {
+  table
+  counter
+  room
+}
+
+model ServicePoint {
+  id        String          @id @default(cuid())
+  venueId   String
+  kind      ServicePointKind
+  label     String
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, active])
+}
+
+model Publication {
+  id              String   @id @default(cuid())
+  venueId         String
+  slug            String
+  menuVersionId   String
+  revision        Int
+  manifestPath    String
+  snapshotPath    String
+  contentChecksum String
+  createdAt       DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, createdAt])
+  @@index([slug])
+}
+
+model PlanAssignment {
+  id            String   @id @default(cuid())
+  venueId       String   @unique
+  plan          PlanId
+  effectiveFrom DateTime @default(now())
+  effectiveUntil DateTime?
+  revision      Int      @default(1)
+  reason        String?
+  createdAt     DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id])
+}
+
+model StaffUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships StaffMembership[]
+  sessions    Session[]
+}
+
+model StaffMembership {
+  id             String    @id @default(cuid())
+  staffUserId    String
+  organizationId String
+  venueId        String?
+  role           StaffRole
+  createdAt      DateTime  @default(now())
+
+  staffUser    StaffUser    @relation(fields: [staffUserId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+  venue        Venue?       @relation(fields: [venueId], references: [id])
+
+  @@unique([staffUserId, organizationId, venueId, role])
+  @@index([venueId])
+  @@index([organizationId])
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  staffUserId String
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  staffUser StaffUser @relation(fields: [staffUserId], references: [id])
+
+  @@index([staffUserId])
+}
+
+model StaffInvite {
+  id             String    @id @default(cuid())
+  email          String
+  tokenHash      String    @unique
+  organizationId String
+  venueId        String?
+  role           StaffRole
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([email])
+  @@index([organizationId])
+}
+
+enum MenuVersionStatus {
+  draft
+  published
+  archived
+}
+
+model MenuVersion {
+  id          String            @id @default(cuid())
+  venueId     String
+  status      MenuVersionStatus @default(draft)
+  revision    Int               @default(1)
+  venueName   String
+  currency    String            @default("TRY")
+  sourceJson  Json
+  createdAt   DateTime          @default(now())
+  publishedAt DateTime?
+
+  venue Venue        @relation(fields: [venueId], references: [id])
+  items MenuItemRow[]
+
+  @@index([venueId, status])
+  @@unique([venueId, revision])
+}
+
+model MenuItemRow {
+  id            String  @id @default(cuid())
+  menuVersionId String
+  category      String
+  subcategory   String?
+  name          String
+  description   String  @default("")
+  priceMinor    Int?
+  available     Boolean @default(true)
+  sortOrder     Int     @default(0)
+
+  menuVersion MenuVersion @relation(fields: [menuVersionId], references: [id], onDelete: Cascade)
+
+  @@index([menuVersionId])
+}

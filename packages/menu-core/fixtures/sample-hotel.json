@@ -1,0 +1,25 @@
+{
+  "schema": "tellboss-menu/v1",
+  "exportedAt": "2026-12-06T12:00:00.000Z",
+  "venueName": "Demo Hotel Restoran",
+  "currency": "TRY",
+  "source": { "fileName": "hotel-menu.pdf", "method": "manual" },
+  "categories": [
+    {
+      "name": "Ana yemek",
+      "sections": [
+        {
+          "name": "Et",
+          "items": [
+            {
+              "name": "Izgara köfte",
+              "price": 380,
+              "description": "Pilav ile",
+              "available": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

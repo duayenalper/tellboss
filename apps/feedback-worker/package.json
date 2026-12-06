@@ -1,0 +1,10 @@
+{
+  "name": "@tellboss/feedback-worker",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Drains FeedbackMessage received → Resend/console → notified",
+  "scripts": {
+    "start": "pnpm --filter @tellboss/api feedback:drain",
+    "drain": "pnpm --filter @tellboss/api feedback:drain"
+  }
+}

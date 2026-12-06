@@ -1,0 +1,16 @@
+{
+  "schema": "tellboss-snapshot-manifest/v1",
+  "slug": "demo",
+  "currentRevision": 1,
+  "menuPath": "/snapshots/demo/r1/menu.json",
+  "contentChecksum": "demo-fixture",
+  "publishedAt": "2026-12-06T16:00:00.000Z",
+  "history": [
+    {
+      "revision": 1,
+      "menuPath": "/snapshots/demo/r1/menu.json",
+      "contentChecksum": "demo-fixture",
+      "publishedAt": "2026-12-06T16:00:00.000Z"
+    }
+  ]
+}

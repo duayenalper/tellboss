@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "outDir": "dist",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@tellboss/domain": ["../../packages/domain/src/index.ts"],
+      "@tellboss/menu-core": ["../../packages/menu-core/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

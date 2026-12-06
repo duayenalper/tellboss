@@ -1,0 +1,26 @@
+{
+  "name": "@tellboss/guest",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Guest PWA — salt okunur menü /m/:slug",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "~5.7.2",
+    "vite": "^8.0.0",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}

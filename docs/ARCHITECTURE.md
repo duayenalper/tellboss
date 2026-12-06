@@ -1,7 +1,9 @@
 # TellBoss — Kapsam, mimari ve teknoloji
 
-**Tam anlatım (AI/insan kanon metin):** [`TELLBOSS.md`](TELLBOSS.md) — ürün, kademeler, mimari, karar gerekçeleri, öneri oyun kitabı.  
-Bu dosya teknik özet ve stack kilididir. Çelişkide `TELLBOSS.md` + `web/src/data/site.ts` esas alınır.
+**Tam anlatım:** [`TELLBOSS.md`](TELLBOSS.md)  
+**Bağlayıcı master plan:** [`architecture/MASTER-PLAN.md`](architecture/MASTER-PLAN.md)  
+**Geliştirme hafızası:** [`dev/STATE.md`](dev/STATE.md) · komut: `sıradaki adıma geç` → [`dev/advance.md`](dev/advance.md)  
+Bu dosya teknik özet. Çelişkide TELLBOSS + MASTER-PLAN + `site.ts` esas.
 
 ---
 
