@@ -893,6 +893,59 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.demo-ticket-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.demo-ticket {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.demo-ticket strong {
+  font-family: var(--tb-font-body);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.demo-ticket span {
+  color: rgba(244, 246, 250, 0.55);
+  font-size: 0.8rem;
+}
+
+.check-list {
+  margin: 1rem 0 0;
+  padding-left: 1.15rem;
+  color: var(--tb-ink-soft);
+  line-height: 1.7;
+}
+
+.prose-block + .prose-block {
+  margin-top: 1.75rem;
+}
+
+.prose h2 {
+  margin: 0 0 0.65rem;
+  font-family: var(--tb-font-display);
+  letter-spacing: -0.03em;
+}
+
+.auth__note {
+  margin-top: 1rem;
+  color: var(--tb-ink-mute);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.auth__note a {
+  color: var(--tb-signal);
+  font-weight: 650;
+}
+
 .stats {
   display: grid;
   gap: 0.85rem;

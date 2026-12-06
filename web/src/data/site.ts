@@ -149,6 +149,15 @@ export const blogPosts = [
 
 export const changelog = [
   {
+    date: '2026-03-06',
+    title: 'İçerik ve sayfa derinliği',
+    items: [
+      'Blog yazıları ve yasal metinler tamamlandı',
+      'Demo, çözüm ve hakkında sayfaları güçlendirildi',
+      'Auth ve iletişim kopyaları netleştirildi',
+    ],
+  },
+  {
     date: '2026-03-01',
     title: 'Marka sitesi ve çok sayfalı yapı',
     items: ['Pazarlama sitesi yenilendi', 'Çözüm ve yasal sayfalar eklendi', 'Fiyat karşılaştırma tablosu'],

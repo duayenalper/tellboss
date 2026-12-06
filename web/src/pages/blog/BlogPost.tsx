@@ -1,13 +1,16 @@
 import { Link, useParams } from 'react-router-dom'
 import { FinalCta } from '../../components/FinalCta'
 import { Reveal } from '../../components/Reveal'
+import { Seo } from '../../components/Seo'
 import { blogPosts } from '../../data/site'
+import { blogBodies } from '../../data/content'
 
 export function BlogPost() {
   const { slug } = useParams()
   const post = blogPosts.find((p) => p.slug === slug)
+  const body = slug ? blogBodies[slug] : undefined
 
-  if (!post) {
+  if (!post || !body) {
     return (
       <section className="section">
         <div className="container">
@@ -20,6 +23,7 @@ export function BlogPost() {
 
   return (
     <>
+      <Seo title={post.title} />
       <section className="page-hero">
         <div className="container narrow">
           <Reveal>
@@ -33,14 +37,16 @@ export function BlogPost() {
       <section className="section">
         <div className="container prose">
           <Reveal>
-            <p>
-              Bu yazı TellBoss bakış açısını özetler: talep tek kayıtta yaşamalı, doğru ekibe gitmeli ve cevap geri
-              dönmelidir. Dağınık kanallar hız yanılsaması yaratır; görünür operasyon güven üretir.
-            </p>
-            <p>
-              Pilot kurulumda önce departmanları ve örnek talepleri netleştirin. Sonra kanal otomasyonunu ekleyin.
-              Sıra böyle tutulursa karmaşa azalır.
-            </p>
+            {body.map((block) => (
+              <div key={block.headings[0]} className="prose-block">
+                {block.headings.map((h) => (
+                  <h2 key={h}>{h}</h2>
+                ))}
+                {block.paragraphs.map((p) => (
+                  <p key={p.slice(0, 32)}>{p}</p>
+                ))}
+              </div>
+            ))}
             <p>
               <Link to="/blog">← Tüm yazılar</Link>
             </p>

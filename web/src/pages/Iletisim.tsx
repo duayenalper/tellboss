@@ -2,14 +2,25 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
+import { Seo } from '../components/Seo'
 
 const topics = [
-  { id: 'satis', title: 'Satış görüşmesi', text: 'Pilot ve paketler için konuşalım.', mail: 'hello@tellboss.app?subject=Satis' },
-  { id: 'destek', title: 'Kurulum desteği', text: 'Mevcut pilot kurulumunda yardım.', mail: 'hello@tellboss.app?subject=Destek' },
+  {
+    id: 'satis',
+    title: 'Satış görüşmesi',
+    text: 'Pilot paketleri, otel yapınız ve sonraki Operasyon planı için konuşalım. Kısa bir keşif yeter.',
+    mail: 'hello@tellboss.app?subject=Satis',
+  },
+  {
+    id: 'destek',
+    title: 'Kurulum desteği',
+    text: 'Departmanlar, roller veya ilk talep setinde takıldığınız noktayı birlikte çözelim.',
+    mail: 'hello@tellboss.app?subject=Destek',
+  },
   {
     id: 'panel-demo',
     title: 'Panel demo talebi',
-    text: 'Ürünü ekranda birlikte gezelim.',
+    text: 'Ürünü ekranda birlikte gezelim: talep açma, yönlendirme ve durum takibi.',
     mail: 'hello@tellboss.app?subject=Panel%20Demo',
   },
 ]
@@ -21,10 +32,11 @@ export function Iletisim() {
 
   return (
     <>
+      <Seo title="İletişim" />
       <PageHero
         eyebrow="İletişim"
         title="Nasıl yardımcı olabiliriz?"
-        text="Satış, destek veya panel demosu. Konuyu seçin, mail ile devam edin."
+        text="Satış, kurulum desteği veya panel demosu. Konuyu seçin; mail ile devam ederiz. hello@tellboss.app adresine doğrudan da yazabilirsiniz."
       />
 
       <section className="section">
@@ -42,6 +54,9 @@ export function Iletisim() {
             </Reveal>
           ))}
         </div>
+        <p className="center-note">
+          Yanıt süremiz genelde bir iş günü içindedir. Acil kurulum için mail konusuna “acil” yazmanız yeterli.
+        </p>
       </section>
     </>
   )

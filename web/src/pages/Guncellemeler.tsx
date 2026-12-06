@@ -1,15 +1,17 @@
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
+import { Seo } from '../components/Seo'
 import { changelog } from '../data/site'
 
 export function Guncellemeler() {
   return (
     <>
+      <Seo title="Güncellemeler" />
       <PageHero
         eyebrow="Güncellemeler"
         title="Ne değişti, ne geldi"
-        text="Ürün ve site geliştirmelerinin kısa kaydı."
+        text="Ürün ve marka sitesi geliştirmelerinin kısa kaydı. Büyük başlıklar burada; detaylar blog ve özellikler sayfalarında."
         primaryTo="/demo"
         primaryLabel="Demo"
       />
@@ -28,7 +30,7 @@ export function Guncellemeler() {
           ))}
         </div>
       </section>
-      <FinalCta />
+      <FinalCta title="Güncel ürünü deneyin" text="Pilot ücretsizdir. İlk talepleri birlikte açarız." />
     </>
   )
 }

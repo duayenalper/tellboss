@@ -2,15 +2,17 @@ import { Link } from 'react-router-dom'
 import { PageHero } from '../components/PageHero'
 import { FinalCta } from '../components/FinalCta'
 import { Reveal } from '../components/Reveal'
+import { Seo } from '../components/Seo'
 import { blogPosts } from '../data/site'
 
 export function Blog() {
   return (
     <>
+      <Seo title="Blog" />
       <PageHero
         eyebrow="Blog"
         title="Operasyon notları"
-        text="Talep yönetimi, front office ve kurulum üzerine kısa yazılar."
+        text="Talep yönetimi, front office ve kurulum üzerine pratik yazılar. Kısa tutuyoruz; her yazı bir soruna odaklanır."
       />
       <section className="section">
         <div className="container card-grid">
@@ -26,7 +28,7 @@ export function Blog() {
           ))}
         </div>
       </section>
-      <FinalCta />
+      <FinalCta title="Yazıdaki fikri pilotta deneyin" text="Kart gerekmez. Departmanlarınızı ekleyip ilk talepleri açın." />
     </>
   )
 }
