@@ -140,6 +140,30 @@ export async function fetchVenueCapabilities(slug: string): Promise<{
   return (await res.json()) as { features: string[] }
 }
 
+export type VenueProfile = {
+  slug: string
+  name: string
+  locale: string
+  i18n: boolean
+  branding: { tagline: string | null; accent: string | null; logoUrl: string | null } | null
+  season: { name: string } | null
+  tableLabel: string | null
+  features: string[]
+}
+
+export async function fetchVenueProfile(
+  slug: string,
+  servicePointId?: string | null,
+): Promise<VenueProfile | null> {
+  const qs = servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''
+  const res = await fetch(
+    `${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/profile${qs}`,
+    { cache: 'no-cache' },
+  )
+  if (!res.ok) return null
+  return (await res.json()) as VenueProfile
+}
+
 export async function submitTableCall(
   slug: string,
   payload: { servicePointId: string; kind: 'call_waiter' | 'bill_request' },

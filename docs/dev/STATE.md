@@ -2,21 +2,21 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P12` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P13` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/hotel-requests-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P11` GEÇ · P12 dilim 1–3 |
-| **Sonraki paket** | `P13` |
+| **Önceki tamamlanan** | `P12` GEÇ (R4-PREMIUM kod) |
+| **Sonraki paket** | `P14` |
 
 ## Şimdi ne yapılıyor?
 
-P12 dilim 4: premium cafe pilot seed/smoke + runbook.
+P12 kod kapısı kapandı. P13 B2B abonelik hazır.
 
 ## Sıradaki somut adım
 
-1. CI yeşil → P12 dilim 4 kapısı (R4-PREMIUM kod)
-2. P12 dilim 5: season / labels / branding / i18n **veya** P12 GEÇ → P13
+1. CI yeşil → P12 dilim 5 teyidi
+2. P13 dilim 1: operatör plan atama / abonelik kaydı
 
 ## Kısa komut
 

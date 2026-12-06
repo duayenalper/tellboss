@@ -205,3 +205,64 @@ export function upsertDeal(
     body: JSON.stringify(payload),
   })
 }
+
+export function fetchBranding(venueId: string) {
+  return api<{
+    name: string
+    brandTagline: string | null
+    brandAccent: string | null
+    brandLogoUrl: string | null
+    locale: string
+  }>(`/v1/venues/${encodeURIComponent(venueId)}/branding`)
+}
+
+export function updateBranding(
+  venueId: string,
+  payload: {
+    brandTagline?: string | null
+    brandAccent?: string | null
+    brandLogoUrl?: string | null
+    locale?: string
+  },
+) {
+  return api(`/v1/venues/${encodeURIComponent(venueId)}/branding`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchSeason(venueId: string) {
+  return api<{ season: { id: string; name: string; active: boolean } | null }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/season`,
+  )
+}
+
+export function upsertSeason(venueId: string, payload: { name: string; active?: boolean }) {
+  return api(`/v1/venues/${encodeURIComponent(venueId)}/season`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export type TableLabelItem = {
+  id: string
+  kind: string
+  label: string
+  guestLabel: string | null
+}
+
+export function fetchTableLabels(venueId: string) {
+  return api<{ items: TableLabelItem[] }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/table-labels`,
+  )
+}
+
+export function patchTableLabel(venueId: string, servicePointId: string, guestLabel: string | null) {
+  return api(
+    `/v1/venues/${encodeURIComponent(venueId)}/table-labels/${encodeURIComponent(servicePointId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ guestLabel }),
+    },
+  )
+}

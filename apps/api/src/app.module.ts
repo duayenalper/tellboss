@@ -6,6 +6,7 @@ import { FeedbackModule } from './feedback/feedback.module'
 import { HealthController } from './health/health.controller'
 import { IdentityModule } from './identity/identity.module'
 import { OrdersModule } from './orders/orders.module'
+import { PremiumModule } from './premium/premium.module'
 import { PrismaModule } from './prisma/prisma.module'
 import { PublishingModule } from './publishing/publishing.module'
 import { RequestsModule } from './requests/requests.module'
@@ -23,6 +24,7 @@ import { VenuesModule } from './venues/venues.module'
     OrdersModule,
     RequestsModule,
     DealsModule,
+    PremiumModule,
   ],
   controllers: [HealthController],
 })

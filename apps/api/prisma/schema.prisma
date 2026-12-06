@@ -54,6 +54,10 @@ model Venue {
   locale             String            @default("tr-TR")
   currency           String            @default("TRY")
   operationalStatus  OperationalStatus @default(draft)
+  /** Premium full_branding */
+  brandTagline       String?
+  brandAccent        String?
+  brandLogoUrl       String?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 
@@ -67,8 +71,21 @@ model Venue {
   orders        VenueOrder[]
   requests      VenueRequest[]
   deal          VenueDeal?
+  season        VenueSeason?
 
   @@index([organizationId])
+}
+
+/** Premium cafe — aktif sezon / ikinci menü etiketi. */
+model VenueSeason {
+  id        String   @id @default(cuid())
+  venueId   String   @unique
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
 }
 
 /** Premium cafe — tek günün fırsatı (vitrin). */
@@ -117,13 +134,15 @@ enum ServicePointKind {
 }
 
 model ServicePoint {
-  id        String          @id @default(cuid())
-  venueId   String
-  kind      ServicePointKind
-  label     String
-  active    Boolean         @default(true)
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  id         String          @id @default(cuid())
+  venueId    String
+  kind       ServicePointKind
+  label      String
+  /** Premium table_labels — misafir yüzünde gösterilen etiket (yoksa label). */
+  guestLabel String?
+  active     Boolean         @default(true)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
 
   venue    Venue          @relation(fields: [venueId], references: [id])
   orders   VenueOrder[]

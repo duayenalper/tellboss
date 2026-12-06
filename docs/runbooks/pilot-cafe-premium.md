@@ -42,5 +42,5 @@ Beklenen: `dealLive`, `soldOutToggle`, `callWaiter`, `billRequest`, `orderingSti
 
 | Konu | Not |
 | --- | --- |
-| Season / labels / branding / i18n | Sonraki P12 dilimleri |
+| Season / labels / branding / i18n | P12 dilim 5 GEÇ — `/branding/:venueId` + guest profile |
 | R4-PREMIUM saha imza | Cafe + hotel premium checklist; kod smoke ayrı |
