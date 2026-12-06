@@ -2,21 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | `P07` |
-| **Durum** | `in_progress` |
+| **Aktif paket** | `P08` |
+| **Durum** | `ready` |
 | **Branch** | `cursor/order-domain-d5c4` |
 | **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | `P06` GEÇ |
-| **Sonraki paket** | `P08` |
+| **Önceki tamamlanan** | `P07` GEÇ |
+| **Sonraki paket** | `P09` |
 
 ## Şimdi ne yapılıyor?
 
-P07 dilim 1: Operator Vite board, SSE+poll, kitchen_board entitlement.
+P07 kapandı (operator board + SSE). Sırada **P08** Cafe saha pilotu (R2-PLUS-CAFE).
 
 ## Sıradaki somut adım
 
-1. CI yeşil → P07 kapısı (SSE yeterli; Socket.IO sonra)
-2. P08 Cafe saha pilotu (R2-PLUS-CAFE)
+1. Pilot runbook + Plus cafe seed/smoke checklist
+2. Uçtan uca smoke (publish → order → board)
+3. R2-PLUS-CAFE notu / P08 kapısı
 
 ## Kısa komut
 
