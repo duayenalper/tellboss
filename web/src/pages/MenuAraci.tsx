@@ -15,7 +15,8 @@ import { buildMenuFile, countImages, newItemId, type MenuItemDraft } from '../li
 type Phase = 'idle' | 'digitizing' | 'ready'
 
 export function MenuAraci() {
-  const inputRef = useRef<HTMLInputElement>(null)
+  const pdfInputRef = useRef<HTMLInputElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
   const itemImageRef = useRef<HTMLInputElement>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   const [venueName, setVenueName] = useState('')
@@ -24,6 +25,7 @@ export function MenuAraci() {
   const [contactPhone, setContactPhone] = useState('')
   const [city, setCity] = useState('')
   const [fileName, setFileName] = useState('')
+  const [sourceKind, setSourceKind] = useState<'pdf' | 'photo' | 'manual'>('manual')
   const [method, setMethod] = useState<'pdf-text' | 'ocr' | 'manual'>('manual')
   const [items, setItems] = useState<MenuItemDraft[]>([])
   const [pageDataUrls, setPageDataUrls] = useState<string[]>([])
@@ -55,13 +57,18 @@ export function MenuAraci() {
     setShareSupported(typeof navigator !== 'undefined' && typeof navigator.share === 'function')
   }, [])
 
-  async function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined, kindHint?: 'pdf' | 'photo') {
     if (!file) return
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+    const kind = kindHint ?? (isPdf ? 'pdf' : 'photo')
     setError('')
     setSealedReady(false)
     setPhase('digitizing')
-    setProgress('Menü dijital hale getiriliyor…')
+    setProgress(
+      kind === 'pdf' ? 'PDF dijital menüye dönüştürülüyor…' : 'Menü fotoğrafı dijital hale getiriliyor…',
+    )
     setFileName(file.name)
+    setSourceKind(kind)
     setAssignItemId(null)
     setCropItemId(null)
     try {
@@ -74,7 +81,7 @@ export function MenuAraci() {
       setPhase('ready')
       setToast(
         result.items.length
-          ? `Dijital menü hazır: ${result.items.length} ürün, ${countImages(result.items)} görsel eşlendi.`
+          ? `Dijital menü hazır: ${result.items.length} ürün. Solda PDF, sağda tıklanabilir menü.`
           : 'Metin bulundu ama ürün ayrılmadı — satırları elle tamamlayın.',
       )
       if (result.items.length === 0) {
@@ -88,7 +95,8 @@ export function MenuAraci() {
       setPhase('idle')
     } finally {
       setProgress('')
-      if (inputRef.current) inputRef.current.value = ''
+      if (pdfInputRef.current) pdfInputRef.current.value = ''
+      if (photoInputRef.current) photoInputRef.current.value = ''
     }
   }
 
@@ -222,9 +230,9 @@ export function MenuAraci() {
       <PageHero
         eyebrow="Standart araç"
         title="PDF’yi dijital menüye çevirin"
-        text="Yükleyin, ürünleri ve görselleri kontrol edin, nasıl göründüğünü burada görün. Sonra menüyü indirip bize mail atın — sisteme biz ekleriz."
+        text="Menü PDF’inizi yükleyin (veya fotoğraf çekin). Dönüşümü yan yana görün: solda PDF, sağda tıklanabilir menü. Sonra indirip bize mail atın."
         primaryTo="#arac"
-        primaryLabel="Menüyü yükle"
+        primaryLabel="PDF yükle"
         secondaryTo="/kayit"
         secondaryLabel="Başvuru"
       />
@@ -240,7 +248,9 @@ export function MenuAraci() {
           <div className="menu-digitize__card">
             <div className="menu-digitize__pulse" aria-hidden="true" />
             <p className="eyebrow">Dijitalleştiriliyor</p>
-            <h2 className="display display-lg">Menü PDF’den dijital hale geliyor</h2>
+            <h2 className="display display-lg">
+              {sourceKind === 'pdf' ? 'PDF dijital menüye dönüşüyor' : 'Menü dijital hale geliyor'}
+            </h2>
             <p className="lede">{progress || 'Ürünler ve görseller ayrılıyor…'}</p>
             <div className="menu-digitize__form">
               <p className="menu-digitize__form-title">Bu sırada başvuru bilgilerinizi doldurun</p>
@@ -336,25 +346,56 @@ export function MenuAraci() {
                 </div>
 
                 <div
-                  className="menu-tool__drop"
+                  className="menu-tool__drop menu-tool__drop--split"
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault()
-                    void onFile(e.dataTransfer.files?.[0])
+                    const f = e.dataTransfer.files?.[0]
+                    if (!f) return
+                    const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+                    void onFile(f, isPdf ? 'pdf' : 'photo')
                   }}
                 >
-                  <input
-                    ref={inputRef}
-                    type="file"
-                    accept="application/pdf,image/jpeg,image/png,image/webp,image/*"
-                    capture="environment"
-                    onChange={(e) => void onFile(e.target.files?.[0])}
-                  />
-                  <p className="menu-tool__drop-title">Menü PDF veya fotoğraf yükleyin</p>
+                  <p className="menu-tool__drop-title">Menü kaynağını seçin</p>
                   <p className="menu-tool__drop-hint">
-                    Yükleyince dijitalleştirme başlar. Bitince menüyü burada görür, indirir, bize mail atarsınız.
+                    PDF dosyası önerilir. Telefonda da dosyalardan PDF seçebilirsiniz — kamera zorunlu değil.
                   </p>
-                  {fileName ? <p className="menu-tool__file">{fileName}</p> : null}
+                  <div className="menu-tool__upload-actions">
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      onClick={() => pdfInputRef.current?.click()}
+                    >
+                      PDF yükle
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--ghost"
+                      onClick={() => photoInputRef.current?.click()}
+                    >
+                      Fotoğraf / kamera
+                    </button>
+                  </div>
+                  <input
+                    ref={pdfInputRef}
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    hidden
+                    onChange={(e) => void onFile(e.target.files?.[0], 'pdf')}
+                  />
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/*"
+                    hidden
+                    onChange={(e) => void onFile(e.target.files?.[0], 'photo')}
+                  />
+                  {fileName ? (
+                    <p className="menu-tool__file">
+                      Seçilen: {fileName}
+                      {sourceKind === 'pdf' ? ' · PDF' : sourceKind === 'photo' ? ' · Fotoğraf' : ''}
+                    </p>
+                  ) : null}
                 </div>
               </>
             ) : null}
@@ -363,6 +404,51 @@ export function MenuAraci() {
           </div>
 
           {phase === 'ready' && (items.length > 0 || pageDataUrls.length > 0) ? (
+            <>
+              {pageDataUrls.length > 0 ? (
+                <div className="menu-transform">
+                  <Reveal className="section-head">
+                    <p className="eyebrow">Dönüşüm</p>
+                    <h2 className="display display-lg">PDF’den dijital menüye</h2>
+                    <p className="lede">
+                      Solda yüklediğiniz kaynak, sağda misafirin göreceği tıklanabilir menü. Ürünleri aşağıda
+                      düzeltebilirsiniz.
+                    </p>
+                  </Reveal>
+                  <div className="menu-transform__grid">
+                    <div className="menu-transform__pane">
+                      <p className="menu-transform__label">
+                        {sourceKind === 'pdf' ? 'Yüklenen PDF' : 'Yüklenen görsel'}
+                      </p>
+                      <div className="menu-transform__page-tabs">
+                        {pageDataUrls.map((_, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            className={i === activePage ? 'is-on' : ''}
+                            onClick={() => setActivePage(i)}
+                          >
+                            Sayfa {i + 1}
+                          </button>
+                        ))}
+                      </div>
+                      <img
+                        className="menu-transform__source"
+                        src={pageDataUrls[activePage]}
+                        alt={`Kaynak sayfa ${activePage + 1}`}
+                      />
+                    </div>
+                    <div className="menu-transform__arrow" aria-hidden="true">
+                      →
+                    </div>
+                    <div className="menu-transform__pane">
+                      <p className="menu-transform__label">Dijital menü (tıklayın)</p>
+                      <MenuGuestPreview venueName={venueName} items={items} />
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
             <div className="menu-tool__workspace">
               <div className="menu-tool__editor">
                 <div className="menu-tool__toolbar">
@@ -578,11 +664,22 @@ export function MenuAraci() {
                 </p>
               </div>
 
-              <aside className="menu-tool__preview-pane">
-                <p className="eyebrow">Menü nasıl görünüyor</p>
-                <MenuGuestPreview venueName={venueName} items={items} />
-              </aside>
+              {pageDataUrls.length === 0 ? (
+                <aside className="menu-tool__preview-pane">
+                  <p className="eyebrow">Menü nasıl görünüyor</p>
+                  <MenuGuestPreview venueName={venueName} items={items} />
+                </aside>
+              ) : (
+                <aside className="menu-tool__preview-pane menu-tool__preview-pane--note">
+                  <p className="eyebrow">Düzenleme</p>
+                  <p className="lede" style={{ margin: 0 }}>
+                    Üstteki karşılaştırma dönüşümü gösterir. Ürün satırlarını burada düzeltin; görsel bağlamak için
+                    küçük karelere veya “Kırp”a basın.
+                  </p>
+                </aside>
+              )}
             </div>
+            </>
           ) : null}
         </div>
       </section>
