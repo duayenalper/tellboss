@@ -9,7 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] })
   app.use(cookieParser())
   app.enableCors({
-    origin: true,
+    origin: env.CORS_ORIGINS,
     credentials: true,
   })
   await app.listen(env.API_PORT)

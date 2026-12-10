@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | M01-B |
-| **Durum** | `ready` (M01-A yerel hazırlık GEÇ; M01-B sırada, staging ve cihaz kabulü açık) |
-| **Branch** | `mobile-m01-foundation` |
+| **Aktif paket** | M01-C |
+| **Durum** | `ready` (M01-A/B yerel GEÇ; M01-C staging hazırlığı sırada, harici ve cihaz kabulü açık) |
+| **Branch** | `mobile-m01b-origins` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | M01-A mobil temel durum ve yerel preflight |
-| **Sonraki somut test** | M01-B — ortam ve tarayıcı bağlantı sözleşmesi |
+| **Önceki tamamlanan** | M01-B ortam ve tarayıcı bağlantı sözleşmesi |
+| **Sonraki somut test** | M01-C — staging hazırlığı ve geri dönüş planı |
 
 ## Şimdi ne yapılıyor?
 
@@ -19,7 +19,7 @@ Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](..
 
 ## Aktif mobil yol haritası
 
-[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A GEÇ; sıradaki M01-B (origin yapılandırması ve HTTPS/same-origin staging sözleşmesi). M01-C harici erişim bekleyebilir; MacBook ilk derleme MAC-01 M03-B sonrasında.
+[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); sıradaki M01-C staging hazırlığı. M01-C harici erişim bekleyebilir; MacBook ilk derleme MAC-01 M03-B sonrasında.
 
 ## Önceki ürün kabulü ve açık saha kapıları
 

@@ -44,6 +44,8 @@
 
 Gerçek hostlar/kimlikler şu an tahsis edilmiş varsayılmaz. Guest için same-origin API tercih edilir; Safari üçüncü taraf cookie bağımlılığına sokulmaz. Mevcut staff/guest cookie HttpOnly, SameSite=Lax; Secure production. Capacitor WebView'de cookie davranışı, native origin ve HTTPS API oturum sözleşmesi ayrı doğrulama gerektirir. Mevcut oturumları JS localStorage veya gömülü secret'a taşımayız. Native oturum taşıma kararı güvenli platform depolama ve sunucu iptal modeliyle M03/M05'te onaylanır. SSE + ~12s poll mevcut; arka plan push yerine geçmez. Native uygulamada plan/ödeme ekranı mağaza politikasına göre ayrı değerlendirilecek.
 
+M01-B ayrıntılı [bağlantı sözleşmesi](CONNECTION-CONTRACT.md) ve [staging API env şablonu](staging-api.env.example).
+
 ## İlerleme kuralı
 
 Her **“sıradaki adıma geç”** komutu yalnızca aktif mobil dilimin bir sonraki işi: `docs/dev/STATE.md` ve ilgili `docs/acceptance/Mxx.md` oku; uygula, gerçek testleri kaydet, açık kapıları belirt, commit/push. Kapı geçmeden sonraki dilim yok; harici erişim bekliyorsa bağımsız yerel işleri tamamla ve harici kabulü bekleyen olarak koru. Gerçek Mac geçişinde kullanıcıya net runbook ve gereken erişim listesi verilir.
