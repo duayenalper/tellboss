@@ -39,14 +39,14 @@ async function main() {
     servicePointId: sp.id,
     idempotencyKey: key,
     note: 'P08 smoke',
-    items: [{ name: 'Smoke Tost', quantity: 1, unitPriceMinor: 12000 }],
+    items: [{ name: 'Espresso', quantity: 1, unitPriceMinor: 8000 }],
   })
 
   const replay = await orders.createPublic({
     slug,
     servicePointId: sp.id,
     idempotencyKey: key,
-    items: [{ name: 'Smoke Tost', quantity: 1, unitPriceMinor: 12000 }],
+    items: [{ name: 'Espresso', quantity: 1, unitPriceMinor: 8000 }],
   })
 
   const board1 = await orders.listBoard(venue.id, venue.organizationId)

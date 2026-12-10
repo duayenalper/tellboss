@@ -1,6 +1,6 @@
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
 
-function newIdempotencyKey() {
+export function newIdempotencyKey() {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID()
   }
@@ -75,13 +75,14 @@ export async function submitRoomServiceOrder(
     note?: string
     items: RoomServiceOrderItem[]
   },
+  idempotencyKey = newIdempotencyKey(),
 ): Promise<{ ok: boolean; replayed: boolean; orderId: string; status: string }> {
   const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/orders`, {
     method: 'POST',
     credentials: 'include',
     headers: {
       'content-type': 'application/json',
-      'idempotency-key': newIdempotencyKey(),
+      'idempotency-key': idempotencyKey,
     },
     body: JSON.stringify({
       servicePointId: payload.servicePointId,

@@ -58,6 +58,15 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
       data: { venueId, kind: 'table', label: 'T1' },
     })
     servicePointId = sp.id
+    await prisma.menuVersion.create({
+      data: {
+        venueId, status: 'published', venueName: 'Order Cafe', sourceJson: {},
+        items: { create: [
+          { category: 'Yiyecek', name: 'Tost', priceMinor: 12000 },
+          { category: 'İçecek', name: 'Kahve', priceMinor: 8000, available: false },
+        ] },
+      },
+    })
 
     const std = await auth.founderBootstrap({
       orgName: 'Std Org',
@@ -137,6 +146,12 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     ).rejects.toBeInstanceOf(ConflictException)
   })
 
+  it('requires a currently available published catalog item and matching price', async () => {
+    const base = { slug, servicePointId, idempotencyKey: 'catalog-validation-test' }
+    await expect(orders.createPublic({ ...base, items: [{ name: 'Tost', quantity: 1, unitPriceMinor: 12000 }] })).resolves.toMatchObject({ replayed: false })
+    await expect(orders.createPublic({ ...base, idempotencyKey: 'catalog-unavailable-test', items: [{ name: 'Kahve', quantity: 1, unitPriceMinor: 8000 }] })).rejects.toThrow('catalog_item_unavailable')
+  })
+
   it('denies ordering on standart plan', async () => {
     await expect(
       orders.createPublic({
@@ -162,6 +177,12 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     })
     const room = await prisma.servicePoint.create({
       data: { venueId: prem.venueId, kind: 'room', label: '1201' },
+    })
+    await prisma.menuVersion.create({
+      data: {
+        venueId: prem.venueId, status: 'published', venueName: 'Prem Hotel', sourceJson: {},
+        items: { create: [{ category: 'İçecek', name: 'Çay', priceMinor: 5000 }] },
+      },
     })
     const lobby = await prisma.servicePoint.create({
       data: { venueId: prem.venueId, kind: 'counter', label: 'Lobby' },

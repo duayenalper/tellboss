@@ -2,22 +2,22 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | post-MVP |
-| **Durum** | `ready` |
-| **Branch** | `cursor/loyalty-points-stub-d5c4` |
-| **Son güncelleme** | 2026-12-06 (Europe/Istanbul) |
-| **Önceki tamamlanan** | puan stub + feedback emit |
-| **Sonraki paket** | saha / prod sertleştirme |
+| **Aktif paket** | G01 |
+| **Durum** | `ready` (G01 yerel kabul GEÇ) |
+| **Branch** | `g01-cafe-order` |
+| **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
+| **Önceki tamamlanan** | G01 Cafe sepet / sipariş |
+| **Sonraki paket** | G02 QR menü ve hizmet navigasyonu |
 
 ## Şimdi ne yapılıyor?
 
-Post-MVP loyalty omurgası kod dilimleri tamam (emit + OTP UI + puan stub + feedback emit).
+G01 yerel ürün kabulü tamam: Cafe misafir siparişi, ortak sepet, yayınlanmış katalog doğrulaması. Bkz. `docs/acceptance/G01.md`.
 
 ## Sıradaki somut adım
 
-1. CI yeşil / PR #12 merge
-2. R1–R5 saha/satış insan onayı
-3. Prod cookie domain / SameSite (guest↔api)
+1. G01 değişikliklerini incele / CI doğrula.
+2. G02: QR menüden otel hizmetlerine paket bazlı yönlendirme.
+3. R1–R5 saha/satış insan onayı ve prod cookie domain / SameSite (guest↔api).
 
 ## Kısa komut
 

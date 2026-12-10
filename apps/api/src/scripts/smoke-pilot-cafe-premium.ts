@@ -85,7 +85,7 @@ async function main() {
     servicePointId: table.id,
     idempotencyKey: orderKey,
     note: 'P12 smoke — premium cafe order',
-    items: [{ name: 'Filtre kahve', quantity: 1, unitPriceMinor: 9000 }],
+    items: [{ name: 'Espresso', quantity: 1, unitPriceMinor: 8000 }],
   })
   const board = await orders.listBoard(venue.id, venue.organizationId)
   const onBoard = board.items.some((o) => o.id === created.order.id)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { OrderCart, useOrderCart } from '../components/OrderCart'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   fetchPublicDeal,
@@ -14,7 +15,12 @@ import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } fr
 export function MenuPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
-  const servicePointId = params.get('sp')
+  const sp = params.get('sp')
+  return <MenuContent key={JSON.stringify([slug, sp])} slug={slug} servicePointId={sp} />
+}
+
+function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
+  const cart = useOrderCart(slug, servicePointId)
   const [menu, setMenu] = useState<MenuFile | null>(null)
   const [manifest, setManifest] = useState<SnapshotManifest | null>(null)
   const [deal, setDeal] = useState<PublicDeal | null>(null)
@@ -118,6 +124,7 @@ export function MenuPage() {
 
   const cats = menu.categories.map((c) => c.name)
   const features = profile?.features ?? []
+  const canOrder = features.includes('ordering')
   const canCallWaiter = features.includes('call_waiter')
   const canBill = features.includes('bill_request')
   const canLoyalty = features.includes('loyalty')
@@ -196,6 +203,7 @@ export function MenuPage() {
         </div>
       ) : null}
 
+      {canOrder && !servicePointId && <p className="guest-form__error">Sipariş için masa veya kasa QR’sini açın.</p>}
       {cats.length > 1 ? (
         <nav className="guest__rail" aria-label="Kategoriler">
           {cats.map((cat) => (
@@ -245,6 +253,7 @@ export function MenuPage() {
                       {item.available === false ? (
                         <p className="guest__badge">Tükendi</p>
                       ) : null}
+                      {canOrder && servicePointId && item.available !== false && item.price != null && !cart.done && <button type="button" className="guest-cart__add" disabled={cart.busy} onClick={() => cart.add(item.name, item.price)}>Sepete ekle</button>}
                     </li>
                   ))}
                 </ul>
@@ -254,6 +263,7 @@ export function MenuPage() {
         ))}
       </div>
 
+      {canOrder && servicePointId && <OrderCart cart={cart} servicePointId={servicePointId} />}
       <footer className="guest__footer">
         <Link
           className="guest__link"

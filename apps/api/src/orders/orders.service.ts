@@ -84,6 +84,10 @@ export class OrdersService {
       throw new BadRequestException('room_service_requires_room')
     }
 
+    if (canOrder && sp.kind !== 'table' && sp.kind !== 'counter') {
+      throw new BadRequestException('table_order_requires_table')
+    }
+
     const existing = await this.prisma.venueOrder.findUnique({
       where: {
         venueId_idempotencyKey: { venueId: venue.id, idempotencyKey: key },
@@ -91,6 +95,23 @@ export class OrdersService {
       include: { items: { orderBy: { sortOrder: 'asc' } } },
     })
     if (existing) return { order: existing, replayed: true }
+
+    // Published catalog is authoritative. A replay of an already accepted order
+    // remains valid even if the menu has changed since its original submission.
+    const published = await this.prisma.menuVersion.findFirst({
+      where: { venueId: venue.id, status: 'published' },
+      orderBy: { revision: 'desc' },
+      include: { items: true },
+    })
+    if (!published) throw new BadRequestException('published_menu_not_found')
+    const validated = input.items.map(item => {
+      const named = published.items.filter(row => row.name === item.name.trim())
+      if (!named.length) throw new BadRequestException('catalog_item_not_found')
+      const priced = named.filter(row => row.priceMinor === item.unitPriceMinor)
+      if (!priced.length) throw new BadRequestException('catalog_price_changed')
+      if (priced.some(row => !row.available)) throw new BadRequestException('catalog_item_unavailable')
+      return { name: priced[0]!.name, quantity: item.quantity, unitPriceMinor: priced[0]!.priceMinor! }
+    })
 
     const guestAccountId = await this.loyalty.resolveGuestAccountId(
       venue.id,
@@ -108,7 +129,7 @@ export class OrdersService {
           status: 'RECEIVED',
           version: 1,
           items: {
-            create: input.items.map((item, sortOrder) => ({
+            create: validated.map((item, sortOrder) => ({
               name: item.name.trim(),
               quantity: item.quantity,
               unitPriceMinor: item.unitPriceMinor,
