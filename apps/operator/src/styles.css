@@ -488,3 +488,8 @@ a.op-ghost {
 .op-feedback-pagination span { color: var(--muted); }
 .op-feedback-empty { padding: 2rem 0; }
 @media (max-width: 600px) { .op-feedback-stats { grid-template-columns: 1fr; } .op-feedback-head { align-items: flex-start; flex-direction: column; } }
+
+.op-brand-preview { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-left: 5px solid; border-radius: .5rem; background: #12263d; color: #f4efe6; }
+.op-brand-preview img { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: white; }
+.op-brand-preview h2, .op-brand-preview p { margin: .25rem 0; overflow-wrap: anywhere; }
+.op-brand-preview small { color: #c4cbd4; }

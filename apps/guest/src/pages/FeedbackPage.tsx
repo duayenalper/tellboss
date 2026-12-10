@@ -1,3 +1,4 @@
+import { GuestBrand } from '../components/GuestBranding'
 import { useVenueCapabilities } from '../lib/guestNavigation'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
@@ -37,13 +38,7 @@ export function FeedbackPage() {
       setDone(true)
     } catch (err) {
       const code = err instanceof Error ? err.message : 'submit_failed'
-      setError(
-        code === 'rate_limited'
-          ? l('Çok fazla deneme. Biraz sonra tekrar deneyin.', 'Too many attempts. Please try again later.')
-          : code === 'venue_not_found'
-            ? l('Bu mekan için geri bildirim kapalı.', 'Feedback is unavailable for this venue.')
-            : l('Gönderilemedi. Lütfen tekrar deneyin.', 'Could not send. Please try again.'),
-      )
+      setError(code)
     } finally {
       setBusy(false)
     }
@@ -52,7 +47,7 @@ export function FeedbackPage() {
   if (done) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand />
         <h1>{l('Teşekkürler', 'Thank you')}</h1>
         <p className="guest__hint">{l('Mesajınız iletildi.', 'Your message was sent.')}</p>
         <p className="guest__hint">
@@ -68,7 +63,7 @@ export function FeedbackPage() {
     <main className="guest">
       <header className="guest__hero">
         {language.enabled && <LanguageSwitch {...language} />}
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand />
         <h1 className="guest__venue">{l('Geri bildirim', 'Feedback')}</h1>
         <p className="guest__sub">{l('Deneyiminizi kısaca yazın — isteğe bağlı puan.', 'Tell us about your experience — rating optional.')}</p>
       </header>
@@ -110,7 +105,7 @@ export function FeedbackPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="yanit@ornek.com"
+            placeholder={l('yanit@ornek.com', 'reply@example.com')}
             autoComplete="email"
           />
         </label>
@@ -126,7 +121,7 @@ export function FeedbackPage() {
           />
         </label>
 
-        {error ? <p className="guest-form__error">{error}</p> : null}
+        {error ? <p className="guest-form__error">{error === 'rate_limited' ? l('Çok fazla deneme. Biraz sonra tekrar deneyin.', 'Too many attempts. Please try again later.') : error === 'venue_not_found' || error === 'feature_not_entitled' ? l('Bu mekan için geri bildirim kapalı.', 'Feedback is unavailable for this venue.') : l('Gönderilemedi. Lütfen tekrar deneyin.', 'Could not send. Please try again.')}</p> : null}
 
         <button className="guest-form__submit" type="submit" disabled={busy}>
           {busy ? l('Gönderiliyor…', 'Sending…') : l('Gönder', 'Send')}

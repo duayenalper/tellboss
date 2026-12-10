@@ -1,3 +1,4 @@
+import { GuestBrand } from '../components/GuestBranding'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
@@ -40,13 +41,13 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
     }
   }, [slug])
 
-  if (loading) return <main className="guest guest--empty"><p className="guest__hint">Yükleniyor…</p></main>
-  if (!features.includes('room_service')) return <main className="guest guest--empty"><h1>Oda servisi kapalı</h1><p className="guest__hint">{caps ? 'Bu planda oda servisi açık değil.' : 'Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.'}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} lang={lang} /></main>
+  if (loading) return <main className="guest guest--empty"><p className="guest__hint">{l('Yükleniyor…', 'Loading…')}</p></main>
+  if (!features.includes('room_service')) return <main className="guest guest--empty"><h1>{l('Oda servisi kapalı', 'Room service unavailable')}</h1><p className="guest__hint">{caps ? l('Bu planda oda servisi açık değil.', 'Room service is not available on this plan.') : l('Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.', 'Could not load services. Check your connection.')}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} lang={lang} /></main>
 
   if (loadError) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand />
         <h1>{l('Menü bulunamadı', 'Menu not found')}</h1>
         <p className="guest__hint">{l('Oda servisi için yayınlanmış menü gerekir.', 'A published menu is required for room service.')}</p>
       </main>
@@ -56,8 +57,8 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
   if (!menu) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <p className="guest__hint">Menü yükleniyor…</p>
+        <GuestBrand />
+        <p className="guest__hint">{l('Menü yükleniyor…', 'Loading menu…')}</p>
       </main>
     )
   }
@@ -66,7 +67,7 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
     <main className="guest">
       <header className="guest__hero">
         {language.enabled && <LanguageSwitch {...language} />}
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand />
         <h1 className="guest__venue">{l('Oda servisi', 'Room service')}</h1>
         <p className="guest__sub">{menu.venueName} · {l('hesapsız sipariş', 'Order without an account')}</p>
       </header>
@@ -91,7 +92,7 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
                           <span className="guest__name">{localized(lang, item.name, item.nameEn)}</span>
                           <span className="guest__price">{formatTry(item.price)}</span>
                         </div>
-                        {(item.description || item.descriptionEn) ? (
+                        {localized(lang, item.description ?? '', item.descriptionEn) ? (
                           <p className="guest__desc">{localized(lang, item.description ?? '', item.descriptionEn)}</p>
                         ) : null}
                         {off ? (

@@ -14,8 +14,11 @@ import {
 export function BrandingPage() {
   const { venueId = '' } = useParams()
   const navigate = useNavigate()
+  const [venueName, setVenueName] = useState('')
+  const [features, setFeatures] = useState<string[]>([])
+  const [logoFailed, setLogoFailed] = useState(false)
   const [tagline, setTagline] = useState('')
-  const [accent, setAccent] = useState('#e8d5b5')
+  const [accent, setAccent] = useState('')
   const [logoUrl, setLogoUrl] = useState('')
   const [locale, setLocale] = useState('tr-TR')
   const [seasonName, setSeasonName] = useState('')
@@ -27,19 +30,21 @@ export function BrandingPage() {
 
   const refresh = useCallback(async () => {
     try {
-      const [brand, season, labels] = await Promise.all([
-        fetchBranding(venueId),
-        fetchSeason(venueId).catch(() => ({ season: null })),
-        fetchTableLabels(venueId).catch(() => ({ items: [] as TableLabelItem[] })),
+      const brand = await fetchBranding(venueId)
+      setVenueName(brand.name)
+      setFeatures(brand.features)
+      const [season, labels] = await Promise.all([
+        brand.features.includes('season_menu') ? fetchSeason(venueId) : Promise.resolve({ season: null }),
+        brand.features.includes('table_labels') ? fetchTableLabels(venueId) : Promise.resolve({ items: [] as TableLabelItem[] }),
       ])
       setTagline(brand.brandTagline ?? '')
-      setAccent(brand.brandAccent ?? '#e8d5b5')
+      setAccent(brand.brandAccent ?? '')
       setLogoUrl(brand.brandLogoUrl ?? '')
       setLocale(brand.locale || 'tr-TR')
       if (season.season) {
         setSeasonName(season.season.name)
         setSeasonActive(season.season.active)
-      }
+      } else { setSeasonName(''); setSeasonActive(true) }
       setTables(labels.items)
       setError(null)
     } catch (err) {
@@ -49,7 +54,7 @@ export function BrandingPage() {
         return
       }
       if (msg.includes('403') || msg.includes('feature_not_entitled')) {
-        setError('Marka / sezon / etiket Premium Cafe planında açılır.')
+        setError('Marka ayarları Premium Cafe ve Premium Hotel planlarında açılır.')
         return
       }
       setError('Yüklenemedi')
@@ -68,17 +73,18 @@ export function BrandingPage() {
     try {
       await updateBranding(venueId, {
         brandTagline: tagline,
-        brandAccent: accent,
+        brandAccent: accent || null,
         brandLogoUrl: logoUrl || null,
         locale,
       })
-      if (seasonName.trim().length >= 2) {
+      if (features.includes('season_menu') && seasonName.trim().length >= 2) {
         await upsertSeason(venueId, { name: seasonName, active: seasonActive })
       }
       setOk(true)
       await refresh()
-    } catch {
-      setError('Kaydedilemedi')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ''
+      setError(message.includes('invalid_logo_url') ? 'Logo adresi geçerli, kimlik bilgisi içermeyen bir HTTPS adresi olmalı.' : 'Kaydedilemedi')
     } finally {
       setBusy(false)
     }
@@ -86,12 +92,19 @@ export function BrandingPage() {
 
   async function onSaveLabel(item: TableLabelItem, guestLabel: string) {
     try {
+      if (guestLabel.trim() === (item.guestLabel ?? '')) return
       await patchTableLabel(venueId, item.id, guestLabel || null)
-      await refresh()
+      setTables(previous => previous.map(t => t.id === item.id ? { ...t, guestLabel: guestLabel.trim() || null } : t))
     } catch {
       setError('Etiket kaydedilemedi')
     }
   }
+
+  let previewLogo: string | undefined
+  try {
+    const url = new URL(logoUrl)
+    if (url.protocol === 'https:' && !url.username && !url.password) previewLogo = url.href
+  } catch { /* Optional URL may still be incomplete while typing. */ }
 
   return (
     <main className="op">
@@ -99,7 +112,7 @@ export function BrandingPage() {
         <div>
           <p className="op-brand">TellBoss</p>
           <h1>Marka & sezon</h1>
-          <p className="op-top__meta">Premium cafe vitrin</p>
+          <p className="op-top__meta">Premium işletme vitrini</p>
         </div>
         <div className="op-top__meta">
           <Link className="op-ghost" to="/home">
@@ -118,7 +131,11 @@ export function BrandingPage() {
       {error ? <p className="op-error">{error}</p> : null}
       {ok ? <p className="op-sub">Kaydedildi.</p> : null}
 
-      <form className="op-deal" onSubmit={onSaveBrand}>
+      {venueName && <form className="op-deal" onSubmit={onSaveBrand}>
+        <section className="op-brand-preview" style={{ borderLeftColor: /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#e8d5b5' }} aria-label="Marka önizlemesi">
+          {previewLogo && !logoFailed && <img src={previewLogo} alt="" referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} />}
+          <div><small>Misafir önizlemesi · TellBoss</small><h2>{venueName}</h2>{tagline && <p>{tagline}</p>}</div>
+        </section>
         <label>
           <span>Slogan</span>
           <input
@@ -130,13 +147,16 @@ export function BrandingPage() {
         </label>
         <label>
           <span>Vurgu rengi</span>
-          <input value={accent} onChange={(e) => setAccent(e.target.value)} placeholder="#e8d5b5" />
+          <input type="color" value={accent || '#e8d5b5'} onChange={(e) => setAccent(e.target.value)} />
         </label>
+        <button className="op-ghost" type="button" onClick={() => setAccent('')}>Varsayılan rengi kullan</button>
         <label>
           <span>Logo URL (opsiyonel)</span>
           <input
+            type="url"
+            maxLength={2048}
             value={logoUrl}
-            onChange={(e) => setLogoUrl(e.target.value)}
+            onChange={(e) => { setLogoUrl(e.target.value); setLogoFailed(false) }}
             placeholder="https://…"
           />
         </label>
@@ -147,6 +167,7 @@ export function BrandingPage() {
             <option value="en-US">English</option>
           </select>
         </label>
+        {features.includes('season_menu') && <>
         <label>
           <span>Sezon menü adı</span>
           <input
@@ -164,11 +185,13 @@ export function BrandingPage() {
           />
           <span>Sezon aktif</span>
         </label>
+        </>}
         <button type="submit" disabled={busy}>
-          {busy ? 'Kaydediliyor…' : 'Marka / sezon kaydet'}
+          {busy ? 'Kaydediliyor…' : 'Kaydet'}
         </button>
-      </form>
+      </form>}
 
+      {features.includes('table_labels') && <>
       <h2 className="op-sub">Masa etiketleri</h2>
       <ul className="op-soldout">
         {tables.map((t) => (
@@ -181,11 +204,12 @@ export function BrandingPage() {
               className="op-inline-input"
               defaultValue={t.guestLabel ?? ''}
               placeholder="Misafir etiketi"
+              maxLength={40}
               onBlur={(e) => void onSaveLabel(t, e.target.value)}
             />
           </li>
         ))}
-      </ul>
+      </ul></>}
     </main>
   )
 }

@@ -64,6 +64,7 @@ export class PremiumService {
     const venue = await this.assertFeature(venueId, organizationId, 'full_branding')
     return {
       name: venue.name,
+      features: [...this.entitlements.forVenue(venue.plan!.plan, venue.vertical)].sort(),
       brandTagline: venue.brandTagline,
       brandAccent: venue.brandAccent,
       brandLogoUrl: venue.brandLogoUrl,
@@ -90,12 +91,21 @@ export class PremiumService {
     if (locale && !['tr-TR', 'en-US'].includes(locale)) {
       throw new BadRequestException('invalid_locale')
     }
+    const logo = input.brandLogoUrl?.trim() || null
+    if (logo) {
+      try {
+        const url = new URL(logo)
+        if (url.protocol !== 'https:' || url.username || url.password || logo.length > 2048) throw new Error()
+      } catch { throw new BadRequestException('invalid_logo_url') }
+    }
+    const tagline = input.brandTagline?.trim() || null
+    if (tagline && tagline.length > 120) throw new BadRequestException('invalid_tagline')
     const updated = await this.prisma.venue.update({
       where: { id: venueId },
       data: {
-        brandTagline: input.brandTagline?.trim() || null,
-        brandAccent: accent,
-        brandLogoUrl: input.brandLogoUrl?.trim() || null,
+        ...(input.brandTagline !== undefined ? { brandTagline: tagline } : {}),
+        ...(input.brandAccent !== undefined ? { brandAccent: accent } : {}),
+        ...(input.brandLogoUrl !== undefined ? { brandLogoUrl: logo } : {}),
         ...(locale ? { locale } : {}),
       },
     })

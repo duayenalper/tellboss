@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { langFromLocale, type GuestLang } from './i18n'
 
 export function useGuestLanguage(slug: string, enabled: boolean, locale?: string) {
@@ -8,6 +8,7 @@ export function useGuestLanguage(slug: string, enabled: boolean, locale?: string
   try { saved = localStorage.getItem(key) } catch { /* optional storage */ }
   const language = choice?.slug === slug ? choice.lang : saved === 'tr' || saved === 'en' ? saved : langFromLocale(locale)
   const lang: GuestLang = enabled ? language : 'tr'
+  useEffect(() => { document.documentElement.lang = lang; return () => { document.documentElement.lang = 'tr' } }, [lang])
   function setLang(next: GuestLang) {
     if (!enabled) return
     setChoice({ slug, lang: next })

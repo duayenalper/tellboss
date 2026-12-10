@@ -218,6 +218,7 @@ export function upsertDeal(
 export function fetchBranding(venueId: string) {
   return api<{
     name: string
+    features: string[]
     brandTagline: string | null
     brandAccent: string | null
     brandLogoUrl: string | null

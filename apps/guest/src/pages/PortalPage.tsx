@@ -1,3 +1,4 @@
+import { GuestBrand } from '../components/GuestBranding'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
@@ -17,9 +18,9 @@ export function PortalPage() {
   if (!loading && !caps) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <h1>Portal bulunamadı</h1>
-        <p className="guest__hint">Bağlantıyı kontrol edin.</p>
+        <GuestBrand />
+        <h1>{l('Portal bulunamadı', 'Portal not found')}</h1>
+        <p className="guest__hint">{l('Bağlantıyı kontrol edin.', 'Check your connection.')}</p>
       </main>
     )
   }
@@ -27,8 +28,8 @@ export function PortalPage() {
   if (loading || !caps) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <p className="guest__hint">Yükleniyor…</p>
+        <GuestBrand />
+        <p className="guest__hint">{l('Yükleniyor…', 'Loading…')}</p>
       </main>
     )
   }
@@ -38,13 +39,13 @@ export function PortalPage() {
   if (!hasPortal) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand />
         <h1>{caps.name}</h1>
-        <p className="guest__hint">Misafir portal bu planda açık değil.</p>
+        <p className="guest__hint">{l('Misafir portal bu planda açık değil.', 'Guest portal unavailable on this plan.')}</p>
         {hasMenu ? (
           <p className="guest__hint">
             <Link className="guest__link" to={guestPath(slug, '', sp)}>
-              Menüye git
+              {l('Menüye git', 'Go to menu')}
             </Link>
           </p>
         ) : null}
@@ -56,9 +57,9 @@ export function PortalPage() {
     <main className="guest">
       <header className="guest__hero">
         {language.enabled && <LanguageSwitch {...language} />}
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand showVenue={false} />
         <h1 className="guest__venue">{caps.name}</h1>
-        <p className="guest__sub">{l('Misafir portalı', 'Guest portal')} · {caps.plan}</p>
+        <p className="guest__sub">{l('Misafir portalı', 'Guest portal')}</p>
       </header>
 
       <HotelServiceLinks slug={slug} sp={sp} features={caps.features} surface="portal" lang={lang} />

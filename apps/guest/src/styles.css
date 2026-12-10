@@ -567,3 +567,11 @@ body {
 
 .guest-order-confirmation { text-align: center; }
 .guest-order-code { display: block; padding: .8rem; margin: .5rem 0 1rem; border: 1px solid var(--line); border-radius: 12px; font-size: 2rem; letter-spacing: .08em; color: var(--accent); overflow-wrap: anywhere; }
+
+/* Venue theme is local to the matched QR route, never document-global. */
+.guest-brand-identity { display: flex; align-items: center; gap: .85rem; margin: 0 0 .55rem; }
+.guest-brand-identity--custom { border-inline-start: 4px solid var(--brand-color, var(--accent)); padding-inline-start: .8rem; }
+.guest-brand-logo { width: 4rem; height: 4rem; object-fit: contain; border-radius: .6rem; background: #fff; flex: 0 0 auto; }
+.guest-brand-name { font-weight: 700; margin: .2rem 0 0; overflow-wrap: anywhere; }
+.guest--empty .guest-brand-identity { justify-content: center; }
+.guest-brand-identity > div { min-width: 0; }

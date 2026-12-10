@@ -1,3 +1,7 @@
+import { localized, type GuestLang } from '../lib/i18n'
+import { useGuestLanguage } from '../lib/useGuestLanguage'
+import { LanguageSwitch } from '../components/LanguageSwitch'
+import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -16,6 +20,10 @@ export function LoyaltyPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
   const servicePointId = params.get('sp')
+  const profile = useGuestProfile()
+  const language = useGuestLanguage(slug, Boolean(profile?.i18n), profile?.locale)
+  const { lang } = language
+  const l = (tr: string, en: string) => localized(lang, tr, en)
   const menuQs = servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''
 
   const [step, setStep] = useState<Step>('loading')
@@ -23,7 +31,7 @@ export function LoyaltyPage() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [account, setAccount] = useState<LoyaltyAccount | null>(null)
-  const [checkInMsg, setCheckInMsg] = useState<string | null>(null)
+  const [checkInMsg, setCheckInMsg] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -67,7 +75,7 @@ export function LoyaltyPage() {
       await requestLoyaltyOtp(slug, email)
       setStep('code')
     } catch (err) {
-      setError(mapError(err))
+      setError(err instanceof Error ? err.message : 'failed')
     } finally {
       setBusy(false)
     }
@@ -82,7 +90,7 @@ export function LoyaltyPage() {
       setAccount(result.account)
       setStep('signed_in')
     } catch (err) {
-      setError(mapError(err))
+      setError(err instanceof Error ? err.message : 'failed')
     } finally {
       setBusy(false)
     }
@@ -96,10 +104,10 @@ export function LoyaltyPage() {
       const result = await checkInLoyalty(slug)
       setAccount(result.account)
       setCheckInMsg(
-        result.credited ? 'Bugünkü damga eklendi.' : 'Bugün zaten damga aldınız.',
+        result.credited,
       )
     } catch (err) {
-      setError(mapError(err))
+      setError(err instanceof Error ? err.message : 'failed')
     } finally {
       setBusy(false)
     }
@@ -118,8 +126,8 @@ export function LoyaltyPage() {
   if (step === 'loading') {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <p className="guest__hint">Yükleniyor…</p>
+        <GuestBrand />
+        <p className="guest__hint">{l('Yükleniyor…', 'Loading…')}</p>
       </main>
     )
   }
@@ -127,12 +135,13 @@ export function LoyaltyPage() {
   if (step === 'unavailable') {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <h1>Sadakat kapalı</h1>
-        <p className="guest__hint">Bu mekan için sadakat / giriş açık değil.</p>
+        <GuestBrand />
+        {language.enabled && <LanguageSwitch {...language} />}
+        <h1>{l('Sadakat kapalı', 'Loyalty unavailable')}</h1>
+        <p className="guest__hint">{l('Bu mekan için sadakat / giriş açık değil.', 'Loyalty is not available at this venue.')}</p>
         <p className="guest__hint">
           <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${menuQs}`}>
-            Menüye dön
+            {l('Menüye dön', 'Back to menu')}
           </Link>
         </p>
       </main>
@@ -143,35 +152,35 @@ export function LoyaltyPage() {
     return (
       <main className="guest">
         <header className="guest__hero">
-          <p className="guest__brand">TellBoss</p>
-          <h1 className="guest__venue">Sadakat</h1>
-          <p className="guest__sub">{venueName} · bağlı hesap</p>
+          <GuestBrand />
+          {language.enabled && <LanguageSwitch {...language} />}
+          <h1 className="guest__venue">{l('Sadakat', 'Loyalty')}</h1>
+          <p className="guest__sub">{venueName} · {l('bağlı hesap', 'signed-in account')}</p>
         </header>
         <div className="guest-loyalty">
           <p className="guest-loyalty__email">{account.email}</p>
-          <div className="guest-loyalty__balances" aria-label="Bakiye">
+          <div className="guest-loyalty__balances" aria-label={l('Bakiye', 'Balance')}>
             <p>
-              <span className="guest-loyalty__label">Damga</span>
+              <span className="guest-loyalty__label">{l('Damga', 'Stamps')}</span>
               <strong>{account.stampsBalance}</strong>
             </p>
             <p>
-              <span className="guest-loyalty__label">Puan</span>
+              <span className="guest-loyalty__label">{l('Puan', 'Points')}</span>
               <strong>{account.pointsBalance}</strong>
             </p>
           </div>
           <p className="guest__hint">
-            Hoş geldin damgası + günlük check-in. Bağlı sipariş tamamlanınca +1 damga / +10
-            puan. Sipariş için giriş zorunlu değil.
+            {l('Hoş geldin damgası + günlük check-in. Bağlı sipariş tamamlanınca +1 damga / +10 puan. Sipariş için giriş zorunlu değil.', 'Welcome stamp and daily check-in. Completed linked orders earn 1 stamp and 10 points. Sign-in is optional for orders.')}
           </p>
-          {checkInMsg ? <p className="guest-calls__msg">{checkInMsg}</p> : null}
-          {error ? <p className="guest-form__error">{error}</p> : null}
+          {checkInMsg !== null ? <p className="guest-calls__msg">{checkInMsg ? l('Bugünkü damga eklendi.', 'Today’s stamp added.') : l('Bugün zaten damga aldınız.', 'You already received today’s stamp.')}</p> : null}
+          {error ? <p className="guest-form__error">{mapError(error, lang)}</p> : null}
           <button
             type="button"
             className="guest-form__submit"
             disabled={busy}
             onClick={() => void onCheckIn()}
           >
-            {busy ? 'İşleniyor…' : 'Bugün check-in'}
+            {busy ? l('İşleniyor…', 'Processing…') : l('Bugün check-in', 'Check in today')}
           </button>
           <button
             type="button"
@@ -179,11 +188,11 @@ export function LoyaltyPage() {
             disabled={busy}
             onClick={() => void onLogout()}
           >
-            Çıkış yap
+            {l('Çıkış yap', 'Sign out')}
           </button>
           <p className="guest__hint">
             <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${menuQs}`}>
-              Menüye dön
+              {l('Menüye dön', 'Back to menu')}
             </Link>
           </p>
         </div>
@@ -194,19 +203,20 @@ export function LoyaltyPage() {
   return (
     <main className="guest">
       <header className="guest__hero">
-        <p className="guest__brand">TellBoss</p>
-        <h1 className="guest__venue">Sadakat</h1>
+        <GuestBrand />
+        {language.enabled && <LanguageSwitch {...language} />}
+        <h1 className="guest__venue">{l('Sadakat', 'Loyalty')}</h1>
         <p className="guest__sub">
           {venueName
-            ? `${venueName} — isteğe bağlı e-posta doğrulama`
-            : 'İsteğe bağlı e-posta doğrulama'}
+            ? `${venueName} — ${l('isteğe bağlı e-posta doğrulama', 'optional email verification')}`
+            : l('İsteğe bağlı e-posta doğrulama', 'Optional email verification')}
         </p>
       </header>
 
       {step === 'email' ? (
         <form className="guest-form" onSubmit={onRequest}>
           <label className="guest-form__field">
-            <span>E-posta</span>
+            <span>{l('E-posta', 'Email')}</span>
             <input
               type="email"
               required
@@ -216,19 +226,19 @@ export function LoyaltyPage() {
               autoComplete="email"
             />
           </label>
-          {error ? <p className="guest-form__error">{error}</p> : null}
+          {error ? <p className="guest-form__error">{mapError(error, lang)}</p> : null}
           <button className="guest-form__submit" type="submit" disabled={busy}>
-            {busy ? 'Gönderiliyor…' : 'Kod gönder'}
+            {busy ? l('Gönderiliyor…', 'Sending…') : l('Kod gönder', 'Send code')}
           </button>
-          <p className="guest__hint">Menü ve sipariş için giriş gerekmez.</p>
+          <p className="guest__hint">{l('Menü ve sipariş için giriş gerekmez.', 'No sign-in required to view the menu or order.')}</p>
         </form>
       ) : (
         <form className="guest-form" onSubmit={onVerify}>
           <p className="guest__hint">
-            Kod <strong>{email}</strong> adresine gönderildi.
+            {l('Kod gönderildi:', 'Code sent to:')} <strong>{email}</strong>
           </p>
           <label className="guest-form__field">
-            <span>6 haneli kod</span>
+            <span>{l('6 haneli kod', '6-digit code')}</span>
             <input
               type="text"
               inputMode="numeric"
@@ -241,9 +251,9 @@ export function LoyaltyPage() {
               autoComplete="one-time-code"
             />
           </label>
-          {error ? <p className="guest-form__error">{error}</p> : null}
+          {error ? <p className="guest-form__error">{mapError(error, lang)}</p> : null}
           <button className="guest-form__submit" type="submit" disabled={busy || code.length !== 6}>
-            {busy ? 'Doğrulanıyor…' : 'Doğrula'}
+            {busy ? l('Doğrulanıyor…', 'Verifying…') : l('Doğrula', 'Verify')}
           </button>
           <button
             type="button"
@@ -262,28 +272,28 @@ export function LoyaltyPage() {
               setError(null)
             }}
           >
-            E-postayı değiştir
+            {l('E-postayı değiştir', 'Change email')}
           </button>
         </form>
       )}
 
       <p className="guest__hint">
         <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${menuQs}`}>
-          Menüye dön
+          {l('Menüye dön', 'Back to menu')}
         </Link>
       </p>
     </main>
   )
 }
 
-function mapError(err: unknown): string {
-  const code = err instanceof Error ? err.message : 'failed'
-  if (code === 'otp_rate_limited') return 'Çok fazla deneme. Biraz sonra tekrar deneyin.'
-  if (code === 'otp_locked') return 'Kod kilitlendi. Yeni kod isteyin.'
-  if (code === 'otp_invalid' || code === 'invalid_code') return 'Kod hatalı. Tekrar deneyin.'
-  if (code === 'otp_expired' || code === 'otp_not_found') return 'Kod süresi doldu. Yeniden isteyin.'
-  if (code === 'invalid_email') return 'Geçerli bir e-posta girin.'
-  if (code === 'feature_not_entitled') return 'Sadakat bu planda açık değil.'
-  if (code === 'unauthenticated') return 'Oturum gerekli. Tekrar giriş yapın.'
-  return 'İşlem başarısız. Lütfen tekrar deneyin.'
+function mapError(code: string, lang: GuestLang): string {
+  const l = (tr: string, en: string) => localized(lang, tr, en)
+  if (code === 'otp_rate_limited') return l('Çok fazla deneme. Biraz sonra tekrar deneyin.', 'Too many attempts. Try again later.')
+  if (code === 'otp_locked') return l('Kod kilitlendi. Yeni kod isteyin.', 'Code locked. Request a new code.')
+  if (code === 'otp_invalid' || code === 'invalid_code') return l('Kod hatalı. Tekrar deneyin.', 'Incorrect code. Try again.')
+  if (code === 'otp_expired' || code === 'otp_not_found') return l('Kod süresi doldu. Yeniden isteyin.', 'Code expired. Request a new one.')
+  if (code === 'invalid_email') return l('Geçerli bir e-posta girin.', 'Enter a valid email.')
+  if (code === 'feature_not_entitled') return l('Sadakat bu planda açık değil.', 'Loyalty is not available on this plan.')
+  if (code === 'unauthenticated') return l('Oturum gerekli. Tekrar giriş yapın.', 'Session required. Sign in again.')
+  return l('İşlem başarısız. Lütfen tekrar deneyin.', 'Could not complete the action. Please try again.')
 }

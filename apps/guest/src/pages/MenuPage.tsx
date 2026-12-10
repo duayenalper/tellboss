@@ -1,3 +1,4 @@
+import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { useEffect, useState } from 'react'
 import { HotelServiceLinks } from '../components/HotelServiceLinks'
 import { guestPath } from '../lib/guestNavigation'
@@ -5,16 +6,14 @@ import { OrderCart, useOrderCart } from '../components/OrderCart'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   fetchPublicDeal,
-  fetchVenueProfile,
   recordVisit,
   submitTableCall,
   type PublicDeal,
-  type VenueProfile,
 } from '../lib/api'
 import { localized, t } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
-import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } from '../lib/snapshot'
+import { formatTry, loadPublishedMenu, type MenuFile } from '../lib/snapshot'
 
 export function MenuPage() {
   const { slug = '' } = useParams()
@@ -26,9 +25,8 @@ export function MenuPage() {
 function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
   const cart = useOrderCart(slug, servicePointId)
   const [menu, setMenu] = useState<MenuFile | null>(null)
-  const [manifest, setManifest] = useState<SnapshotManifest | null>(null)
   const [deal, setDeal] = useState<PublicDeal | null>(null)
-  const [profile, setProfile] = useState<VenueProfile | null>(null)
+  const profile = useGuestProfile()
   const { lang, setLang } = useGuestLanguage(slug, Boolean(profile?.i18n), profile?.locale)
   const [callBusy, setCallBusy] = useState<string | null>(null)
   const [callMsg, setCallMsg] = useState<string | null>(null)
@@ -42,10 +40,9 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
     setDeal(null)
     setCallMsg(null)
     loadPublishedMenu(slug)
-      .then(({ menu: m, manifest: man }) => {
+      .then(({ menu: m }) => {
         if (cancelled) return
         setMenu(m)
-        setManifest(man)
         setActiveCat(m.categories[0]?.name ?? '')
       })
       .catch((e: unknown) => {
@@ -54,13 +51,6 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       })
     void fetchPublicDeal(slug).then((d) => {
       if (!cancelled) setDeal(d)
-    }).catch(() => undefined)
-    void fetchVenueProfile(slug, servicePointId).then((p) => {
-      if (cancelled || !p) return
-      setProfile(p)
-      if (p.branding?.accent) {
-        document.documentElement.style.setProperty('--accent', p.branding.accent)
-      }
     }).catch(() => undefined)
     recordVisit(slug, servicePointId)
     return () => {
@@ -105,12 +95,12 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   if (error) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <h1>Menü bulunamadı</h1>
+        <GuestBrand />
+        <h1>{localized(lang, 'Menü bulunamadı', 'Menu not found')}</h1>
         <p className="guest__hint">
           {error === 'menu_not_published'
-            ? 'Bu mekan henüz yayınlanmamış veya bağlantı hatalı.'
-            : 'Menü yüklenemedi. Bağlantıyı kontrol edin.'}
+            ? localized(lang, 'Bu mekan henüz yayınlanmamış veya bağlantı hatalı.', 'This venue has not published a menu or the link is invalid.')
+            : localized(lang, 'Menü yüklenemedi. Bağlantıyı kontrol edin.', 'Could not load the menu. Check your connection.')}
         </p>
       </main>
     )
@@ -119,8 +109,8 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   if (!menu) {
     return (
       <main className="guest guest--empty">
-        <p className="guest__brand">TellBoss</p>
-        <p className="guest__hint">Menü yükleniyor…</p>
+        <GuestBrand />
+        <p className="guest__hint">{localized(lang, 'Menü yükleniyor…', 'Loading menu…')}</p>
       </main>
     )
   }
@@ -141,15 +131,12 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   return (
     <main className="guest">
       <header className="guest__hero">
-        <p className="guest__brand">TellBoss</p>
+        <GuestBrand showVenue={false} />
         {profile?.i18n && <LanguageSwitch lang={lang} setLang={setLang} />}
         <h1 className="guest__venue">{menu.venueName}</h1>
-        {profile?.branding?.tagline ? (
-          <p className="guest__tagline">{profile.branding.tagline}</p>
-        ) : null}
         <p className="guest__sub">
           {t(lang, 'digitalMenu')}
-          {manifest ? ` · r${manifest.currentRevision}` : ''}
+
           {tableBit}
           {profile?.season ? ` · ${t(lang, 'season')}: ${profile.season.name}` : ''}
         </p>
@@ -192,7 +179,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       <HotelServiceLinks slug={slug} sp={servicePointId} features={features} lang={lang} surface="menu" />
       {canOrder && !servicePointId && <p className="guest-form__error">{localized(lang, 'Sipariş için masa veya kasa QR’sini açın.', 'Open the table or counter QR to order.')}</p>}
       {cats.length > 1 ? (
-        <nav className="guest__rail" aria-label="Kategoriler">
+        <nav className="guest__rail" aria-label={localized(lang, 'Kategoriler', 'Categories')}>
           {cats.map((cat) => (
             <button
               key={cat}

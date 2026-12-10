@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
-import { ForbiddenException } from '@nestjs/common'
+import { BadRequestException, ForbiddenException } from '@nestjs/common'
 import { AuthService } from '../identity/auth.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { PremiumService } from './premium.service'
@@ -16,6 +16,10 @@ describe.skipIf(!hasDb)('premium branding e2e (pg)', () => {
   let tableId = ''
   let plusVenue = ''
   let plusOrg = ''
+  let plusSlug = ''
+  let hotelVenue = ''
+  let hotelOrg = ''
+  let hotelSlug = ''
 
   beforeAll(async () => {
     await prisma.$connect()
@@ -47,8 +51,17 @@ describe.skipIf(!hasDb)('premium branding e2e (pg)', () => {
       ownerEmail: `plus-brand-${ts}@example.com`,
       ownerPassword: 'password-plus-12',
     })
+    plusSlug = `plus-brand-${ts}`
     plusOrg = plus.organizationId
     plusVenue = plus.venueId
+    hotelSlug = `hotel-brand-${ts}`
+    const hotel = await auth.founderBootstrap({
+      orgName: 'Hotel Brand Org', venueName: 'Brand Hotel', slug: hotelSlug,
+      vertical: 'hotel', plan: 'premium', ownerEmail: `${hotelSlug}@example.com`,
+      ownerPassword: 'password-hotel-12',
+    })
+    hotelVenue = hotel.venueId
+    hotelOrg = hotel.organizationId
   })
 
   afterAll(async () => {
@@ -76,5 +89,23 @@ describe.skipIf(!hasDb)('premium branding e2e (pg)', () => {
     await expect(
       premium.updateBranding(plusVenue, plusOrg, { brandTagline: 'Nope' }),
     ).rejects.toBeInstanceOf(ForbiddenException)
+    expect((await premium.getPublicProfile(plusSlug)).branding).toBeNull()
   })
+  it('supports hotel branding but keeps cafe-only season and labels gated', async () => {
+    const staff = await premium.getStaffBranding(hotelVenue, hotelOrg)
+    expect(staff.features).toContain('full_branding')
+    expect(staff.features).not.toContain('season_menu')
+    expect(staff.features).not.toContain('table_labels')
+    await premium.updateBranding(hotelVenue, hotelOrg, { brandLogoUrl: 'https://example.com/logo.png', brandTagline: 'Welcome', brandAccent: '#123456', locale: 'en-US' })
+    await premium.updateBranding(hotelVenue, hotelOrg, { locale: 'tr-TR' })
+    const profile = await premium.getPublicProfile(hotelSlug)
+    expect(profile.branding).toEqual({ tagline: 'Welcome', accent: '#123456', logoUrl: 'https://example.com/logo.png' })
+    expect(profile.locale).toBe('tr-TR')
+    expect(profile.season).toBeNull()
+    await expect(premium.upsertSeason(hotelVenue, hotelOrg, { name: 'Summer' })).rejects.toBeInstanceOf(ForbiddenException)
+    await expect(premium.updateBranding(hotelVenue, hotelOrg, { brandLogoUrl: 'file:///logo.png' })).rejects.toBeInstanceOf(BadRequestException)
+    await premium.updateBranding(hotelVenue, hotelOrg, { brandLogoUrl: null })
+    expect((await premium.getPublicProfile(hotelSlug)).branding?.logoUrl).toBeNull()
+  })
+
 })
