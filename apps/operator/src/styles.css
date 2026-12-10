@@ -493,3 +493,5 @@ a.op-ghost {
 .op-brand-preview img { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: white; }
 .op-brand-preview h2, .op-brand-preview p { margin: .25rem 0; overflow-wrap: anywhere; }
 .op-brand-preview small { color: #c4cbd4; }
+
+.op-deal-fields { display: grid; gap: 0.75rem; border: 0; padding: 0; margin: 0; min-width: 0; }
