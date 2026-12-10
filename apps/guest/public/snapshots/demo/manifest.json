@@ -3,13 +3,13 @@
   "slug": "demo",
   "currentRevision": 1,
   "menuPath": "/snapshots/demo/r1/menu.json",
-  "contentChecksum": "demo-fixture",
+  "contentChecksum": "7b393ab2fbd7ad12bd452f860823267375778833e5d33c69223fca25efdbc05d",
   "publishedAt": "2026-12-06T16:00:00.000Z",
   "history": [
     {
       "revision": 1,
       "menuPath": "/snapshots/demo/r1/menu.json",
-      "contentChecksum": "demo-fixture",
+      "contentChecksum": "7b393ab2fbd7ad12bd452f860823267375778833e5d33c69223fca25efdbc05d",
       "publishedAt": "2026-12-06T16:00:00.000Z"
     }
   ]

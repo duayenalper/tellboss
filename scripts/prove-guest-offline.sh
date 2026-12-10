@@ -39,5 +39,11 @@ MENU_PATH="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["menuPath"]
 MENU="$(curl -sf "http://127.0.0.1:${PORT}${MENU_PATH}")"
 echo "$MENU" | grep -q 'tellboss-menu/v1'
 echo "$MENU" | grep -q 'Sahil Demo'
+EXPECTED_CHECKSUM="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["contentChecksum"])' <<<"$MANIFEST")"
+ACTUAL_CHECKSUM="$(curl -sf "http://127.0.0.1:${PORT}${MENU_PATH}" | sha256sum | cut -d' ' -f1)"
+if [[ "$EXPECTED_CHECKSUM" != "$ACTUAL_CHECKSUM" ]]; then
+  echo "demo snapshot checksum mismatch" >&2
+  exit 1
+fi
 
 echo "guest_offline_ok port=${PORT} root=${DIR#$ROOT/} api_unused=1"
