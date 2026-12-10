@@ -49,8 +49,8 @@ export function SoldOutPage() {
       await setItemAvailability(venueId, item.id, !item.available)
       await refresh()
     } catch {
-      setError('Güncelleme başarısız')
       await refresh()
+      setError('Güncelleme başarısız — tekrar deneyin.')
     } finally {
       setBusyId(null)
     }
@@ -80,7 +80,7 @@ export function SoldOutPage() {
         </div>
       </header>
 
-      {error ? <p className="op-error">{error}</p> : null}
+      {error ? <p className="op-error" role="alert">{error}</p> : null}
 
       <ul className="op-soldout">
         {items.map((item) => (
@@ -94,7 +94,7 @@ export function SoldOutPage() {
             </div>
             <button
               type="button"
-              disabled={busyId === item.id}
+              disabled={busyId !== null}
               onClick={() => void toggle(item)}
             >
               {item.available ? 'Tükendi işaretle' : 'Geri aç'}

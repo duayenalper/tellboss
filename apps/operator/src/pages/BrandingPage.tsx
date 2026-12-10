@@ -31,8 +31,6 @@ export function BrandingPage() {
   const refresh = useCallback(async () => {
     try {
       const brand = await fetchBranding(venueId)
-      setVenueName(brand.name)
-      setFeatures(brand.features)
       const [season, labels] = await Promise.all([
         brand.features.includes('season_menu') ? fetchSeason(venueId) : Promise.resolve({ season: null }),
         brand.features.includes('table_labels') ? fetchTableLabels(venueId) : Promise.resolve({ items: [] as TableLabelItem[] }),
@@ -46,7 +44,10 @@ export function BrandingPage() {
         setSeasonActive(season.season.active)
       } else { setSeasonName(''); setSeasonActive(true) }
       setTables(labels.items)
+      setFeatures(brand.features)
+      setVenueName(brand.name)
       setError(null)
+      return true
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'load_failed'
       if (msg.includes('401') || msg.includes('unauthenticated')) {
@@ -67,6 +68,7 @@ export function BrandingPage() {
 
   async function onSaveBrand(e: FormEvent) {
     e.preventDefault()
+    if (busy || !venueName) return
     setBusy(true)
     setOk(false)
     setError(null)
@@ -80,8 +82,7 @@ export function BrandingPage() {
       if (features.includes('season_menu') && seasonName.trim().length >= 2) {
         await upsertSeason(venueId, { name: seasonName, active: seasonActive })
       }
-      setOk(true)
-      await refresh()
+      if (await refresh()) setOk(true)
     } catch (err) {
       const message = err instanceof Error ? err.message : ''
       setError(message.includes('invalid_logo_url') ? 'Logo adresi geçerli, kimlik bilgisi içermeyen bir HTTPS adresi olmalı.' : 'Kaydedilemedi')
@@ -131,7 +132,9 @@ export function BrandingPage() {
       {error ? <p className="op-error">{error}</p> : null}
       {ok ? <p className="op-sub">Kaydedildi.</p> : null}
 
+      {!venueName && !error && <p className="op-sub">Yükleniyor…</p>}
       {venueName && <form className="op-deal" onSubmit={onSaveBrand}>
+        <fieldset className="op-deal-fields" disabled={busy}>
         <section className="op-brand-preview" style={{ borderLeftColor: /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#e8d5b5' }} aria-label="Marka önizlemesi">
           {previewLogo && !logoFailed && <img src={previewLogo} alt="" referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} />}
           <div><small>Misafir önizlemesi · TellBoss</small><h2>{venueName}</h2>{tagline && <p>{tagline}</p>}</div>
@@ -186,6 +189,7 @@ export function BrandingPage() {
           <span>Sezon aktif</span>
         </label>
         </>}
+        </fieldset>
         <button type="submit" disabled={busy}>
           {busy ? 'Kaydediliyor…' : 'Kaydet'}
         </button>

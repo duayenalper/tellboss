@@ -193,12 +193,13 @@ export function recordVisit(slug: string, servicePointId?: string | null): void 
 export async function submitTableCall(
   slug: string,
   payload: { servicePointId: string; kind: 'call_waiter' | 'bill_request' },
+  idempotencyKey = newIdempotencyKey(),
 ): Promise<{ ok: boolean; replayed: boolean }> {
   const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/requests`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'idempotency-key': newIdempotencyKey(),
+      'idempotency-key': idempotencyKey,
     },
     body: JSON.stringify({
       servicePointId: payload.servicePointId,

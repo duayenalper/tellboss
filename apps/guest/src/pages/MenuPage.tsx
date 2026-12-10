@@ -1,5 +1,5 @@
 import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HotelServiceLinks } from '../components/HotelServiceLinks'
 import { guestPath } from '../lib/guestNavigation'
 import { OrderCart, useOrderCart } from '../components/OrderCart'
@@ -8,6 +8,7 @@ import {
   fetchPublicDeal,
   recordVisit,
   submitTableCall,
+  newIdempotencyKey,
   type PublicDeal,
 } from '../lib/api'
 import { localized, t } from '../lib/i18n'
@@ -29,7 +30,17 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   const profile = useGuestProfile()
   const { lang, setLang } = useGuestLanguage(slug, Boolean(profile?.i18n), profile?.locale)
   const [callBusy, setCallBusy] = useState<string | null>(null)
-  const [callMsg, setCallMsg] = useState<string | null>(null)
+  const [callMsg, setCallMsg] = useState<'waiter' | 'bill' | 'qr' | 'entitlement' | 'invalid' | 'failure' | null>(null)
+  const callPending = useRef(false)
+  const callAttempts = useRef<Partial<Record<'call_waiter' | 'bill_request', string>>>({})
+  const callMessage = callMsg ? {
+    waiter: localized(lang, 'Garson çağrıldı.', 'Waiter called.'),
+    bill: localized(lang, 'Hesap istendi.', 'Bill requested.'),
+    qr: localized(lang, 'Masa QR gerekli.', 'Table QR required.'),
+    entitlement: localized(lang, 'Bu planda kapalı.', 'Not available on this plan.'),
+    invalid: localized(lang, 'Masa veya kasa bağlantısı geçersiz. QR ile tekrar açın.', 'Invalid table or counter link. Open the QR again.'),
+    failure: localized(lang, 'Gönderilemedi.', 'Could not send.'),
+  }[callMsg] : null
   const [error, setError] = useState<string | null>(null)
   const [activeCat, setActiveCat] = useState('')
 
@@ -59,35 +70,22 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   }, [slug, servicePointId])
 
   async function onTableCall(kind: 'call_waiter' | 'bill_request') {
-    if (!servicePointId) {
-      setCallMsg(lang === 'en' ? 'Table QR required.' : 'Masa QR gerekli.')
-      return
-    }
+    if (callPending.current) return
+    if (!servicePointId) { setCallMsg('qr'); return }
+    const key = callAttempts.current[kind] ?? newIdempotencyKey()
+    callAttempts.current[kind] = key
+    callPending.current = true
     setCallBusy(kind)
     setCallMsg(null)
     try {
-      await submitTableCall(slug, { servicePointId, kind })
-      setCallMsg(
-        kind === 'call_waiter'
-          ? lang === 'en'
-            ? 'Waiter called.'
-            : 'Garson çağrıldı.'
-          : lang === 'en'
-            ? 'Bill requested.'
-            : 'Hesap istendi.',
-      )
+      await submitTableCall(slug, { servicePointId, kind }, key)
+      delete callAttempts.current[kind]
+      setCallMsg(kind === 'call_waiter' ? 'waiter' : 'bill')
     } catch (err) {
       const code = err instanceof Error ? err.message : 'failed'
-      setCallMsg(
-        code === 'feature_not_entitled'
-          ? lang === 'en'
-            ? 'Not available on this plan.'
-            : 'Bu planda kapalı.'
-          : lang === 'en'
-            ? 'Could not send.'
-            : 'Gönderilemedi.',
-      )
+      setCallMsg(code === 'feature_not_entitled' ? 'entitlement' : /invalid_service_point|table_call_requires_table/.test(code) ? 'invalid' : 'failure')
     } finally {
+      callPending.current = false
       setCallBusy(null)
     }
   }
@@ -172,7 +170,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
               {callBusy === 'bill_request' ? t(lang, 'sending') : t(lang, 'askBill')}
             </button>
           ) : null}
-          {callMsg ? <p className="guest-calls__msg">{callMsg}</p> : null}
+          {callMessage ? <p className="guest-calls__msg" role="status">{callMessage}</p> : null}
         </div>
       ) : null}
 
