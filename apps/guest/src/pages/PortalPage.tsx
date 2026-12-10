@@ -1,4 +1,4 @@
-import { GuestBrand } from '../components/GuestBranding'
+import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
@@ -11,6 +11,7 @@ export function PortalPage() {
   const [params] = useSearchParams()
   const sp = params.get('sp')
   const { caps, loading } = useVenueCapabilities(slug)
+  const profile = useGuestProfile()
   const language = useGuestLanguage(slug, caps?.features.includes('i18n') === true, caps?.locale)
   const { lang } = language
   const l = (tr: string, en: string) => localized(lang, tr, en)
@@ -59,7 +60,7 @@ export function PortalPage() {
         {language.enabled && <LanguageSwitch {...language} />}
         <GuestBrand showVenue={false} />
         <h1 className="guest__venue">{caps.name}</h1>
-        <p className="guest__sub">{l('Misafir portalı', 'Guest portal')}</p>
+        <p className="guest__sub">{l('Misafir portalı', 'Guest portal')}{profile?.tableLabel ? ` · ${profile.tableLabel}` : ''}</p>
       </header>
 
       <HotelServiceLinks slug={slug} sp={sp} features={caps.features} surface="portal" lang={lang} />

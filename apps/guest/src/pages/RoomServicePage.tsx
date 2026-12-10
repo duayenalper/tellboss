@@ -1,4 +1,4 @@
-import { GuestBrand } from '../components/GuestBranding'
+import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
@@ -18,6 +18,7 @@ export function RoomServicePage() {
 
 function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
   const { caps, loading } = useVenueCapabilities(slug)
+  const profile = useGuestProfile()
   const language = useGuestLanguage(slug, caps?.features.includes('i18n') === true, caps?.locale)
   const { lang } = language
   const l = (tr: string, en: string) => localized(lang, tr, en)
@@ -69,7 +70,7 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
         {language.enabled && <LanguageSwitch {...language} />}
         <GuestBrand />
         <h1 className="guest__venue">{l('Oda servisi', 'Room service')}</h1>
-        <p className="guest__sub">{menu.venueName} · {l('hesapsız sipariş', 'Order without an account')}</p>
+        <p className="guest__sub">{menu.venueName} · {l('hesapsız sipariş', 'Order without an account')}{profile?.tableLabel ? ` · ${profile.tableLabel}` : ''}</p>
       </header>
 
       {!servicePointId ? (
