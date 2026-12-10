@@ -44,3 +44,8 @@ ops/tellboss-menu-private.pem
 apps/guest/public/snapshots/*
 !apps/guest/public/snapshots/demo/
 !apps/guest/public/snapshots/demo/**
+
+# Operator native-only generated web bundle
+apps/operator/dist-ios/
+
+.venv-ios/

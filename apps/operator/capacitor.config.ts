@@ -5,7 +5,9 @@ import type { CapacitorConfig } from '@capacitor/cli'
 const config: CapacitorConfig = {
   appId: 'com.tellboss.operator.dev',
   appName: 'TellBoss Operator',
-  webDir: 'dist',
+  webDir: 'dist-ios',
+  // Session transport must be approved on Mac before enabling native networking.
+  plugins: { CapacitorHttp: { disabled: true }, CapacitorCookies: { disabled: true } },
 }
 
 export default config

@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { BoardPage } from './pages/BoardPage'
 import { HomePage } from './pages/HomePage'
@@ -10,6 +11,20 @@ import { FeedbackPage } from './pages/FeedbackPage'
 import { SoldOutPage } from './pages/SoldOutPage'
 
 export function App() {
+  const nativeMode = import.meta.env.MODE === 'ios-shell' || import.meta.env.MODE === 'ios-staging'
+  if (nativeMode || Capacitor.isNativePlatform()) {
+    const origin = import.meta.env.MODE === 'ios-staging' ? import.meta.env.VITE_API_BASE : ''
+    return <main className="op op--center op-native-shell">
+      <section className="op-login">
+        <p className="op-brand">TellBoss</p>
+        <h1>Operator</h1>
+        <p className="op-sub">iOS geliştirme önizlemesi</p>
+        <p>{origin ? 'HTTPS staging adresi yapılandırıldı.' : 'Çevrimdışı uygulama iskeleti hazır.'}</p>
+        {origin && <p className="op-sub op-native-origin">{origin}</p>}
+        <p className="op-sub">Cihazda güvenli oturum bağlantısı doğrulanana kadar giriş kapalıdır.</p>
+      </section>
+    </main>
+  }
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

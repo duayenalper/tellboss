@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | M03-B |
-| **Durum** | `ready` (M03-A yerel iOS iskeleti/sync GEÇ; gerçek staging ve cihaz kabulü açık) |
-| **Branch** | `mobile-m03a-operator-ios` |
+| **Aktif paket** | MAC-01 |
+| **Durum** | `ready` (M03-B bulut hazırlığı GEÇ; MacBook gerekli, native oturum ve gerçek staging açık) |
+| **Branch** | `mobile-m03b-ios-handoff` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | M03-A Operator Capacitor iOS paket temeli |
-| **Sonraki somut test** | M03-B — ilk iOS teslim hazırlığı (HTTPS, oturum, metadata, Mac runbook) |
+| **Önceki tamamlanan** | M03-B ilk iOS teslim hazırlığı (bulut) |
+| **Sonraki somut test** | MAC-01 — MacBook Xcode Debug Simulator shell; ardından native transport ve staging kabulü |
 
 ## Şimdi ne yapılıyor?
 
@@ -19,7 +19,7 @@ Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](..
 
 ## Aktif mobil yol haritası
 
-[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); M01-C yerel staging/restore tatbikatı GEÇ, gerçek HTTPS staging erişimi bekliyor. [M02-A](../acceptance/M02.md) 64/64 Chromium/WebKit responsive, 101 teknik test GEÇ. M02-B bağlantı/QR: 16/16 Chromium/WebKit işlevsel senaryo, 101 teknik test, Chromium tam offline ve WebKit origin kaybı GEÇ. WebKit tam ağ emülasyonu hatası not edildi; fiziksel Safari açık. [M03-A](../acceptance/M03.md): Capacitor 9.1.1 yalnız Operator, resmi SPM iOS iskeleti ve Linux sync, 36/36 Chromium/WebKit web senaryosu, 101 teknik test GEÇ. Sıradaki M03-B; MacBook ilk derleme MAC-01 M03-B sonrasında.
+[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); M01-C yerel staging/restore tatbikatı GEÇ, gerçek HTTPS staging erişimi bekliyor. [M02-A](../acceptance/M02.md) 64/64 Chromium/WebKit responsive, 101 teknik test GEÇ. M02-B bağlantı/QR: 16/16 Chromium/WebKit işlevsel senaryo, 101 teknik test, Chromium tam offline ve WebKit origin kaybı GEÇ. WebKit tam ağ emülasyonu hatası not edildi; fiziksel Safari açık. [M03-A](../acceptance/M03.md): Capacitor 9.1.1 yalnız Operator, resmi SPM iOS iskeleti ve Linux sync, 36/36 Chromium/WebKit web senaryosu, 101 teknik test GEÇ. M03-B bulut hazırlığı GEÇ: HTTPS guard 11/11, native shell 4/4, Operator web 36/36, teknik 101/101. [MacBook runbook](../mobile/MAC-01-RUNBOOK.md) ve [native oturum kararı](../mobile/NATIVE-SESSION.md). Sıradaki MAC-01 MacBook Debug derleme; native login/transport, gerçek HTTPS staging ve fiziksel Safari açık.
 
 ## Önceki ürün kabulü ve açık saha kapıları
 

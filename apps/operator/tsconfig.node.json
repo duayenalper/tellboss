@@ -8,10 +8,12 @@
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "strict": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "vite.config.ts",
-    "capacitor.config.ts"
+    "capacitor.config.ts",
+    "ios-api-origin.ts"
   ]
 }
