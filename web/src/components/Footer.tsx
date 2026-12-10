@@ -37,6 +37,7 @@ export function Footer() {
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <Link to="/blog">Blog</Link>
           <Link to="/karsilastirma/manuel">Karşılaştırma</Link>
+          <a href={`${import.meta.env.BASE_URL}raporlar/tellboss-test-raporu.pdf`} download>Ürün test raporu (PDF)</a>
         </div>
 
         <div>
