@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties } from 'react'
 import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { fetchVenueProfile, type VenueProfile } from '../lib/api'
+import { useOnlineRevision } from '../lib/useOnlineRevision'
 
 const ProfileContext = createContext<VenueProfile | null>(null)
 export const useGuestProfile = () => useContext(ProfileContext)
@@ -17,13 +18,14 @@ export function GuestBrandingLayout() {
   const sp = params.get('sp')
   const key = JSON.stringify([slug, sp])
   const [result, setResult] = useState<{ key: string; profile: VenueProfile | null } | null>(null)
+  const onlineRevision = useOnlineRevision()
   useEffect(() => {
     let cancelled = false
     fetchVenueProfile(slug, sp).then(profile => {
       if (!cancelled) setResult({ key, profile })
     }).catch(() => { if (!cancelled) setResult({ key, profile: null }) })
     return () => { cancelled = true }
-  }, [slug, sp, key])
+  }, [slug, sp, key, onlineRevision])
   const profile = result?.key === key ? result.profile : null
   const accent = profile?.branding?.accent
   // Dark brand colors remain visible as a decorative swatch; text uses the

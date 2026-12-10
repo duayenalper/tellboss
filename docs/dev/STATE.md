@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | M02-B |
-| **Durum** | `ready` (M02-A yerel Chromium/WebKit GEÇ; gerçek staging ve cihaz kabulü açık) |
-| **Branch** | `mobile-m02a-guest-responsive` |
+| **Aktif paket** | M03-A |
+| **Durum** | `ready` (M02-B yerel bağlantı/QR GEÇ; gerçek staging ve cihaz kabulü açık) |
+| **Branch** | `mobile-m02b-guest-connection` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | M02-A Guest responsive ve WebKit |
-| **Sonraki somut test** | M02-B — Guest bağlantı kararlılığı ve QR |
+| **Önceki tamamlanan** | M02-B Guest bağlantı ve QR |
+| **Sonraki somut test** | M03-A — Operator Capacitor iOS paket temeli |
 
 ## Şimdi ne yapılıyor?
 
@@ -19,7 +19,7 @@ Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](..
 
 ## Aktif mobil yol haritası
 
-[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); M01-C yerel staging/restore tatbikatı GEÇ, gerçek HTTPS staging erişimi bekliyor. [M02-A](../acceptance/M02.md) 64/64 Chromium/WebKit responsive, 101 teknik test GEÇ. Sıradaki M02-B bağlantı/QR; MacBook ilk derleme MAC-01 M03-B sonrasında.
+[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); M01-C yerel staging/restore tatbikatı GEÇ, gerçek HTTPS staging erişimi bekliyor. [M02-A](../acceptance/M02.md) 64/64 Chromium/WebKit responsive, 101 teknik test GEÇ. M02-B bağlantı/QR: 16/16 Chromium/WebKit işlevsel senaryo, 101 teknik test, Chromium tam offline ve WebKit origin kaybı GEÇ. WebKit tam ağ emülasyonu hatası not edildi; fiziksel Safari açık. Sıradaki M03-A; MacBook ilk derleme MAC-01 M03-B sonrasında.
 
 ## Önceki ürün kabulü ve açık saha kapıları
 

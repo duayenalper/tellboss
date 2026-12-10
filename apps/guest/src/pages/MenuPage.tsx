@@ -1,5 +1,6 @@
 import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { useEffect, useRef, useState } from 'react'
+import { useOnlineRevision } from '../lib/useOnlineRevision'
 import { HotelServiceLinks } from '../components/HotelServiceLinks'
 import { guestPath } from '../lib/guestNavigation'
 import { OrderCart, useOrderCart } from '../components/OrderCart'
@@ -44,15 +45,19 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   const [error, setError] = useState<string | null>(null)
   const [activeCat, setActiveCat] = useState('')
 
+  const onlineRevision = useOnlineRevision()
+  const menuLoaded = useRef(false)
+  useEffect(() => {
+    recordVisit(slug, servicePointId)
+  }, [slug, servicePointId])
+
   useEffect(() => {
     let cancelled = false
     setError(null)
-    setMenu(null)
-    setDeal(null)
-    setCallMsg(null)
-    loadPublishedMenu(slug)
+    if (!menuLoaded.current) void loadPublishedMenu(slug)
       .then(({ menu: m }) => {
         if (cancelled) return
+        menuLoaded.current = true
         setMenu(m)
         setActiveCat(m.categories[0]?.name ?? '')
       })
@@ -63,11 +68,10 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
     void fetchPublicDeal(slug).then((d) => {
       if (!cancelled) setDeal(d)
     }).catch(() => undefined)
-    recordVisit(slug, servicePointId)
     return () => {
       cancelled = true
     }
-  }, [slug, servicePointId])
+  }, [slug, onlineRevision])
 
   async function onTableCall(kind: 'call_waiter' | 'bill_request') {
     if (callPending.current) return

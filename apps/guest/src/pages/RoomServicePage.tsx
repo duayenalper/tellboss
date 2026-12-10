@@ -2,7 +2,8 @@ import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useOnlineRevision } from '../lib/useOnlineRevision'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { ServiceReturnLink } from '../components/HotelServiceLinks'
 import { useVenueCapabilities } from '../lib/guestNavigation'
@@ -28,11 +29,15 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
   const [loadError, setLoadError] = useState<string | null>(null)
   const cart = useOrderCart(slug, servicePointId)
 
+  const onlineRevision = useOnlineRevision()
+  const menuLoaded = useRef(false)
   useEffect(() => {
+    if (menuLoaded.current) return
     let cancelled = false
+    setLoadError(null)
     loadPublishedMenu(slug)
       .then(({ menu: m }) => {
-        if (!cancelled) setMenu(m)
+        if (!cancelled) { menuLoaded.current = true; setMenu(m) }
       })
       .catch((e: unknown) => {
         if (!cancelled) setLoadError(e instanceof Error ? e.message : 'load_failed')
@@ -40,7 +45,7 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
     return () => {
       cancelled = true
     }
-  }, [slug])
+  }, [slug, onlineRevision])
 
   if (loading) return <main className="guest guest--empty"><p className="guest__hint">{l('Yükleniyor…', 'Loading…')}</p></main>
   if (!features.includes('room_service')) return <main className="guest guest--empty"><h1>{l('Oda servisi kapalı', 'Room service unavailable')}</h1><p className="guest__hint">{caps ? l('Bu planda oda servisi açık değil.', 'Room service is not available on this plan.') : l('Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.', 'Could not load services. Check your connection.')}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} lang={lang} /></main>

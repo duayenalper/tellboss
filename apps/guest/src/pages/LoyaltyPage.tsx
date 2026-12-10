@@ -3,6 +3,7 @@ import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useOnlineRevision } from '../lib/useOnlineRevision'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   checkInLoyalty,
@@ -36,7 +37,10 @@ export function LoyaltyPage() {
   const [error, setError] = useState<string | null>(null)
   const pending = useRef(false)
 
+  const onlineRevision = useOnlineRevision()
+  const initialized = useRef(false)
   useEffect(() => {
+    if (initialized.current) return
     let cancelled = false
     void (async () => {
       try {
@@ -53,7 +57,12 @@ export function LoyaltyPage() {
         }
         const me = await fetchLoyaltyMe(slug)
         if (cancelled) return
-        if (me?.authenticated) {
+        if (!me) {
+          setStep('unavailable')
+          return
+        }
+        initialized.current = true
+        if (me.authenticated) {
           setAccount(me.account)
           setStep('signed_in')
         } else {
@@ -66,7 +75,7 @@ export function LoyaltyPage() {
     return () => {
       cancelled = true
     }
-  }, [slug])
+  }, [slug, onlineRevision])
 
   async function onRequest(e: FormEvent) {
     e.preventDefault()
