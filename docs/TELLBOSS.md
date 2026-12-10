@@ -36,7 +36,7 @@ Kurucu: Alper — tek kişilik şahıs işletmesi. Lead’ler e-posta ile gelir 
 - Ürün dili merkezi: `web/src/data/site.ts` → `productCopy`, `plans`, üç paket, özellik matrisi.
 - **Menü dijitalleştirici** (`/menu-araci`): PDF/OCR → kategori → alt kategori → ürün kartları → önizleme → `.menu` indirme → mail ile TellBoss’a iletme.
 - Misafir menü önizleme UI’si (Apple-benzeri: sticky kategori, kartlar, bottom sheet).
-- Ops: sealed `.menu` çözme araçları (`ops/`).
+- Ops: sürümlü anahtarsız `.menu` paket önizleme/import; eski sealed paketler için anahtar desteği (`ops/`).
 - Eski prototip: `backend/` (Nest şikâyet/departman), `mobile-app/` (Expo) — **ürün omurgası değil, referans**.
 
 ### Hedef (mevcut yapıyı bozmadan üzerine)

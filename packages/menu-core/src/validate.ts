@@ -1,4 +1,4 @@
-import { TellBossMenuFile, TellBossMenuFileSchema } from './schema'
+import { MENU_PACKAGE_SCHEMA, TellBossMenuFile, TellBossMenuFileSchema } from './schema'
 
 export type MenuValidationError = {
   code: 'invalid_json' | 'schema_mismatch' | 'empty_menu' | 'too_large'
@@ -24,6 +24,11 @@ export function parseMenuJson(raw: string): MenuValidationResult {
       ok: false,
       error: { code: 'invalid_json', message: 'invalid_json', details: String(err) },
     }
+  }
+  // The envelope is a file transport format, not an authorization mechanism.
+  // Existing canonical menu validation applies identically to the embedded menu.
+  if (typeof data === 'object' && data !== null && 'schema' in data && data.schema === MENU_PACKAGE_SCHEMA) {
+    return validateMenu('menu' in data ? data.menu : undefined)
   }
   return validateMenu(data)
 }

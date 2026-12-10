@@ -231,7 +231,7 @@ Eski `backend/` ve `mobile-app/`: **dondurulmuş referans**. Yeni API’ye şema
 | Plus/Premium | API + DB + WS + R2 |
 | Dev | Docker Postgres veya Neon branch · local Nest · Vite |
 
-Sırlar: `.env` / host secret; asla client bundle’a private key yok. Menü aracı sealed `.menu` ops akışı `ops/` ile kalabilir.
+Sırlar: `.env` / host secret; asla client bundle’a private key yok. Menü aracı yeni anahtarsız `tellboss-menu-package/v1` taşıma paketini indirir; ops/founder import mevcut menü doğrulamasından geçerek taslak oluşturur. Yayın yetkileri değişmez. Eski sealed paketler için özel anahtar yalnızca ops ortamında kullanılır.
 
 ---
 

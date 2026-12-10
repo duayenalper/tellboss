@@ -1,6 +1,6 @@
 /**
  * Founder menu import → draft MenuVersion
- * Accepts tellboss-menu/v1 JSON or tellboss-menu-sealed/v1 (.menu)
+ * Accepts tellboss-menu/v1 JSON, tellboss-menu-package/v1, or legacy tellboss-menu-sealed/v1 (.menu)
  *
  *   DATABASE_URL=... VENUE_ID=... ORG_ID=... MENU_JSON=./sample.json \
  *     pnpm --filter @tellboss/api import:menu

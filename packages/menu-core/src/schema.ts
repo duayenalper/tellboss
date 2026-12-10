@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const MENU_SCHEMA = 'tellboss-menu/v1' as const
+export const MENU_PACKAGE_SCHEMA = 'tellboss-menu-package/v1' as const
 
 const ItemSchema = z.object({
   name: z.string().trim().min(1).max(200),

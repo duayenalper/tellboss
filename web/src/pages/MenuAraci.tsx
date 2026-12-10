@@ -9,7 +9,7 @@ import { MenuGuestPreview } from '../components/MenuGuestPreview'
 import { CONTACT_EMAIL } from '../data/site'
 import { extractMenuFromFile } from '../lib/menuExtract'
 import { fileToJpegDataUrl } from '../lib/menuImages'
-import { sealMenuFile, sealedFileName } from '../lib/menuSeal'
+import { packMenuFile, menuPackageFileName } from '../lib/menuPackage'
 import {
   buildMenuFile,
   countImages,
@@ -65,7 +65,7 @@ export function MenuAraci() {
   const [progress, setProgress] = useState('')
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
-  const [sealedReady, setSealedReady] = useState(false)
+  const [packageReady, setPackageReady] = useState(false)
   const [shareSupported, setShareSupported] = useState(false)
 
   const categories = useMemo(() => {
@@ -91,7 +91,7 @@ export function MenuAraci() {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
     const kind = kindHint ?? (isPdf ? 'pdf' : 'photo')
     setError('')
-    setSealedReady(false)
+    setPackageReady(false)
     setPhase('digitizing')
     setProgress(
       kind === 'pdf' ? 'PDF dijital menüye dönüştürülüyor…' : 'Menü fotoğrafı dijital hale getiriliyor…',
@@ -131,18 +131,18 @@ export function MenuAraci() {
 
   function updateItem(id: string, patch: Partial<MenuItemDraft>) {
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)))
-    setSealedReady(false)
+    setPackageReady(false)
   }
 
   function updateGroupTranslation(item: MenuItemDraft, field: 'categoryEn' | 'subcategoryEn', value: string) {
     setItems(prev => prev.map(row => row.category.trim() === item.category.trim() &&
       (field === 'categoryEn' || row.subcategory.trim() === item.subcategory.trim()) ? { ...row, [field]: value } : row))
-    setSealedReady(false)
+    setPackageReady(false)
   }
 
   function removeItem(id: string) {
     setItems((prev) => prev.filter((item) => item.id !== id))
-    setSealedReady(false)
+    setPackageReady(false)
   }
 
   function addItem() {
@@ -159,7 +159,7 @@ export function MenuAraci() {
       },
     ])
     setPhase((p) => (p === 'idle' ? 'ready' : p))
-    setSealedReady(false)
+    setPackageReady(false)
   }
 
   function assignPoolImage(dataUrl: string) {
@@ -184,40 +184,42 @@ export function MenuAraci() {
     })
   }
 
-  async function makeSealedBlob() {
-    const sealed = await sealMenuFile(buildPayload())
-    const text = JSON.stringify(sealed, null, 2)
+  function makeMenuPackageBlob() {
+    const packet = packMenuFile(buildPayload())
     return {
-      sealed,
-      blob: new Blob([text], { type: 'application/octet-stream' }),
-      name: sealedFileName(venueName || 'isletme'),
+      blob: new Blob([JSON.stringify(packet)], { type: 'application/octet-stream' }),
+      name: menuPackageFileName(venueName || 'isletme'),
     }
   }
 
-  async function downloadSealed() {
+  async function downloadMenuPackage() {
     if (!readyItems.length) return
     if (!venueName.trim()) {
       setError('İndirmeden önce işletme adını yazın — başvuru paketine işlenir.')
       return
     }
-    const { blob, name } = await makeSealedBlob()
+    const { blob, name } = makeMenuPackageBlob()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
     a.download = name
     a.click()
     URL.revokeObjectURL(url)
-    setSealedReady(true)
+    setPackageReady(true)
     setToast('Menü indirildi. Bu dosyayı bize mail ile gönderin; sisteme biz ekleriz.')
   }
 
-  async function shareSealed() {
+  async function shareMenuPackage() {
     if (!readyItems.length) return
-    const { blob, name } = await makeSealedBlob()
+    if (!venueName.trim()) {
+      setError('Paylaşmadan önce işletme adını yazın — başvuru paketine işlenir.')
+      return
+    }
+    const { blob, name } = makeMenuPackageBlob()
     const file = new File([blob], name, { type: 'application/octet-stream' })
     if (!navigator.canShare?.({ files: [file] })) {
       setToast('Bu tarayıcı paylaşımı desteklemiyor. Menüyü indirip mailinize ekleyin.')
-      await downloadSealed()
+      await downloadMenuPackage()
       return
     }
     try {
@@ -226,7 +228,7 @@ export function MenuAraci() {
         title: 'TellBoss menü',
         text: 'Dijital menü dosyası — TellBoss başvurusu için.',
       })
-      setSealedReady(true)
+      setPackageReady(true)
       setToast('Paylaşım açıldı. Gmail seçip dosyayı bize iletebilirsiniz.')
     } catch {
       // user cancelled
@@ -569,7 +571,7 @@ export function MenuAraci() {
                     <button
                       type="button"
                       className="btn btn--primary"
-                      onClick={() => void downloadSealed()}
+                      onClick={() => void downloadMenuPackage()}
                       disabled={!readyItems.length}
                     >
                       Menüyü indir
@@ -578,7 +580,7 @@ export function MenuAraci() {
                       <button
                         type="button"
                         className="btn btn--ghost"
-                        onClick={() => void shareSealed()}
+                        onClick={() => void shareMenuPackage()}
                         disabled={!readyItems.length}
                       >
                         Paylaş / mail’e gönder
@@ -601,7 +603,7 @@ export function MenuAraci() {
                   {shareSupported ? ' (veya Paylaş ile Gmail deneyin)' : ''}.
                 </p>
 
-                {sealedReady ? (
+                {packageReady ? (
                   <p className="menu-tool__next">
                     Menü indirildi.{' '}
                     <button type="button" className="text-link-btn" onClick={openApplicationMail}>

@@ -1,4 +1,4 @@
-export { MENU_SCHEMA, TellBossMenuFileSchema } from './schema'
+export { MENU_SCHEMA, MENU_PACKAGE_SCHEMA, TellBossMenuFileSchema } from './schema'
 export type { TellBossMenuFile, NormalizedMenu, NormalizedItem } from './schema'
 export { parseMenuJson, validateMenu } from './validate'
 export type { MenuValidationError, MenuValidationResult } from './validate'

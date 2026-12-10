@@ -4,7 +4,7 @@
 | --- | --- |
 | **Aktif paket** | G08 |
 | **Durum** | `ready` (G08 ve yeni test turu 01–09 yerel kabulü GEÇ; saha/üretim kapıları açık) |
-| **Branch** | `test-round2-09-billing` |
+| **Branch** | `menu-package-without-key` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
 | **Önceki tamamlanan** | G08 genel regresyon ve uçtan uca ürün kabulü |
 | **Sonraki somut test** | R1–R5 işletme/saha kabulü ve yetkili harici servis doğrulamaları |
@@ -12,6 +12,8 @@
 ## Şimdi ne yapılıyor?
 
 G01–G08 yerel ürün kabulü tamam: Cafe siparişi, Hotel hizmetleri, departman, sipariş kodu, geri bildirim, çift dilli içerik, marka ve genel regresyon. Bkz. `docs/acceptance/G01.md`–`docs/acceptance/G08.md`.
+
+Anahtarsız `.menu` taşıma paketi geçişi tamamlandı: [P03 kabul](../acceptance/P03.md). Gerçek tarayıcıdan indirilen yeni dosya özel anahtarsız taslağa aktarılıp yetkili yayın ve gerçek mutfak siparişi ile doğrulandı. Eski şifreli paket uyumluluğu korundu; 84 otomatik test ve tam ürün regresyonu GEÇ.
 
 ## Sıradaki somut adım
 

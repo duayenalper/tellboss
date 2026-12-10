@@ -66,7 +66,9 @@ export function loadMenuPayload(filePath: string): string {
   if (trimmed.startsWith('{')) {
     const obj = JSON.parse(trimmed) as { schema?: string }
     if (obj.schema === 'tellboss-menu-sealed/v1') {
-      return decryptSealedMenu(obj as SealedMenuPackage, readFileSync(defaultPrivateKeyPath()))
+      const keyPath = defaultPrivateKeyPath()
+      if (!existsSync(keyPath)) throw new Error('legacy_menu_private_key_required')
+      return decryptSealedMenu(obj as SealedMenuPackage, readFileSync(keyPath))
     }
   }
   return raw

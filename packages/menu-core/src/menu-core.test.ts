@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeMenu, toMinorUnits } from './normalize'
 import { parseMenuJson, validateMenu } from './validate'
-import { MENU_SCHEMA } from './schema'
+import { MENU_SCHEMA, MENU_PACKAGE_SCHEMA } from './schema'
 
 const sample = {
   schema: MENU_SCHEMA,
@@ -41,6 +41,42 @@ describe('menu-core', () => {
     const r = parseMenuJson('{no')
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error.code).toBe('invalid_json')
+  })
+
+  it('imports a versioned menu package without encryption or a key', () => {
+    const packet = { schema: MENU_PACKAGE_SCHEMA, menu: sample }
+    const result = parseMenuJson(JSON.stringify(packet))
+    expect(result).toEqual({ ok: true, menu: sample })
+    if (result.ok) expect(normalizeMenu(result.menu).items[1]?.priceMinor).toBe(7550)
+  })
+
+  it('still accepts a direct canonical JSON menu', () => {
+    expect(parseMenuJson(JSON.stringify(sample))).toEqual({ ok: true, menu: sample })
+  })
+
+  it('rejects unknown package versions and missing payload', () => {
+    for (const packet of [{ schema: 'tellboss-menu-package/v2', menu: sample }, { schema: MENU_PACKAGE_SCHEMA }]) {
+      const result = parseMenuJson(JSON.stringify(packet))
+      expect(result.ok).toBe(false)
+      if (!result.ok) expect(result.error.code).toBe('schema_mismatch')
+    }
+  })
+
+  it('validates the embedded menu rather than trusting the package marker', () => {
+    const result = parseMenuJson(JSON.stringify({
+      schema: MENU_PACKAGE_SCHEMA,
+      menu: { ...sample, categories: [] },
+    }))
+    expect(result.ok).toBe(false)
+  })
+
+  it('retains the file size limit for packages', () => {
+    const result = parseMenuJson(JSON.stringify({
+      schema: MENU_PACKAGE_SCHEMA,
+      menu: { ...sample, source: { ...sample.source, fileName: 'x'.repeat(12 * 1024 * 1024) } },
+    }))
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error.code).toBe('too_large')
   })
 
   it('normalizes prices to minor units', () => {
