@@ -306,8 +306,9 @@ export async function checkInLoyalty(
 }
 
 export async function logoutLoyalty(slug: string): Promise<void> {
-  await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/logout`, {
+  const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/loyalty/logout`, {
     method: 'POST',
     credentials: 'include',
-  }).catch(() => undefined)
+  })
+  if (!res.ok) throw new Error(`logout_failed_${res.status}`)
 }

@@ -2,7 +2,7 @@ import { localized, type GuestLang } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   checkInLoyalty,
@@ -34,6 +34,7 @@ export function LoyaltyPage() {
   const [checkInMsg, setCheckInMsg] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const pending = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -69,6 +70,8 @@ export function LoyaltyPage() {
 
   async function onRequest(e: FormEvent) {
     e.preventDefault()
+    if (pending.current) return
+    pending.current = true
     setBusy(true)
     setError(null)
     try {
@@ -77,12 +80,15 @@ export function LoyaltyPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'failed')
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
 
   async function onVerify(e: FormEvent) {
     e.preventDefault()
+    if (pending.current) return
+    pending.current = true
     setBusy(true)
     setError(null)
     try {
@@ -92,11 +98,14 @@ export function LoyaltyPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'failed')
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
 
   async function onCheckIn() {
+    if (pending.current) return
+    pending.current = true
     setBusy(true)
     setCheckInMsg(null)
     setError(null)
@@ -109,18 +118,28 @@ export function LoyaltyPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'failed')
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
 
   async function onLogout() {
+    if (pending.current) return
+    pending.current = true
     setBusy(true)
-    await logoutLoyalty(slug)
-    setAccount(null)
-    setCode('')
-    setCheckInMsg(null)
-    setStep('email')
-    setBusy(false)
+    setError(null)
+    try {
+      await logoutLoyalty(slug)
+      setAccount(null)
+      setCode('')
+      setCheckInMsg(null)
+      setStep('email')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'failed')
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
   }
 
   if (step === 'loading') {
@@ -173,7 +192,7 @@ export function LoyaltyPage() {
             {l('Hoş geldin damgası + günlük check-in. Bağlı sipariş tamamlanınca +1 damga / +10 puan. Sipariş için giriş zorunlu değil.', 'Welcome stamp and daily check-in. Completed linked orders earn 1 stamp and 10 points. Sign-in is optional for orders.')}
           </p>
           {checkInMsg !== null ? <p className="guest-calls__msg">{checkInMsg ? l('Bugünkü damga eklendi.', 'Today’s stamp added.') : l('Bugün zaten damga aldınız.', 'You already received today’s stamp.')}</p> : null}
-          {error ? <p className="guest-form__error">{mapError(error, lang)}</p> : null}
+          {error ? <p className="guest-form__error" role="alert">{mapError(error, lang)}</p> : null}
           <button
             type="button"
             className="guest-form__submit"
@@ -219,6 +238,7 @@ export function LoyaltyPage() {
             <span>{l('E-posta', 'Email')}</span>
             <input
               type="email"
+              disabled={busy}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -226,7 +246,7 @@ export function LoyaltyPage() {
               autoComplete="email"
             />
           </label>
-          {error ? <p className="guest-form__error">{mapError(error, lang)}</p> : null}
+          {error ? <p className="guest-form__error" role="alert">{mapError(error, lang)}</p> : null}
           <button className="guest-form__submit" type="submit" disabled={busy}>
             {busy ? l('Gönderiliyor…', 'Sending…') : l('Kod gönder', 'Send code')}
           </button>
@@ -242,6 +262,7 @@ export function LoyaltyPage() {
             <input
               type="text"
               inputMode="numeric"
+              disabled={busy}
               pattern="\d{6}"
               required
               maxLength={6}
@@ -251,7 +272,7 @@ export function LoyaltyPage() {
               autoComplete="one-time-code"
             />
           </label>
-          {error ? <p className="guest-form__error">{mapError(error, lang)}</p> : null}
+          {error ? <p className="guest-form__error" role="alert">{mapError(error, lang)}</p> : null}
           <button className="guest-form__submit" type="submit" disabled={busy || code.length !== 6}>
             {busy ? l('Doğrulanıyor…', 'Verifying…') : l('Doğrula', 'Verify')}
           </button>
