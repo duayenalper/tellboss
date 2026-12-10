@@ -29,7 +29,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,json,ico,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /\/snapshots\/.*\.json$/,
+            // Snapshot requests carry the publication checksum as ?c=… .
+            // Match the pathname so refreshed snapshots are also cached for offline use.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/snapshots/') && url.pathname.endsWith('.json'),
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'tellboss-snapshots',
