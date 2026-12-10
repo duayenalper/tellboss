@@ -20,6 +20,29 @@ import {
 
 type Phase = 'idle' | 'digitizing' | 'ready'
 
+/** Keep the typed decimal separator while editing; commit a nonnegative number. */
+function PriceInput({ price, onPriceChange }: { price: number | null; onPriceChange: (value: number | null) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return <input
+    aria-label="Fiyat"
+    inputMode="decimal"
+    value={draft ?? price ?? ''}
+    placeholder="Fiyat"
+    onBlur={() => setDraft(null)}
+    onChange={(e) => {
+      const raw = e.target.value.trim()
+      const numeric = Number(raw.replace(',', '.'))
+      if (raw && /^\d+(?:[.,]\d{0,2})?$/.test(raw) && Number.isFinite(numeric) && numeric >= 0) {
+        setDraft(raw)
+        onPriceChange(numeric)
+      } else {
+        setDraft('')
+        onPriceChange(null)
+      }
+    }}
+  />
+}
+
 export function MenuAraci() {
   const pdfInputRef = useRef<HTMLInputElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
@@ -487,7 +510,7 @@ export function MenuAraci() {
             {error ? <p className="menu-tool__error">{error}</p> : null}
           </div>
 
-          {phase === 'ready' && (items.length > 0 || pageDataUrls.length > 0) ? (
+          {phase === 'ready' ? (
             <>
               {pageDataUrls.length > 0 ? (
                 <div className="menu-transform">
@@ -682,21 +705,7 @@ export function MenuAraci() {
                           placeholder="Alt kategori"
                           onChange={(e) => updateItem(item.id, { subcategory: e.target.value })}
                         />
-                        <input
-                          aria-label="Fiyat"
-                          inputMode="decimal"
-                          value={item.price ?? ''}
-                          placeholder="Fiyat"
-                          onChange={(e) => {
-                            const v = e.target.value.trim()
-                            if (!v) {
-                              updateItem(item.id, { price: null })
-                              return
-                            }
-                            const n = Number.parseFloat(v.replace(',', '.'))
-                            updateItem(item.id, { price: Number.isFinite(n) ? n : null })
-                          }}
-                        />
+                        <PriceInput price={item.price} onPriceChange={(price) => updateItem(item.id, { price })} />
                         <input
                           aria-label="Açıklama"
                           value={item.description}

@@ -15,6 +15,18 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [solutionsOpen, setSolutionsOpen] = useState(false)
+  const [solutionsPinned, setSolutionsPinned] = useState(false)
+
+  function closeSolutions() {
+    setSolutionsOpen(false)
+    setSolutionsPinned(false)
+  }
+
+  function toggleSolutions() {
+    const next = !solutionsPinned
+    setSolutionsPinned(next)
+    setSolutionsOpen(next)
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -39,19 +51,30 @@ export function Nav() {
           <div
             className="nav__dd"
             onMouseEnter={() => setSolutionsOpen(true)}
-            onMouseLeave={() => setSolutionsOpen(false)}
+            onMouseLeave={(e) => {
+              if (!solutionsPinned && !e.currentTarget.contains(document.activeElement)) closeSolutions()
+            }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) closeSolutions()
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                closeSolutions()
+                e.currentTarget.querySelector('button')?.focus()
+              }
+            }}
           >
-            <button type="button" className="nav__dd-btn" aria-expanded={solutionsOpen}>
+            <button type="button" className="nav__dd-btn" aria-expanded={solutionsOpen} aria-controls="desktop-solutions" onClick={toggleSolutions}>
               Çözümler
             </button>
             {solutionsOpen ? (
-              <div className="nav__dd-panel">
+              <div className="nav__dd-panel" id="desktop-solutions">
                 {solutions.map((s) => (
-                  <Link key={s.slug} to={`/cozumler/${s.slug}`}>
+                  <Link key={s.slug} to={`/cozumler/${s.slug}`} onClick={closeSolutions}>
                     {s.title}
                   </Link>
                 ))}
-                <Link to="/karsilastirma/manuel">Manuel vs TellBoss</Link>
+                <Link to="/karsilastirma/manuel" onClick={closeSolutions}>Manuel vs TellBoss</Link>
               </div>
             ) : null}
           </div>
@@ -74,6 +97,7 @@ export function Nav() {
             className="nav__burger"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
+            aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
             onClick={() => setMenuOpen((v) => !v)}
           >
             <span />
