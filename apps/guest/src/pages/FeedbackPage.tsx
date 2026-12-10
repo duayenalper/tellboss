@@ -1,9 +1,9 @@
-import { GuestBrand } from '../components/GuestBranding'
+import { GuestBrand, useGuestProfile } from '../components/GuestBranding'
 import { useVenueCapabilities } from '../lib/guestNavigation'
 import { localized } from '../lib/i18n'
 import { useGuestLanguage } from '../lib/useGuestLanguage'
 import { LanguageSwitch } from '../components/LanguageSwitch'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { submitFeedback } from '../lib/api'
 
@@ -11,7 +11,12 @@ export function FeedbackPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
   const servicePointId = params.get('sp')
+  return <FeedbackContent key={JSON.stringify([slug, servicePointId])} slug={slug} servicePointId={servicePointId} />
+}
+
+function FeedbackContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
   const { caps } = useVenueCapabilities(slug)
+  const profile = useGuestProfile()
   const language = useGuestLanguage(slug, caps?.features.includes('i18n') === true, caps?.locale)
   const { lang } = language
   const l = (tr: string, en: string) => localized(lang, tr, en)
@@ -22,14 +27,18 @@ export function FeedbackPage() {
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const pending = useRef(false)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (pending.current || done) return
+    if (body.trim().length < 3) { setError('invalid_body'); return }
+    pending.current = true
     setBusy(true)
     setError(null)
     try {
       await submitFeedback(slug, {
-        body,
+        body: body.trim(),
         rating: rating === '' ? undefined : rating,
         contactEmail: email || undefined,
         servicePointId,
@@ -40,6 +49,7 @@ export function FeedbackPage() {
       const code = err instanceof Error ? err.message : 'submit_failed'
       setError(code)
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
@@ -49,7 +59,7 @@ export function FeedbackPage() {
       <main className="guest guest--empty">
         <GuestBrand />
         <h1>{l('Teşekkürler', 'Thank you')}</h1>
-        <p className="guest__hint">{l('Mesajınız iletildi.', 'Your message was sent.')}</p>
+        <p className="guest__hint">{l('Mesajınız iletildi.', 'Your message was sent.')}{profile?.tableLabel ? ` · ${profile.tableLabel}` : ''}</p>
         <p className="guest__hint">
           <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${servicePointId ? `?sp=${servicePointId}` : ''}`}>
             {l('Menüye dön', 'Back to menu')}
@@ -65,7 +75,7 @@ export function FeedbackPage() {
         {language.enabled && <LanguageSwitch {...language} />}
         <GuestBrand />
         <h1 className="guest__venue">{l('Geri bildirim', 'Feedback')}</h1>
-        <p className="guest__sub">{l('Deneyiminizi kısaca yazın — isteğe bağlı puan.', 'Tell us about your experience — rating optional.')}</p>
+        <p className="guest__sub">{l('Deneyiminizi kısaca yazın — isteğe bağlı puan.', 'Tell us about your experience — rating optional.')}{profile?.tableLabel ? ` · ${profile.tableLabel}` : ''}</p>
       </header>
 
       <form className="guest-form" onSubmit={onSubmit}>
@@ -73,6 +83,7 @@ export function FeedbackPage() {
           <span>{l('Mesaj', 'Message')}</span>
           <textarea
             required
+            disabled={busy}
             minLength={3}
             maxLength={2000}
             rows={5}
@@ -91,6 +102,7 @@ export function FeedbackPage() {
                 type="button"
                 className={rating === n ? 'is-active' : undefined}
                 aria-pressed={rating === n}
+                disabled={busy}
                 onClick={() => setRating(rating === n ? '' : n)}
               >
                 {n}
@@ -103,6 +115,7 @@ export function FeedbackPage() {
           <span>{l('E-posta (isteğe bağlı)', 'Email (optional)')}</span>
           <input
             type="email"
+            disabled={busy}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={l('yanit@ornek.com', 'reply@example.com')}
@@ -121,7 +134,7 @@ export function FeedbackPage() {
           />
         </label>
 
-        {error ? <p className="guest-form__error">{error === 'rate_limited' ? l('Çok fazla deneme. Biraz sonra tekrar deneyin.', 'Too many attempts. Please try again later.') : error === 'venue_not_found' || error === 'feature_not_entitled' ? l('Bu mekan için geri bildirim kapalı.', 'Feedback is unavailable for this venue.') : l('Gönderilemedi. Lütfen tekrar deneyin.', 'Could not send. Please try again.')}</p> : null}
+        {error ? <p className="guest-form__error" role="alert">{error === 'invalid_body' ? l('Lütfen en az üç karakterlik mesaj girin.', 'Enter a message of at least three characters.') : error === 'rate_limited' ? l('Çok fazla deneme. Biraz sonra tekrar deneyin.', 'Too many attempts. Please try again later.') : error === 'venue_not_found' || error === 'feature_not_entitled' ? l('Bu mekan için geri bildirim kapalı.', 'Feedback is unavailable for this venue.') : l('Gönderilemedi. Lütfen tekrar deneyin.', 'Could not send. Please try again.')}</p> : null}
 
         <button className="guest-form__submit" type="submit" disabled={busy}>
           {busy ? l('Gönderiliyor…', 'Sending…') : l('Gönder', 'Send')}
