@@ -28,6 +28,10 @@ Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](..
 3. R1–R5 işletme/saha insan onayları; gerçek posta/CDN, üretim cookie domain/SameSite ve yayın koşullarını ayrı doğrula.
 4. İzinsiz üretim deployment yapma. Mevcut yerel testler `scripts/prove-product-regression.sh --local-demo` ile tekrar çalıştırılabilir.
 
+## Yeni MacBook Codex oturumu
+
+[Devam promptu ve teslim talimatları](../mobile/CODEX-MAC-HANDOFF.md). Güncel kümülatif teslim dalı: `mobile-m03b-ios-handoff`. İlk somut iş MAC-01 bölüm 1 (gerçek Debug Simulator derleme).
+
 ## Kısa komut
 
 **sıradaki adıma geç** → `docs/dev/advance.md`
