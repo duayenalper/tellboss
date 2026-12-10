@@ -91,7 +91,6 @@ async function main() {
     idempotencyKey: reqKey,
     body: 'P11 smoke — towels',
     kind: 'housekeeping',
-    department: 'HK',
   })
   const queue = await requests.listQueue(venue.id, venue.organizationId)
   const reqOnQueue = queue.items.some((r) => r.id === req.request.id)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   type QueueRequest,
@@ -9,8 +9,12 @@ import {
   transitionRequest,
 } from '../lib/api'
 
-const COLUMNS: QueueRequest['status'][] = ['OPEN', 'IN_PROGRESS']
+const COLUMNS: QueueRequest['status'][] = ['OPEN', 'IN_PROGRESS', 'RESOLVED']
 const POLL_MS = 12_000
+const DEPARTMENT_LABELS: Record<string, string> = {
+  HK: 'Kat hizmetleri', TECH: 'Teknik servis', FRONTDESK: 'Resepsiyon', SERVICE: 'Servis',
+}
+const departmentLabel = (code: string) => DEPARTMENT_LABELS[code] ?? code
 
 function kindLabel(kind: string) {
   switch (kind) {
@@ -35,15 +39,26 @@ export function RequestQueuePage() {
   const { venueId = '' } = useParams()
   const navigate = useNavigate()
   const [items, setItems] = useState<QueueRequest[]>([])
+  const [departments, setDepartments] = useState<string[]>([])
+  const [department, setDepartment] = useState('')
+  const [counts, setCounts] = useState<Partial<Record<QueueRequest['status'], number>>>({})
+  const requestSequence = useRef(0)
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
+    const sequence = ++requestSequence.current
     try {
-      const data = await fetchRequestQueue(venueId)
+      const data = await fetchRequestQueue(venueId, department || undefined)
+      if (sequence !== requestSequence.current) return
       setItems(data.items)
+      setDepartments(data.departments)
+      setCounts(data.counts)
       setError(null)
     } catch (err) {
+      if (sequence !== requestSequence.current) return
+      setItems([])
+      setCounts({})
       const msg = err instanceof Error ? err.message : 'load_failed'
       if (msg.includes('401') || msg.includes('unauthenticated')) {
         navigate('/login', { replace: true })
@@ -55,16 +70,16 @@ export function RequestQueuePage() {
       }
       setError('Kuyruk yüklenemedi')
     }
-  }, [navigate, venueId])
+  }, [navigate, venueId, department])
 
   useEffect(() => {
     void refresh()
     const id = window.setInterval(() => void refresh(), POLL_MS)
-    return () => window.clearInterval(id)
+    return () => { window.clearInterval(id); requestSequence.current++ }
   }, [refresh])
 
   const grouped = useMemo(() => {
-    const map: Record<string, QueueRequest[]> = { OPEN: [], IN_PROGRESS: [] }
+    const map: Record<string, QueueRequest[]> = { OPEN: [], IN_PROGRESS: [], RESOLVED: [] }
     for (const r of items) {
       if (map[r.status]) map[r.status]!.push(r)
     }
@@ -129,12 +144,25 @@ export function RequestQueuePage() {
 
       {error ? <p className="op-error">{error}</p> : null}
 
-      <div className="op-board op-board--2">
+      <div className="op-queue-filter">
+        <label htmlFor="department-filter">Departman</label>
+        <select id="department-filter" disabled={busyId !== null} value={department} onChange={e => {
+          requestSequence.current++
+          setDepartment(e.target.value)
+          setItems([])
+          setCounts({})
+        }}>
+          <option value="">{departments.length === 1 ? 'Yetkili departmanım' : 'Tüm yetkili departmanlar'}</option>
+          {departments.map(d => <option key={d} value={d}>{departmentLabel(d)}</option>)}
+        </select>
+        <span>Her durum için en fazla 100 kayıt gösterilir.</span>
+      </div>
+      <div className="op-board">
         {COLUMNS.map((col) => (
           <section key={col} className="op-col">
             <h2>
               {statusLabel(col)}
-              <span>{grouped[col]?.length ?? 0}</span>
+              <span>{counts[col] ?? 0}</span>
             </h2>
             <ul>
               {(grouped[col] ?? []).map((row) => (
@@ -142,7 +170,7 @@ export function RequestQueuePage() {
                   <div className="op-card__head">
                     <strong>
                       {row.servicePoint.label}
-                      {row.department ? ` · ${row.department}` : ''}
+                      {row.department ? ` · ${departmentLabel(row.department)}` : ''}
                     </strong>
                     <time>{new Date(row.createdAt).toLocaleTimeString('tr-TR')}</time>
                   </div>
@@ -158,14 +186,14 @@ export function RequestQueuePage() {
                         {statusLabel(nextRequestStatus(row.status)!)}
                       </button>
                     ) : null}
-                    <button
+                    {row.status !== 'RESOLVED' && <button
                       type="button"
                       className="op-danger"
                       disabled={busyId === row.id}
                       onClick={() => void cancel(row)}
                     >
                       İptal
-                    </button>
+                    </button>}
                   </div>
                 </li>
               ))}

@@ -74,10 +74,10 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
       idempotencyKey: key,
       body: 'Extra towels please',
       kind: 'housekeeping',
-      department: 'HK',
     })
     expect(first.replayed).toBe(false)
     expect(first.request.status).toBe('OPEN')
+    expect(first.request.department).toBe('HK')
     expect(
       await prisma.venueEvent.count({
         where: { venueId, aggregateId: first.request.id, type: 'request.created' },
@@ -122,6 +122,43 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
     ).toBe(1)
   })
 
+  it('routes guest request kinds and returns only authorized department queues', async () => {
+    const expected = [
+      ['housekeeping', 'HK'], ['amenity', 'HK'], ['maintenance', 'TECH'],
+      ['frontdesk', 'FRONTDESK'], ['other', 'FRONTDESK'],
+    ] as const
+    const created = []
+    for (const [kind, department] of expected) {
+      const result = await requests.createPublic({ slug, servicePointId: roomId,
+        idempotencyKey: `route-${kind}-${Date.now()}`, body: 'Room service request', kind })
+      expect(result.request.department).toBe(department)
+      created.push(result.request)
+    }
+    const hk = await requests.listQueue(venueId, orgId, { roles: ['housekeeping'], includeResolved: true })
+    expect(hk.departments).toEqual(['HK'])
+    expect(hk.items.every(row => row.department === 'HK')).toBe(true)
+    const technical = await requests.listQueue(venueId, orgId, { roles: ['agent'], department: 'TECH' })
+    expect(technical.departments).toEqual(['TECH'])
+    expect(technical.items.map(row => row.id)).toContain(created[2]!.id)
+    const reception = await requests.listQueue(venueId, orgId, { roles: ['frontdesk'] })
+    expect(reception.items.every(row => row.department === 'FRONTDESK')).toBe(true)
+    const legacy = await prisma.venueRequest.update({ where: { id: created[1]!.id }, data: { department: null } })
+    const normalized = await requests.listQueue(venueId, orgId, { roles: ['housekeeping'] })
+    expect(normalized.items.find(row => row.id === legacy.id)?.department).toBe('HK')
+    await expect(requests.listQueue(venueId, orgId, { roles: ['housekeeping'], department: 'TECH' })).rejects.toBeInstanceOf(ForbiddenException)
+    await expect(requests.transition({ venueId, organizationId: orgId, requestId: created[2]!.id,
+      to: 'IN_PROGRESS', expectedVersion: created[2]!.version, roles: ['housekeeping'] })).rejects.toBeInstanceOf(ForbiddenException)
+
+    const own = created[0]!
+    const progress = await requests.transition({ venueId, organizationId: orgId, requestId: own.id,
+      to: 'IN_PROGRESS', expectedVersion: own.version, roles: ['housekeeping'] })
+    await requests.transition({ venueId, organizationId: orgId, requestId: own.id,
+      to: 'RESOLVED', expectedVersion: progress.version, roles: ['housekeeping'] })
+    const history = await requests.listQueue(venueId, orgId, { roles: ['housekeeping'], includeResolved: true })
+    expect(history.items.find(row => row.id === own.id)?.status).toBe('RESOLVED')
+    expect(history.counts.RESOLVED).toBeGreaterThan(0)
+  })
+
   it('denies room_requests on plus cafe', async () => {
     await expect(
       requests.createPublic({
@@ -158,6 +195,7 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
     })
     expect(call.replayed).toBe(false)
     expect(call.request.kind).toBe('call_waiter')
+    expect(call.request.department).toBe('SERVICE')
 
     const bill = await requests.createPublic({
       slug: `pcall-${ts}`,
@@ -167,6 +205,7 @@ describe.skipIf(!hasDb)('hotel requests e2e (pg)', () => {
       body: '',
     })
     expect(bill.request.kind).toBe('bill_request')
+    expect(bill.request.department).toBe('SERVICE')
 
     const queue = await requests.listQueue(prem.venueId, prem.organizationId)
     expect(queue.items.some((r) => r.id === call.request.id)).toBe(true)

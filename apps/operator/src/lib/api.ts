@@ -121,9 +121,11 @@ export type QueueRequest = {
   servicePoint: { id: string; label: string; kind: string }
 }
 
-export function fetchRequestQueue(venueId: string) {
-  return api<{ items: QueueRequest[] }>(
-    `/v1/venues/${encodeURIComponent(venueId)}/requests/queue`,
+export function fetchRequestQueue(venueId: string, department?: string) {
+  const params = new URLSearchParams({ includeResolved: 'true' })
+  if (department) params.set('department', department)
+  return api<{ items: QueueRequest[]; departments: string[]; counts: Partial<Record<QueueRequest['status'], number>> }>(
+    `/v1/venues/${encodeURIComponent(venueId)}/requests/queue?${params}`,
   )
 }
 

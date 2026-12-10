@@ -7,17 +7,18 @@ import {
   Param,
   Post,
   Req,
-  UnauthorizedException,
+  Query,
   UseGuards,
 } from '@nestjs/common'
 import type { Request } from 'express'
+import type { StaffRole } from '@prisma/client'
 import { SessionGuard } from '../identity/session.guard'
 import { RequestsService } from './requests.service'
 
 type Authed = Request & {
   staffSession?: {
     staffUser: {
-      memberships: Array<{ organizationId: string; venueId: string | null }>
+      memberships: Array<{ organizationId: string; venueId: string | null; role: StaffRole }>
     }
   }
 }
@@ -53,8 +54,10 @@ export class RequestsController {
 
   @Get('venues/:venueId/requests/queue')
   @UseGuards(SessionGuard)
-  async queue(@Param('venueId') venueId: string, @Req() req: Authed) {
-    return this.requests.listQueue(venueId, this.orgId(req, venueId))
+  async queue(@Param('venueId') venueId: string, @Req() req: Authed,
+    @Query('department') department?: string, @Query('includeResolved') includeResolved?: string) {
+    const access = await this.requests.resolveStaffAccess(venueId, req.staffSession?.staffUser.memberships ?? [])
+    return this.requests.listQueue(venueId, access.organizationId, { roles: access.roles, department, includeResolved: includeResolved === 'true' })
   }
 
   @Post('venues/:venueId/requests/:requestId/transition')
@@ -65,9 +68,11 @@ export class RequestsController {
     @Body() body: { to: string; expectedVersion: number },
     @Req() req: Authed,
   ) {
+    const access = await this.requests.resolveStaffAccess(venueId, req.staffSession?.staffUser.memberships ?? [])
     const request = await this.requests.transition({
       venueId,
-      organizationId: this.orgId(req, venueId),
+      organizationId: access.organizationId,
+      roles: access.roles,
       requestId,
       to: body.to,
       expectedVersion: Number(body.expectedVersion),
@@ -75,10 +80,4 @@ export class RequestsController {
     return { ok: true, request }
   }
 
-  private orgId(req: Authed, venueId: string) {
-    const memberships = req.staffSession?.staffUser.memberships ?? []
-    const hit = memberships.find((m) => m.venueId === venueId || m.venueId == null)
-    if (!hit) throw new UnauthorizedException('no_membership')
-    return hit.organizationId
-  }
 }

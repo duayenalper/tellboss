@@ -5,12 +5,14 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common'
 import { canTransitionRequest, VENUE_EVENTS, type RequestStatus } from '@tellboss/domain'
-import type { VenueRequestKind, VenueRequestStatus } from '@prisma/client'
+import type { StaffRole, VenueRequestKind, VenueRequestStatus } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
 import { EventsService } from '../events/events.service'
+import { DEPARTMENTS, departmentForKind, departmentsForRoles, kindsForDepartments, type RequestDepartment } from './departments'
 
 const KINDS = new Set<VenueRequestKind>([
   'housekeeping',
@@ -77,7 +79,7 @@ export class RequestsService {
         venueId_idempotencyKey: { venueId: venue.id, idempotencyKey: key },
       },
     })
-    if (existing) return { request: existing, replayed: true }
+    if (existing) return { request: { ...existing, department: departmentForKind(existing.kind) }, replayed: true }
 
     try {
       const request = await this.prisma.venueRequest.create({
@@ -87,7 +89,7 @@ export class RequestsService {
           idempotencyKey: key,
           body,
           kind,
-          department: input.department?.trim() || null,
+          department: departmentForKind(kind),
           status: 'OPEN',
           version: 1,
         },
@@ -98,7 +100,7 @@ export class RequestsService {
         servicePointId: sp.id,
         aggregateType: 'request',
         aggregateId: request.id,
-        payload: { status: request.status, kind: request.kind },
+        payload: { status: request.status, kind: request.kind, department: request.department },
       })
       return { request, replayed: false }
     } catch {
@@ -107,25 +109,42 @@ export class RequestsService {
           venueId_idempotencyKey: { venueId: venue.id, idempotencyKey: key },
         },
       })
-      if (again) return { request: again, replayed: true }
+      if (again) return { request: { ...again, department: departmentForKind(again.kind) }, replayed: true }
       throw new ConflictException('create_conflict')
     }
   }
 
-  async listQueue(venueId: string, organizationId: string) {
-    await this.assertStaffQueue(venueId, organizationId)
-    const items = await this.prisma.venueRequest.findMany({
-      where: {
-        venueId,
-        status: { in: ['OPEN', 'IN_PROGRESS'] },
-      },
-      orderBy: { createdAt: 'asc' },
+  async resolveStaffAccess(venueId: string, memberships: Array<{ organizationId: string; venueId: string | null; role: StaffRole }>) {
+    const eligible = memberships.filter(m => m.venueId === venueId || m.venueId === null)
+    const venue = await this.prisma.venue.findFirst({ where: { id: venueId, organizationId: { in: eligible.map(m => m.organizationId) } } })
+    if (!venue) throw new UnauthorizedException('no_membership')
+    return { organizationId: venue.organizationId, roles: eligible.filter(m => m.organizationId === venue.organizationId).map(m => m.role) }
+  }
+
+  async listQueue(venueId: string, organizationId: string, options: {
+    roles?: StaffRole[]; department?: string; includeResolved?: boolean
+  } = {}) {
+    const venue = await this.assertStaffQueue(venueId, organizationId)
+    const allowed = options.roles ? departmentsForRoles(options.roles) : [...DEPARTMENTS]
+    const departments = allowed.filter(d => venue.vertical === 'hotel' ? d !== 'SERVICE' : d === 'SERVICE')
+    if (options.department && !departments.includes(options.department as RequestDepartment)) throw new ForbiddenException('department_forbidden')
+    const selected = options.department ? [options.department as RequestDepartment] : departments
+    const kind = { in: kindsForDepartments(selected) }
+    const statuses: VenueRequestStatus[] = options.includeResolved ? ['OPEN', 'IN_PROGRESS', 'RESOLVED'] : ['OPEN', 'IN_PROGRESS']
+    const groups = await Promise.all(statuses.map(status => this.prisma.venueRequest.findMany({
+      where: { venueId, kind, status },
+      orderBy: { createdAt: status === 'RESOLVED' ? 'desc' : 'asc' },
       take: 100,
-      include: {
-        servicePoint: { select: { id: true, label: true, kind: true } },
-      },
-    })
-    return { items }
+      include: { servicePoint: { select: { id: true, label: true, kind: true } } },
+    })))
+    // Older rows may have no department or a legacy label. Derive their effective
+    // department from kind without rewriting historical records.
+    const counts = await this.prisma.venueRequest.groupBy({ by: ['status'], where: { venueId, kind, status: { in: statuses } }, _count: { _all: true } })
+    return {
+      items: groups.flat().map(row => ({ ...row, department: departmentForKind(row.kind) })),
+      departments,
+      counts: Object.fromEntries(counts.map(row => [row.status, row._count._all])),
+    }
   }
 
   async transition(input: {
@@ -134,6 +153,7 @@ export class RequestsService {
     requestId: string
     to: string
     expectedVersion: number
+    roles?: StaffRole[]
   }) {
     await this.assertStaffQueue(input.venueId, input.organizationId)
     const to = input.to as RequestStatus
@@ -145,6 +165,9 @@ export class RequestsService {
       where: { id: input.requestId, venueId: input.venueId },
     })
     if (!row) throw new NotFoundException('request_not_found')
+    if (input.roles && !departmentsForRoles(input.roles).includes(departmentForKind(row.kind))) {
+      throw new ForbiddenException('department_forbidden')
+    }
     if (row.version !== input.expectedVersion) {
       throw new ConflictException('version_conflict')
     }
@@ -185,7 +208,7 @@ export class RequestsService {
         version: fresh.version,
       },
     })
-    return fresh
+    return { ...fresh, department: departmentForKind(fresh.kind) }
   }
 
   private assertCreateEntitled(

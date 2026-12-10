@@ -40,7 +40,6 @@ async function main() {
     idempotencyKey: key,
     body: 'P10 smoke — extra pillows',
     kind: 'housekeeping',
-    department: 'HK',
   })
 
   const replay = await requests.createPublic({
