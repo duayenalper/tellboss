@@ -6,6 +6,7 @@ import { RequestQueuePage } from './pages/RequestQueuePage'
 import { BrandingPage } from './pages/BrandingPage'
 import { DealPage } from './pages/DealPage'
 import { PlanPage } from './pages/PlanPage'
+import { FeedbackPage } from './pages/FeedbackPage'
 import { SoldOutPage } from './pages/SoldOutPage'
 
 export function App() {
@@ -15,6 +16,7 @@ export function App() {
       <Route path="/home" element={<HomePage />} />
       <Route path="/board/:venueId" element={<BoardPage />} />
       <Route path="/requests/:venueId" element={<RequestQueuePage />} />
+      <Route path="/feedback/:venueId" element={<FeedbackPage />} />
       <Route path="/sold-out/:venueId" element={<SoldOutPage />} />
       <Route path="/deal/:venueId" element={<DealPage />} />
       <Route path="/branding/:venueId" element={<BrandingPage />} />

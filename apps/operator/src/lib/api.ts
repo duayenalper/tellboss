@@ -402,3 +402,20 @@ export function markInvoicePaid(venueId: string, invoiceId: string) {
     { method: 'POST' },
   )
 }
+
+export type FeedbackView = {
+  venue: { name: string; timezone: string }
+  items: Array<{
+    id: string; rating: number | null; body: string; contactEmail: string | null
+    servicePointId: string | null; status: 'received' | 'notified' | 'archived'; createdAt: string
+    servicePoint: { id: string; label: string; guestLabel: string | null; kind: string } | null
+  }>
+  summary: { total: number; rated: number; averageRating: number | null }
+  pagination: { skip: number; take: number; total: number }
+}
+export type FeedbackFilters = { from: string; to: string; rating: string }
+export function fetchFeedback(venueId: string, filters: FeedbackFilters, skip = 0, take = 20) {
+  const params = new URLSearchParams({ skip: String(skip), take: String(take) })
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
+  return api<FeedbackView>(`/v1/venues/${encodeURIComponent(venueId)}/feedback?${params}`)
+}

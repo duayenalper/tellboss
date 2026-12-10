@@ -9,6 +9,8 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { createHash } from 'node:crypto'
+import type { StaffRole } from '@prisma/client'
+import { feedbackQuery, type FeedbackFilters } from './feedback-filters'
 import { VENUE_EVENTS } from '@tellboss/domain'
 import { PrismaService } from '../prisma/prisma.service'
 import { EntitlementsService } from '../entitlements/entitlements.service'
@@ -134,27 +136,37 @@ export class FeedbackService {
     return { ok: true, id: row.id, status: fresh?.status ?? 'received' }
   }
 
-  async listForVenue(venueId: string, organizationId: string, take = 50) {
-    const venue = await this.prisma.venue.findFirst({
-      where: { id: venueId, organizationId },
-    })
-    if (!venue) throw new NotFoundException('venue_not_found')
+  async resolveStaffAccess(venueId: string, memberships: Array<{ organizationId: string; venueId: string | null; role: StaffRole }>) {
+    const eligible = memberships.filter(m => (m.venueId === venueId || m.venueId === null) &&
+      ['owner', 'manager', 'platform_admin'].includes(m.role))
+    const venue = await this.prisma.venue.findFirst({ where: { id: venueId, organizationId: { in: eligible.map(m => m.organizationId) } } })
+    if (!venue) throw new ForbiddenException('feedback_access_required')
+    return venue.organizationId
+  }
 
-    const items = await this.prisma.feedbackMessage.findMany({
-      where: { venueId },
-      orderBy: { createdAt: 'desc' },
-      take: Math.min(Math.max(take, 1), 100),
-      select: {
-        id: true,
-        rating: true,
-        body: true,
-        contactEmail: true,
-        servicePointId: true,
-        status: true,
-        createdAt: true,
-      },
-    })
-    return { items }
+  async listForVenue(venueId: string, organizationId: string, filters: FeedbackFilters = {}) {
+    const venue = await this.prisma.venue.findFirst({ where: { id: venueId, organizationId } })
+    if (!venue) throw new NotFoundException('venue_not_found')
+    const query = feedbackQuery(filters, venue.timezone)
+    const where = { venueId, ...query.where }
+    const [items, totals] = await this.prisma.$transaction([
+      this.prisma.feedbackMessage.findMany({
+        where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: query.take, skip: query.skip,
+        select: { id: true, rating: true, body: true, contactEmail: true, servicePointId: true, status: true, createdAt: true },
+      }),
+      this.prisma.feedbackMessage.aggregate({ where, _count: { _all: true, rating: true }, _avg: { rating: true } }),
+    ])
+    // Legacy schema stores the optional SP id without a relation. Resolve only
+    // service points belonging to this venue; preserve historical missing labels.
+    const pointIds = items.flatMap(row => row.servicePointId ? [row.servicePointId] : [])
+    const points = await this.prisma.servicePoint.findMany({ where: { venueId, id: { in: pointIds } }, select: { id: true, label: true, guestLabel: true, kind: true } })
+    const byId = new Map(points.map(point => [point.id, point]))
+    return {
+      venue: { name: venue.name, timezone: venue.timezone },
+      items: items.map(row => ({ ...row, servicePoint: row.servicePointId ? byId.get(row.servicePointId) ?? null : null })),
+      summary: { total: totals._count._all, rated: totals._count.rating, averageRating: totals._avg.rating },
+      pagination: { skip: query.skip, take: query.take, total: totals._count._all },
+    }
   }
 
   /** test helper */

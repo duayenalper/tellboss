@@ -465,3 +465,26 @@ a.op-ghost {
 .op-order-identity { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .op-order-code { color: var(--accent); font-family: var(--mono); font-size: 1.15rem; overflow-wrap: anywhere; }
 .op-order-identity span { color: var(--ink); font-weight: 600; }
+
+.op-feedback-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1rem 0 .5rem; }
+.op-feedback-filters label { display: grid; gap: .3rem; color: var(--muted); font-size: .85rem; }
+.op-feedback-filters input, .op-feedback-filters select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .55rem .65rem; color-scheme: dark; }
+.op-feedback-filters button { min-height: 38px; }
+.op-feedback-hint { font-size: .8rem; margin-bottom: 1.25rem; }
+.op-feedback-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin: 1rem 0; }
+.op-feedback-stats > div { display: grid; gap: .5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.op-feedback-stats span { color: var(--muted); font-size: .85rem; }
+.op-feedback-stats strong { color: var(--accent); font-size: 1.6rem; }
+.op-feedback-list { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.op-feedback-card { padding: 1rem; }
+.op-feedback-head { display: flex; justify-content: space-between; gap: .8rem; align-items: center; }
+.op-feedback-head strong { color: var(--accent); }
+.op-feedback-head time { font-size: .8rem; color: var(--muted); }
+.op-feedback-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.op-feedback-card dl { display: flex; flex-wrap: wrap; gap: .7rem 2rem; margin: 0; }
+.op-feedback-card dt { color: var(--muted); font-size: .75rem; }
+.op-feedback-card dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.op-feedback-pagination { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin-top: 1rem; }
+.op-feedback-pagination span { color: var(--muted); }
+.op-feedback-empty { padding: 2rem 0; }
+@media (max-width: 600px) { .op-feedback-stats { grid-template-columns: 1fr; } .op-feedback-head { align-items: flex-start; flex-direction: column; } }

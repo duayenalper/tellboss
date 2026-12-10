@@ -6,6 +6,7 @@ export function HomePage() {
   const navigate = useNavigate()
   const [venueId, setVenueId] = useState<string | null>(null)
   const [email, setEmail] = useState('')
+  const [canFeedback, setCanFeedback] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -18,6 +19,7 @@ export function HomePage() {
           return
         }
         setVenueId(hit.venueId)
+        setCanFeedback(me.memberships.some(m => m.organizationId === hit.organizationId && (m.venueId === hit.venueId || m.venueId === null) && ['owner', 'manager', 'platform_admin'].includes(m.role)))
       })
       .catch(() => navigate('/login', { replace: true }))
   }, [navigate])
@@ -50,6 +52,7 @@ export function HomePage() {
             <Link className="op-home-link" to={`/requests/${venueId}`}>
               İstekler
             </Link>
+            {canFeedback && <Link className="op-home-link" to={`/feedback/${venueId}`}>Geri bildirimler</Link>}
             <Link className="op-home-link" to={`/sold-out/${venueId}`}>
               Tükendi
             </Link>

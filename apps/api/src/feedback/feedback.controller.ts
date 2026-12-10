@@ -7,17 +7,17 @@ import {
   Post,
   Query,
   Req,
-  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common'
 import type { Request } from 'express'
+import type { StaffRole } from '@prisma/client'
 import { SessionGuard } from '../identity/session.guard'
 import { FeedbackService } from './feedback.service'
 
 type Authed = Request & {
   staffSession?: {
     staffUser: {
-      memberships: Array<{ organizationId: string; venueId: string | null }>
+      memberships: Array<{ organizationId: string; venueId: string | null; role: StaffRole }>
     }
   }
 }
@@ -62,11 +62,15 @@ export class FeedbackController {
   async list(
     @Param('venueId') venueId: string,
     @Query('take') take: string | undefined,
+    @Query('skip') skip: string | undefined,
+    @Query('rating') rating: string | undefined,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
     @Req() req: Authed,
   ) {
-    const memberships = req.staffSession?.staffUser.memberships ?? []
-    const hit = memberships.find((m) => m.venueId === venueId || m.venueId == null)
-    if (!hit) throw new UnauthorizedException('no_membership')
-    return this.feedback.listForVenue(venueId, hit.organizationId, take ? Number(take) : 50)
+    const organizationId = await this.feedback.resolveStaffAccess(venueId, req.staffSession?.staffUser.memberships ?? [])
+    return this.feedback.listForVenue(venueId, organizationId, {
+      take: take === undefined ? undefined : Number(take), skip: skip === undefined ? undefined : Number(skip), rating, from, to,
+    })
   }
 }
