@@ -4,10 +4,10 @@
 | --- | --- |
 | **Aktif paket** | G08 |
 | **Durum** | `ready` (G08 yerel ürün kabulü GEÇ; saha/üretim kapıları açık) |
-| **Branch** | `test-round2-02-marketing-menu` |
+| **Branch** | `test-round2-03-plus-cafe` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
 | **Önceki tamamlanan** | G08 genel regresyon ve uçtan uca ürün kabulü |
-| **Sonraki somut test** | 03 — Plus Cafe sipariş yönetimi |
+| **Sonraki somut test** | 04 — Plus Hotel oda talepleri ve departman yönetimi |
 
 ## Şimdi ne yapılıyor?
 
@@ -16,7 +16,7 @@ G01–G08 yerel ürün kabulü tamam: Cafe siparişi, Hotel hizmetleri, departma
 ## Sıradaki somut adım
 
 1. G08 sonrası teknik hazırlık tamamlandı: [PREFLIGHT](../acceptance/PREFLIGHT.md).
-2. Yeni test turu 01 — [Standart QR menü](../acceptance/ROUND2-01.md) 19/19 GEÇ; 34 ekran görüntüsü. 02 — [Marketing ve menü oluşturma aracı](../acceptance/ROUND2-02.md) 25/25 grup, 48/48 CTA alt senaryo, 232 ekran. Sıradaki 03 — Plus Cafe (adım adım).
+2. Yeni test turu 01 — [Standart QR menü](../acceptance/ROUND2-01.md) 19/19 GEÇ; 34 ekran görüntüsü. 02 — [Marketing ve menü oluşturma aracı](../acceptance/ROUND2-02.md) 25/25 grup, 48/48 CTA alt senaryo, 232 ekran. 03 — [Plus Cafe](../acceptance/ROUND2-03.md) 21/21 GEÇ, 67 ekran. Sıradaki 04 — Plus Hotel (adım adım).
 3. R1–R5 işletme/saha insan onayları; gerçek posta/CDN, üretim cookie domain/SameSite ve yayın koşullarını ayrı doğrula.
 4. İzinsiz üretim deployment yapma. Mevcut yerel testler `scripts/prove-product-regression.sh --local-demo` ile tekrar çalıştırılabilir.
 

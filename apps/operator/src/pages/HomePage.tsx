@@ -1,24 +1,32 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { fetchMe, logout } from '../lib/api'
+import { fetchMe, fetchVenuePlan, logout } from '../lib/api'
 
 export function HomePage() {
   const navigate = useNavigate()
   const [venueId, setVenueId] = useState<string | null>(null)
+  const [features, setFeatures] = useState<string[]>([])
   const [email, setEmail] = useState('')
   const [canFeedback, setCanFeedback] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchMe()
-      .then((me) => {
+      .then(async (me) => {
         setEmail(me.email)
         const hit = me.memberships.find((m) => m.venueId)
         if (!hit?.venueId) {
           setError('Venue üyeliği yok')
           return
         }
-        setVenueId(hit.venueId)
+        try {
+          const plan = await fetchVenuePlan(hit.venueId)
+          setFeatures(plan.features)
+          setVenueId(hit.venueId)
+        } catch {
+          setError('İşletme planı yüklenemedi. Tekrar giriş yapın.')
+          return
+        }
         setCanFeedback(me.memberships.some(m => m.organizationId === hit.organizationId && (m.venueId === hit.venueId || m.venueId === null) && ['owner', 'manager', 'platform_admin'].includes(m.role)))
       })
       .catch(() => navigate('/login', { replace: true }))
@@ -46,22 +54,22 @@ export function HomePage() {
         {error ? <p className="op-error">{error}</p> : null}
         {venueId ? (
           <div className="op-home-links">
-            <Link className="op-home-link" to={`/board/${venueId}`}>
+            {(features.includes('kitchen_board') || features.includes('room_service')) && <Link className="op-home-link" to={`/board/${venueId}`}>
               Mutfak tahtası
-            </Link>
-            <Link className="op-home-link" to={`/requests/${venueId}`}>
+            </Link>}
+            {features.includes('request_queue') && <Link className="op-home-link" to={`/requests/${venueId}`}>
               İstekler
-            </Link>
-            {canFeedback && <Link className="op-home-link" to={`/feedback/${venueId}`}>Geri bildirimler</Link>}
-            <Link className="op-home-link" to={`/sold-out/${venueId}`}>
+            </Link>}
+            {canFeedback && features.includes('email_feedback') && <Link className="op-home-link" to={`/feedback/${venueId}`}>Geri bildirimler</Link>}
+            {features.includes('sold_out') && <Link className="op-home-link" to={`/sold-out/${venueId}`}>
               Tükendi
-            </Link>
-            <Link className="op-home-link" to={`/deal/${venueId}`}>
+            </Link>}
+            {features.includes('deal') && <Link className="op-home-link" to={`/deal/${venueId}`}>
               Günün fırsatı
-            </Link>
-            <Link className="op-home-link" to={`/branding/${venueId}`}>
+            </Link>}
+            {features.includes('full_branding') && <Link className="op-home-link" to={`/branding/${venueId}`}>
               Marka & sezon
-            </Link>
+            </Link>}
             <Link className="op-home-link" to={`/plan/${venueId}`}>
               Abonelik / plan
             </Link>

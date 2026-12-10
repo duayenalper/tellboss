@@ -91,6 +91,14 @@ describe.skipIf(!hasDb)('premium branding e2e (pg)', () => {
     ).rejects.toBeInstanceOf(ForbiddenException)
     expect((await premium.getPublicProfile(plusSlug)).branding).toBeNull()
   })
+  it('exposes basic Plus QR labels without enabling custom premium labels', async () => {
+    const point = await prisma.servicePoint.create({ data: { venueId: plusVenue, kind: 'table', label: 'T1', guestLabel: 'Premium-only label' } })
+    const profile = await premium.getPublicProfile(plusSlug, point.id)
+    expect(profile.tableLabel).toBe('T1')
+    expect(profile.features).not.toContain('table_labels')
+    expect((await premium.getPublicProfile(plusSlug, tableId)).tableLabel).toBeNull()
+  })
+
   it('supports hotel branding but keeps cafe-only season and labels gated', async () => {
     const staff = await premium.getStaffBranding(hotelVenue, hotelOrg)
     expect(staff.features).toContain('full_branding')

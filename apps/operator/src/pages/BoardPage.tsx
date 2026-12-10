@@ -18,6 +18,7 @@ export function BoardPage() {
   const navigate = useNavigate()
   const [orders, setOrders] = useState<BoardOrder[]>([])
   const [fingerprint, setFingerprint] = useState('')
+  const [actionError, setActionError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [live, setLive] = useState<'sse' | 'poll' | 'off'>('off')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -102,12 +103,13 @@ export function BoardPage() {
     const to = nextStatus(order.status)
     if (!to) return
     setBusyId(order.id)
+    setActionError(null)
     try {
       await transitionOrder(venueId, order.id, to, order.version)
       await refresh()
     } catch {
-      setError('Geçiş çakıştı — tahta yenilendi')
       await refresh()
+      setActionError('Durum güncellenemedi — tahta yenilendi. Tekrar deneyin.')
     } finally {
       setBusyId(null)
     }
@@ -115,12 +117,13 @@ export function BoardPage() {
 
   async function cancel(order: BoardOrder) {
     setBusyId(order.id)
+    setActionError(null)
     try {
       await transitionOrder(venueId, order.id, 'CANCELLED', order.version)
       await refresh()
     } catch {
-      setError('İptal başarısız — yenilendi')
       await refresh()
+      setActionError('İptal başarısız — tahta yenilendi. Tekrar deneyin.')
     } finally {
       setBusyId(null)
     }
@@ -142,7 +145,7 @@ export function BoardPage() {
           <span className={`op-live op-live--${live}`}>
             {live === 'sse' ? 'canlı' : live === 'poll' ? 'poll 12s' : '…'}
           </span>
-          <button type="button" className="op-ghost" onClick={() => void refresh()}>
+          <button type="button" className="op-ghost" onClick={() => { setActionError(null); void refresh() }}>
             Yenile
           </button>
           <button type="button" className="op-ghost" onClick={() => void onLogout()}>
@@ -151,7 +154,8 @@ export function BoardPage() {
         </div>
       </header>
 
-      {error ? <p className="op-error">{error}</p> : null}
+      {error ? <p className="op-error" role="alert">{error}</p> : null}
+      {actionError ? <p className="op-error" role="alert">{actionError}</p> : null}
       <p className="op-fp">fp {fingerprint ? fingerprint.slice(0, 24) : '—'}</p>
 
       <div className="op-board">
@@ -205,7 +209,7 @@ export function BoardPage() {
       <p className="op-foot">
         <Link to="/home">Ana sayfa</Link>
         {' · '}
-        <Link to={`/requests/${venueId}`}>Oda istekleri</Link>
+        <Link to={`/requests/${venueId}`}>İstekler</Link>
         {' · '}
         <Link to="/login">Hesap değiştir</Link>
       </p>

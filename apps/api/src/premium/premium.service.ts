@@ -41,11 +41,11 @@ export class PremiumService {
         : null
 
     let tableLabel: string | null = null
-    if (servicePointId && features.has('table_labels')) {
+    if (servicePointId && (features.has('ordering') || features.has('room_requests') || features.has('table_labels'))) {
       const sp = await this.prisma.servicePoint.findFirst({
         where: { id: servicePointId, venueId: venue.id, active: true },
       })
-      if (sp) tableLabel = sp.guestLabel?.trim() || sp.label
+      if (sp) tableLabel = (features.has('table_labels') ? sp.guestLabel?.trim() : null) || sp.label
     }
 
     return {
