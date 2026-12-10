@@ -2,11 +2,15 @@
 
 Token-ekonomik ilerleme. Uzun yeniden mimari yazma.
 
+## Mobil yol haritası (M01–M08)
+
+Aktif paket Mxx ise [iOS yol haritası](../mobile/IOS-ROADMAP.md) ve ilgili Mxx kabul belgesi esas alınır. Yalnız aktif dilim (ör. M01-B) uygulanır; MAC-01 ilk gerçek Xcode/cihaz kapısıdır. Harici kabul bekliyorsa bunu tamamlandı sayma.
+
 ## Her çağrıda
 
 1. `docs/dev/STATE.md` oku.
-2. Aktif `docs/acceptance/Pxx.md` oku.
-3. Master plan ilgili Pxx bölümüne bak (`docs/architecture/MASTER-PLAN.md` §14).
+2. Aktif `docs/acceptance/Pxx.md` veya `Mxx.md` oku.
+3. Master plan ilgili Pxx veya mobil Mxx yol haritasına bak.
 4. **Yalnızca aktif paketin sıradaki somut işini** yap (küçük PR dilimi).
 5. Acceptance’ı güncelle (checkbox / kanıt / NOTLAR).
 6. `STATE.md` güncelle: durum, sıradaki somut adım, blokör.

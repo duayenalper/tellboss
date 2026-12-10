@@ -10,7 +10,7 @@ bash scripts/dev-status.sh
 ```
 
 Kısa komut (AI/insan): **sıradaki adıma geç** → [`docs/dev/advance.md`](docs/dev/advance.md)  
-Durum: [`docs/dev/STATE.md`](docs/dev/STATE.md)
+Durum: [`docs/dev/STATE.md`](docs/dev/STATE.md) · [iOS öncelikli yol haritası](docs/mobile/IOS-ROADMAP.md)
 
 ## Hızlı başlangıç (P01)
 

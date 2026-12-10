@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | G08 |
-| **Durum** | `ready` (G08 ve yeni test turu 01–09 yerel kabulü GEÇ; saha/üretim kapıları açık) |
-| **Branch** | `stability-founder-slug` |
+| **Aktif paket** | M01-B |
+| **Durum** | `ready` (M01-A yerel hazırlık GEÇ; M01-B sırada, staging ve cihaz kabulü açık) |
+| **Branch** | `mobile-m01-foundation` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | G08 genel regresyon ve uçtan uca ürün kabulü |
-| **Sonraki somut test** | R1–R5 işletme/saha kabulü ve yetkili harici servis doğrulamaları |
+| **Önceki tamamlanan** | M01-A mobil temel durum ve yerel preflight |
+| **Sonraki somut test** | M01-B — ortam ve tarayıcı bağlantı sözleşmesi |
 
 ## Şimdi ne yapılıyor?
 
@@ -17,7 +17,11 @@ Anahtarsız `.menu` taşıma paketi geçişi tamamlandı: [P03 kabul](../accepta
 
 Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](../acceptance/STABILITY-2026-12-10.md). Founder işletme kodu doğrulaması eklendi; anahtarsız paket uçtan uca yeniden geçti.
 
-## Sıradaki somut adım
+## Aktif mobil yol haritası
+
+[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A GEÇ; sıradaki M01-B (origin yapılandırması ve HTTPS/same-origin staging sözleşmesi). M01-C harici erişim bekleyebilir; MacBook ilk derleme MAC-01 M03-B sonrasında.
+
+## Önceki ürün kabulü ve açık saha kapıları
 
 1. G08 sonrası teknik hazırlık tamamlandı: [PREFLIGHT](../acceptance/PREFLIGHT.md).
 2. Yeni test turu 01 — [Standart QR menü](../acceptance/ROUND2-01.md) 19/19 GEÇ; 34 ekran görüntüsü. 02 — [Marketing ve menü oluşturma aracı](../acceptance/ROUND2-02.md) 25/25 grup, 48/48 CTA alt senaryo, 232 ekran. 03 — [Plus Cafe](../acceptance/ROUND2-03.md) 21/21 GEÇ, 67 ekran. 04 — [Plus Hotel](../acceptance/ROUND2-04.md) 15/15 GEÇ, 71 ekran. 05 — [Premium Cafe](../acceptance/ROUND2-05.md) 16/16 GEÇ, 61 ekran. 06 — [Premium Hotel](../acceptance/ROUND2-06.md) 14/14 GEÇ, 57 ekran. 07 — [Geri bildirim](../acceptance/ROUND2-07.md) 11/11 GEÇ, 58 ekran. 08 — [Sadakat](../acceptance/ROUND2-08.md) 14/14 GEÇ, 61 ekran. 09 — [Abonelik ve Ödeme Yönetimi](../acceptance/ROUND2-09.md) 14/14 GEÇ, 72 ekran. **Yeni test turu 9/9 tamam: 149/149 grup, 48/48 ek CTA, 713 ekran.** Son ürün regresyonu `product_regression_ok`.
