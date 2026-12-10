@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { ServiceReturnLink } from '../components/HotelServiceLinks'
+import { useVenueCapabilities } from '../lib/guestNavigation'
 import { OrderCart, useOrderCart } from '../components/OrderCart'
 import { formatTry, loadPublishedMenu, type MenuFile } from '../lib/snapshot'
 
@@ -11,7 +13,8 @@ export function RoomServicePage() {
 }
 
 function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
-  const portalQs = servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''
+  const { caps, loading } = useVenueCapabilities(slug)
+  const features = caps?.features ?? []
 
   const [menu, setMenu] = useState<MenuFile | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -30,6 +33,9 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
       cancelled = true
     }
   }, [slug])
+
+  if (loading) return <main className="guest guest--empty"><p className="guest__hint">Yükleniyor…</p></main>
+  if (!features.includes('room_service')) return <main className="guest guest--empty"><h1>Oda servisi kapalı</h1><p className="guest__hint">{caps ? 'Bu planda oda servisi açık değil.' : 'Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.'}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} /></main>
 
   if (loadError) {
     return (
@@ -106,7 +112,7 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
       </div>
 
       <OrderCart cart={cart} servicePointId={servicePointId} room />
-      <p className="guest__hint"><Link className="guest__link" to={`/m/${encodeURIComponent(slug)}/portal${portalQs}`}>Portala dön</Link></p>
+      <p className="guest__hint"><ServiceReturnLink slug={slug} sp={servicePointId} features={features} /></p>
     </main>
   )
 }

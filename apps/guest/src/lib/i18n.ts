@@ -4,6 +4,7 @@ const STRINGS = {
   tr: {
     digitalMenu: 'Dijital menü',
     table: 'masa',
+    room: 'oda',
     dayDeal: 'Günün fırsatı',
     callWaiter: 'Garson çağır',
     askBill: 'Hesap iste',
@@ -11,10 +12,17 @@ const STRINGS = {
     feedback: 'Geri bildirim gönder',
     loyalty: 'Sadakat',
     season: 'Sezon',
+    guestPortal: 'Misafir portalı',
+    roomService: 'Oda servisi',
+    roomRequest: 'Oda isteği',
+    hotelServices: 'Otel hizmetleri',
+    menu: 'Menü',
+    feedbackShort: 'Geri bildirim',
   },
   en: {
     digitalMenu: 'Digital menu',
     table: 'table',
+    room: 'room',
     dayDeal: 'Today’s deal',
     callWaiter: 'Call waiter',
     askBill: 'Ask for bill',
@@ -22,6 +30,12 @@ const STRINGS = {
     feedback: 'Send feedback',
     loyalty: 'Loyalty',
     season: 'Season',
+    guestPortal: 'Guest portal',
+    roomService: 'Room service',
+    roomRequest: 'Room request',
+    hotelServices: 'Hotel services',
+    menu: 'Menu',
+    feedbackShort: 'Feedback',
   },
 } as const
 

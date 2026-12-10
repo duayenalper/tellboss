@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { HotelServiceLinks } from '../components/HotelServiceLinks'
+import { guestPath } from '../lib/guestNavigation'
 import { OrderCart, useOrderCart } from '../components/OrderCart'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -50,7 +52,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       })
     void fetchPublicDeal(slug).then((d) => {
       if (!cancelled) setDeal(d)
-    })
+    }).catch(() => undefined)
     void fetchVenueProfile(slug, servicePointId).then((p) => {
       if (cancelled || !p) return
       setProfile(p)
@@ -58,7 +60,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       if (p.branding?.accent) {
         document.documentElement.style.setProperty('--accent', p.branding.accent)
       }
-    })
+    }).catch(() => undefined)
     recordVisit(slug, servicePointId)
     return () => {
       cancelled = true
@@ -132,7 +134,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   const tableBit = profile?.tableLabel
     ? ` · ${profile.tableLabel}`
     : servicePointId
-      ? ` · ${t(lang, 'table')}`
+      ? ` · ${t(lang, features.includes('room_requests') ? 'room' : 'table')}`
       : ''
 
   return (
@@ -203,6 +205,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
         </div>
       ) : null}
 
+      <HotelServiceLinks slug={slug} sp={servicePointId} features={features} lang={lang} surface="menu" />
       {canOrder && !servicePointId && <p className="guest-form__error">Sipariş için masa veya kasa QR’sini açın.</p>}
       {cats.length > 1 ? (
         <nav className="guest__rail" aria-label="Kategoriler">
@@ -267,14 +270,14 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       <footer className="guest__footer">
         <Link
           className="guest__link"
-          to={`/m/${encodeURIComponent(slug)}/feedback${servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''}`}
+          to={guestPath(slug, 'feedback', servicePointId)}
         >
           {t(lang, 'feedback')}
         </Link>
         {canLoyalty ? (
           <Link
             className="guest__link"
-            to={`/m/${encodeURIComponent(slug)}/sadakat${servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''}`}
+            to={guestPath(slug, 'sadakat', servicePointId)}
           >
             {t(lang, 'loyalty')}
           </Link>

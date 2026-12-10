@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { ServiceReturnLink } from '../components/HotelServiceLinks'
+import { useVenueCapabilities } from '../lib/guestNavigation'
 import { submitRoomRequest } from '../lib/api'
 
 const KINDS = [
@@ -14,7 +16,12 @@ export function RequestPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
   const servicePointId = params.get('sp')
-  const portalQs = servicePointId ? `?sp=${encodeURIComponent(servicePointId)}` : ''
+  return <RequestContent key={JSON.stringify([slug, servicePointId])} slug={slug} servicePointId={servicePointId} />
+}
+
+function RequestContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
+  const { caps, loading } = useVenueCapabilities(slug)
+  const features = caps?.features ?? []
   const [kind, setKind] = useState<(typeof KINDS)[number]['value']>('housekeeping')
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
@@ -50,6 +57,9 @@ export function RequestPage() {
     }
   }
 
+  if (loading) return <main className="guest guest--empty"><p className="guest__hint">Yükleniyor…</p></main>
+  if (!features.includes('room_requests')) return <main className="guest guest--empty"><h1>Oda isteği kapalı</h1><p className="guest__hint">{caps ? 'Bu planda oda isteği açık değil.' : 'Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.'}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} /></main>
+
   if (done) {
     return (
       <main className="guest guest--empty">
@@ -57,9 +67,7 @@ export function RequestPage() {
         <h1>İstek alındı</h1>
         <p className="guest__hint">Ekibimiz en kısa sürede ilgilenecek.</p>
         <p className="guest__hint">
-          <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}/portal${portalQs}`}>
-            Portala dön
-          </Link>
+          <ServiceReturnLink slug={slug} sp={servicePointId} features={features} />
         </p>
       </main>
     )
@@ -105,9 +113,7 @@ export function RequestPage() {
         </button>
 
         <p className="guest__hint">
-          <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}/portal${portalQs}`}>
-            Portala dön
-          </Link>
+          <ServiceReturnLink slug={slug} sp={servicePointId} features={features} />
         </p>
       </form>
     </main>
