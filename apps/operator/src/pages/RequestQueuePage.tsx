@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   type QueueRequest,
   fetchRequestQueue,
+  fetchVenuePlan,
   logout,
   nextRequestStatus,
   statusLabel,
@@ -29,7 +30,9 @@ function kindLabel(kind: string) {
     case 'maintenance':
       return 'Teknik'
     case 'amenity':
-      return 'Amenity'
+      return 'Oda malzemeleri'
+    case 'other':
+      return 'Diğer'
     default:
       return kind
   }
@@ -43,8 +46,19 @@ export function RequestQueuePage() {
   const [department, setDepartment] = useState('')
   const [counts, setCounts] = useState<Partial<Record<QueueRequest['status'], number>>>({})
   const requestSequence = useRef(0)
+  const [canBoard, setCanBoard] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setCanBoard(false)
+    void fetchVenuePlan(venueId).then(plan => {
+      if (!cancelled) setCanBoard(plan.features.includes('kitchen_board') || plan.features.includes('room_service'))
+    }).catch(() => undefined)
+    return () => { cancelled = true }
+  }, [venueId])
 
   const refresh = useCallback(async () => {
     const sequence = ++requestSequence.current
@@ -90,12 +104,13 @@ export function RequestQueuePage() {
     const to = nextRequestStatus(row.status)
     if (!to) return
     setBusyId(row.id)
+    setActionError(null)
     try {
       await transitionRequest(venueId, row.id, to, row.version)
       await refresh()
     } catch {
-      setError('Geçiş çakıştı — yenilendi')
       await refresh()
+      setActionError('Durum güncellenemedi — kuyruk yenilendi. Tekrar deneyin.')
     } finally {
       setBusyId(null)
     }
@@ -103,12 +118,13 @@ export function RequestQueuePage() {
 
   async function cancel(row: QueueRequest) {
     setBusyId(row.id)
+    setActionError(null)
     try {
       await transitionRequest(venueId, row.id, 'CANCELLED', row.version)
       await refresh()
     } catch {
-      setError('İptal başarısız')
       await refresh()
+      setActionError('İptal başarısız — kuyruk yenilendi. Tekrar deneyin.')
     } finally {
       setBusyId(null)
     }
@@ -123,12 +139,12 @@ export function RequestQueuePage() {
         </div>
         <div className="op-top__meta">
           <span className="op-live op-live--poll">poll 12s</span>
-          <button type="button" className="op-ghost" onClick={() => void refresh()}>
+          <button type="button" className="op-ghost" onClick={() => { setActionError(null); void refresh() }}>
             Yenile
           </button>
-          <Link className="op-ghost" to={`/board/${venueId}`}>
+          {canBoard && <Link className="op-ghost" to={`/board/${venueId}`}>
             Mutfak
-          </Link>
+          </Link>}
           <Link className="op-ghost" to="/home">
             Ana
           </Link>
@@ -142,12 +158,14 @@ export function RequestQueuePage() {
         </div>
       </header>
 
-      {error ? <p className="op-error">{error}</p> : null}
+      {error ? <p className="op-error" role="alert">{error}</p> : null}
+      {actionError ? <p className="op-error" role="alert">{actionError}</p> : null}
 
       <div className="op-queue-filter">
         <label htmlFor="department-filter">Departman</label>
         <select id="department-filter" disabled={busyId !== null} value={department} onChange={e => {
           requestSequence.current++
+          setActionError(null)
           setDepartment(e.target.value)
           setItems([])
           setCounts({})

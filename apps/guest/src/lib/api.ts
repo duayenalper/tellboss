@@ -39,12 +39,13 @@ export async function submitRoomRequest(
     body: string
     kind: string
   },
+  idempotencyKey = newIdempotencyKey(),
 ): Promise<{ ok: boolean; replayed: boolean }> {
   const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/requests`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'idempotency-key': newIdempotencyKey(),
+      'idempotency-key': idempotencyKey,
     },
     body: JSON.stringify(payload),
   })
