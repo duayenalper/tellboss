@@ -564,3 +564,6 @@ body {
     transition: none !important;
   }
 }
+
+.guest-order-confirmation { text-align: center; }
+.guest-order-code { display: block; padding: .8rem; margin: .5rem 0 1rem; border: 1px solid var(--line); border-radius: 12px; font-size: 2rem; letter-spacing: .08em; color: var(--accent); overflow-wrap: anywhere; }

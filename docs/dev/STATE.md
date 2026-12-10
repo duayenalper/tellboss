@@ -2,21 +2,21 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | G03 |
-| **Durum** | `ready` (G03 yerel kabul GEÇ) |
-| **Branch** | `g03-department-routing` |
+| **Aktif paket** | G04 |
+| **Durum** | `ready` (G04 yerel kabul GEÇ) |
+| **Branch** | `g04-public-order-code` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | G03 otomatik departman yönlendirmesi |
-| **Sonraki paket** | G04 müşteriye özel sipariş kodu |
+| **Önceki tamamlanan** | G04 müşteriye özel sipariş kodu |
+| **Sonraki paket** | G05 geri bildirim yönetim paneli |
 
 ## Şimdi ne yapılıyor?
 
-G01–G03 yerel ürün kabulü tamam: Cafe misafir siparişi, otel hizmet navigasyonu ve otomatik departman ataması. Bkz. `docs/acceptance/G01.md`, `docs/acceptance/G02.md`, `docs/acceptance/G03.md`.
+G01–G04 yerel ürün kabulü tamam: Cafe misafir siparişi, otel hizmet navigasyonu, departman ataması ve kalıcı müşteri sipariş kodu. Bkz. `docs/acceptance/G01.md`–`docs/acceptance/G04.md`.
 
 ## Sıradaki somut adım
 
-1. G03 değişikliklerini incele / CI doğrula.
-2. G04: müşteriye özel sipariş kodu.
+1. G04 değişikliklerini incele / CI doğrula.
+2. G05: geri bildirim yönetim paneli.
 3. R1–R5 saha/satış insan onayı ve prod cookie domain / SameSite (guest↔api).
 
 ## Kısa komut

@@ -92,7 +92,7 @@ export class OrdersService {
       where: {
         venueId_idempotencyKey: { venueId: venue.id, idempotencyKey: key },
       },
-      include: { items: { orderBy: { sortOrder: 'asc' } } },
+      include: { items: { orderBy: { sortOrder: 'asc' } }, servicePoint: { select: { label: true, guestLabel: true, kind: true } } },
     })
     if (existing) return { order: existing, replayed: true }
 
@@ -137,7 +137,7 @@ export class OrdersService {
             })),
           },
         },
-        include: { items: { orderBy: { sortOrder: 'asc' } } },
+        include: { items: { orderBy: { sortOrder: 'asc' } }, servicePoint: { select: { label: true, guestLabel: true, kind: true } } },
       })
       await this.events.append({
         venueId: venue.id,
@@ -149,6 +149,7 @@ export class OrdersService {
           status: order.status,
           itemCount: order.items.length,
           guestLinked: Boolean(guestAccountId),
+          publicOrderCode: order.publicOrderCode,
         },
       })
       return { order, replayed: false }
@@ -158,7 +159,7 @@ export class OrdersService {
         where: {
           venueId_idempotencyKey: { venueId: venue.id, idempotencyKey: key },
         },
-        include: { items: { orderBy: { sortOrder: 'asc' } } },
+        include: { items: { orderBy: { sortOrder: 'asc' } }, servicePoint: { select: { label: true, guestLabel: true, kind: true } } },
       })
       if (again) return { order: again, replayed: true }
       throw err
@@ -188,7 +189,7 @@ export class OrdersService {
       take: 100,
       include: {
         items: { orderBy: { sortOrder: 'asc' } },
-        servicePoint: { select: { id: true, label: true, kind: true } },
+        servicePoint: { select: { id: true, label: true, guestLabel: true, kind: true } },
       },
     })
     const fingerprint = items.map((o) => `${o.id}:${o.version}:${o.status}`).join('|')

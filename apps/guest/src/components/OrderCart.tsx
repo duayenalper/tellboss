@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { newIdempotencyKey, submitRoomServiceOrder, tryToMinor } from '../lib/api'
 import { formatTry } from '../lib/snapshot'
 
+const ORDER_LABELS: Record<string, string> = { RECEIVED: 'Alındı', PREPARING: 'Hazırlanıyor', READY: 'Hazır', COMPLETED: 'Tamamlandı', CANCELLED: 'İptal edildi' }
+
 type Line = { key: string; name: string; unitPriceMinor: number; quantity: number }
 
 /** Shared café / room-service basket. One key per submitted basket, including retries. */
@@ -10,7 +12,7 @@ export function useOrderCart(slug: string, servicePointId: string | null, room =
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState<{ orderId: string; status: string } | null>(null)
+  const [done, setDone] = useState<{ publicOrderCode: string; servicePointLabel: string; status: string } | null>(null)
   const pending = useRef(false)
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null)
   function add(name: string, price: number | null) {
@@ -35,7 +37,7 @@ export function useOrderCart(slug: string, servicePointId: string | null, room =
     pending.current = true; setBusy(true); setError(null)
     try {
       const result = await submitRoomServiceOrder(slug, payload, attempt.current.key)
-      setDone({ orderId: result.orderId, status: result.status })
+      setDone({ publicOrderCode: result.publicOrderCode, servicePointLabel: result.servicePointLabel, status: result.status })
     } catch (err) {
       const code = err instanceof Error ? err.message : ''
       setError(code === 'feature_not_entitled' ? 'Bu planda sipariş kapalı.'
@@ -49,7 +51,17 @@ export function useOrderCart(slug: string, servicePointId: string | null, room =
 }
 
 export function OrderCart({ cart, servicePointId, room = false }: { cart: ReturnType<typeof useOrderCart>; servicePointId: string | null; room?: boolean }) {
-  if (cart.done) return <section className="guest-cart" role="status"><h2>Sipariş alındı</h2><p className="guest__hint">Durum: Alındı · Ref: {cart.done.orderId.slice(0, 8)}</p><p className="guest__hint">{room ? 'Ödeme odaya yazılır veya teslimatta' : 'Ödeme işletmede yapılır'} — TellBoss tahsil etmez.</p><button type="button" className="guest-form__submit" onClick={cart.reset}>Yeni sipariş</button></section>
+  if (cart.done) return (
+    <section className="guest-cart guest-order-confirmation" role="status">
+      <h2>Sipariş alındı</h2>
+      <p className="guest__hint">Sipariş kodunuz</p>
+      <strong className="guest-order-code">{cart.done.publicOrderCode}</strong>
+      <p className="guest__hint">{room ? 'Oda' : 'Masa / kasa'}: {cart.done.servicePointLabel}</p>
+      <p className="guest__hint">Durum: {ORDER_LABELS[cart.done.status] ?? 'Sipariş kaydedildi'}</p>
+      <p className="guest__hint">{room ? 'Ödeme odaya yazılır veya teslimatta' : 'Ödeme işletmede yapılır'} — TellBoss tahsil etmez.</p>
+      <button type="button" className="guest-form__submit" onClick={cart.reset}>Yeni sipariş</button>
+    </section>
+  )
   return <form className="guest-cart" onSubmit={cart.submit}>
     <h2 className="guest-cart__title">Sepet</h2>
     {cart.lines.length === 0 ? <p className="guest__hint">Henüz ürün yok.</p> : <ul className="guest-cart__list">{cart.lines.map(line => <li key={line.key} className="guest-cart__line">

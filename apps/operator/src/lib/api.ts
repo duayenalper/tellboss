@@ -31,11 +31,12 @@ export type Me = {
 
 export type BoardOrder = {
   id: string
+  publicOrderCode: string
   status: 'RECEIVED' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED'
   version: number
   note: string | null
   createdAt: string
-  servicePoint: { id: string; label: string; kind: string }
+  servicePoint: { id: string; label: string; guestLabel?: string | null; kind: string }
   items: Array<{ id: string; name: string; quantity: number; unitPriceMinor: number }>
 }
 
@@ -97,6 +98,8 @@ export function statusLabel(status: string) {
       return 'Hazırlanıyor'
     case 'READY':
       return 'Hazır'
+    case 'COMPLETED':
+      return 'Tamamlandı'
     case 'OPEN':
       return 'Açık'
     case 'IN_PROGRESS':

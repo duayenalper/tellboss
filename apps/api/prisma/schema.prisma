@@ -345,6 +345,8 @@ model VenueOrder {
   /** Optimistic concurrency token for transitions. */
   version        Int              @default(1)
   idempotencyKey String
+  /** Stable customer-facing reference, generated atomically by PostgreSQL. */
+  publicOrderCode String @default(dbgenerated("('TB-'::text || (nextval('venue_order_public_code_seq'::regclass))::text)"))
   note           String?
   /** Optional loyalty link when guest was signed in at create (never required). */
   guestAccountId String?
@@ -357,6 +359,7 @@ model VenueOrder {
   items        VenueOrderItem[]
 
   @@unique([venueId, idempotencyKey])
+  @@unique([venueId, publicOrderCode])
   @@index([venueId, status, createdAt])
   @@index([servicePointId, createdAt])
   @@index([guestAccountId])

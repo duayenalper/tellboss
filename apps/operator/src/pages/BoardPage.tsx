@@ -165,7 +165,7 @@ export function BoardPage() {
               {(grouped[col] ?? []).map((order) => (
                 <li key={order.id} className="op-card">
                   <div className="op-card__head">
-                    <strong>{order.servicePoint.label}</strong>
+                    <div className="op-order-identity"><strong className="op-order-code">{order.publicOrderCode}</strong><span>{order.servicePoint.guestLabel ? `${order.servicePoint.guestLabel} (${order.servicePoint.label})` : order.servicePoint.label}</span></div>
                     <time>{new Date(order.createdAt).toLocaleTimeString('tr-TR')}</time>
                   </div>
                   <ul className="op-card__items">

@@ -76,7 +76,7 @@ export async function submitRoomServiceOrder(
     items: RoomServiceOrderItem[]
   },
   idempotencyKey = newIdempotencyKey(),
-): Promise<{ ok: boolean; replayed: boolean; orderId: string; status: string }> {
+): Promise<{ ok: boolean; replayed: boolean; orderId: string; publicOrderCode: string; servicePointLabel: string; status: string }> {
   const res = await fetch(`${API_BASE}/v1/public/venues/${encodeURIComponent(slug)}/orders`, {
     method: 'POST',
     credentials: 'include',
@@ -105,12 +105,14 @@ export async function submitRoomServiceOrder(
   const data = (await res.json()) as {
     ok: boolean
     replayed: boolean
-    order: { id: string; status: string }
+    order: { id: string; publicOrderCode: string; status: string; servicePoint: { label: string; guestLabel?: string | null } }
   }
   return {
     ok: data.ok,
     replayed: data.replayed,
     orderId: data.order.id,
+    publicOrderCode: data.order.publicOrderCode,
+    servicePointLabel: data.order.servicePoint.guestLabel || data.order.servicePoint.label,
     status: data.order.status,
   }
 }

@@ -101,6 +101,8 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     expect(first.replayed).toBe(false)
     expect(first.order.status).toBe('RECEIVED')
     expect(first.order.version).toBe(1)
+    expect(first.order.publicOrderCode).toMatch(/^TB-\d{4,}$/)
+    expect(first.order.servicePoint.label).toBe('T1')
     const createdEvents = await prisma.venueEvent.findMany({
       where: { venueId, aggregateId: first.order.id, type: 'order.created' },
     })
@@ -114,6 +116,7 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     })
     expect(second.replayed).toBe(true)
     expect(second.order.id).toBe(first.order.id)
+    expect(second.order.publicOrderCode).toBe(first.order.publicOrderCode)
     expect(
       await prisma.venueEvent.count({
         where: { venueId, aggregateId: first.order.id, type: 'order.created' },
@@ -129,6 +132,7 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     })
     expect(prep.status).toBe('PREPARING')
     expect(prep.version).toBe(2)
+    expect(prep.publicOrderCode).toBe(first.order.publicOrderCode)
     expect(
       await prisma.venueEvent.count({
         where: { venueId, aggregateId: first.order.id, type: 'order.status_changed' },
@@ -150,6 +154,22 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     const base = { slug, servicePointId, idempotencyKey: 'catalog-validation-test' }
     await expect(orders.createPublic({ ...base, items: [{ name: 'Tost', quantity: 1, unitPriceMinor: 12000 }] })).resolves.toMatchObject({ replayed: false })
     await expect(orders.createPublic({ ...base, idempotencyKey: 'catalog-unavailable-test', items: [{ name: 'Kahve', quantity: 1, unitPriceMinor: 8000 }] })).rejects.toThrow('catalog_item_unavailable')
+  })
+
+  it('assigns unique immutable codes to simultaneous distinct orders and one code to retries', async () => {
+    const input = { slug, servicePointId, items: [{ name: 'Tost', quantity: 1, unitPriceMinor: 12000 }] }
+    const key = `code-race-${Date.now()}`
+    const [first, replay, different] = await Promise.all([
+      orders.createPublic({ ...input, idempotencyKey: key }),
+      orders.createPublic({ ...input, idempotencyKey: key }),
+      orders.createPublic({ ...input, idempotencyKey: `${key}-different` }),
+    ])
+    expect(first.order.id).toBe(replay.order.id)
+    expect(first.order.publicOrderCode).toBe(replay.order.publicOrderCode)
+    expect(different.order.publicOrderCode).not.toBe(first.order.publicOrderCode)
+    const board = await orders.listBoard(venueId, orgId)
+    expect(board.items.find(row => row.id === first.order.id)?.publicOrderCode).toBe(first.order.publicOrderCode)
+    expect(board.items.find(row => row.id === different.order.id)?.publicOrderCode).toBe(different.order.publicOrderCode)
   })
 
   it('denies ordering on standart plan', async () => {
@@ -205,6 +225,8 @@ describe.skipIf(!hasDb)('orders e2e (pg)', () => {
     })
     expect(created.replayed).toBe(false)
     expect(created.order.status).toBe('RECEIVED')
+    expect(created.order.publicOrderCode).toMatch(/^TB-\d{4,}$/)
+    expect(created.order.servicePoint.label).toBe('1201')
 
     const board = await orders.listBoard(prem.venueId, prem.organizationId)
     expect(board.items.some((o) => o.id === created.order.id)).toBe(true)

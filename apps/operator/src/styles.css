@@ -461,3 +461,7 @@ a.op-ghost {
 .op-queue-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 0 0 1rem; }
 .op-queue-filter select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem; }
 .op-queue-filter span { color: var(--muted); font-size: .8rem; }
+
+.op-order-identity { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.op-order-code { color: var(--accent); font-family: var(--mono); font-size: 1.15rem; overflow-wrap: anywhere; }
+.op-order-identity span { color: var(--ink); font-weight: 600; }
