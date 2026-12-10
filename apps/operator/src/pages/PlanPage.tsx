@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   assignPlan,
@@ -23,8 +23,20 @@ function formatTry(minor: number) {
   }).format(minor / 100)
 }
 
+function parseTryMinor(value: string): number {
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(value.trim())
+  if (!match) throw new Error('invalid_amount')
+  const amount = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
+  if (!Number.isSafeInteger(amount) || amount > 2147483647) throw new Error('invalid_amount')
+  return amount
+}
+
 export function PlanPage() {
   const { venueId = '' } = useParams()
+  return <PlanContent key={venueId} venueId={venueId} />
+}
+
+function PlanContent({ venueId }: { venueId: string }) {
   const navigate = useNavigate()
   const [view, setView] = useState<VenuePlanView | null>(null)
   const [billing, setBilling] = useState<VenueBillingView | null>(null)
@@ -38,8 +50,12 @@ export function PlanPage() {
   const [error, setError] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const pending = useRef(false)
+  const locked = busy || loading || !view || !billing
 
   const refresh = useCallback(async () => {
+    setLoading(true)
     try {
       const [planData, billData] = await Promise.all([
         fetchVenuePlan(venueId),
@@ -54,6 +70,8 @@ export function PlanPage() {
         setSubNote(billData.subscription.note ?? '')
       } else {
         setBilledPlan(planData.plan)
+        setSubStatus('active')
+        setSubNote('')
       }
       setError(null)
     } catch (err) {
@@ -62,7 +80,11 @@ export function PlanPage() {
         navigate('/login', { replace: true })
         return
       }
-      setError('Plan / fatura yüklenemedi')
+      setView(null)
+      setBilling(null)
+      setError('Plan / fatura yüklenemedi. Yenile ile tekrar deneyin.')
+    } finally {
+      setLoading(false)
     }
   }, [navigate, venueId])
 
@@ -72,6 +94,8 @@ export function PlanPage() {
 
   async function onAssignPlan(e: FormEvent) {
     e.preventDefault()
+    if (pending.current || locked) return
+    pending.current = true
     setBusy(true)
     setOk(null)
     setError(null)
@@ -92,12 +116,15 @@ export function PlanPage() {
         setError('Plan kaydedilemedi')
       }
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
 
   async function onSaveSubscription(e: FormEvent) {
     e.preventDefault()
+    if (pending.current || locked) return
+    pending.current = true
     setBusy(true)
     setOk(null)
     setError(null)
@@ -112,19 +139,20 @@ export function PlanPage() {
     } catch {
       setError('Abonelik kaydı başarısız')
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
 
   async function onCreateInvoice(e: FormEvent) {
     e.preventDefault()
+    if (pending.current || locked) return
+    pending.current = true
     setBusy(true)
     setOk(null)
     setError(null)
     try {
-      const lira = Number(invAmount.replace(',', '.'))
-      if (!Number.isFinite(lira) || lira < 0) throw new Error('invalid_amount')
-      const amountMinor = Math.round(lira * 100)
+      const amountMinor = parseTryMinor(invAmount)
       await createInvoice(venueId, {
         amountMinor,
         description: invDesc,
@@ -132,15 +160,19 @@ export function PlanPage() {
       setOk('Fatura kesildi.')
       setInvDesc('')
       await refresh()
-    } catch {
-      setError('Fatura oluşturulamadı')
+    } catch (err) {
+      setError(err instanceof Error && err.message === 'invalid_amount' ? 'Geçerli bir TRY tutarı girin (en fazla iki ondalık basamak).' : 'Fatura oluşturulamadı')
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
 
   async function onMarkPaid(invoiceId: string) {
+    if (pending.current || locked) return
+    pending.current = true
     setBusy(true)
+    setOk(null)
     setError(null)
     try {
       await markInvoicePaid(venueId, invoiceId)
@@ -149,6 +181,7 @@ export function PlanPage() {
     } catch {
       setError('Ödeme işaretlenemedi')
     } finally {
+      pending.current = false
       setBusy(false)
     }
   }
@@ -159,9 +192,10 @@ export function PlanPage() {
         <div>
           <p className="op-brand">TellBoss</p>
           <h1>Abonelik / plan</h1>
-          <p className="op-top__meta">Manuel atama · fatura stub · R5-REVENUE</p>
+          <p className="op-top__meta">Manuel abonelik ve fatura kaydı · Gerçek tahsilat yapılmaz.</p>
         </div>
         <div className="op-top__meta">
+          <button className="op-ghost" type="button" disabled={busy || loading} onClick={() => { setOk(null); void refresh() }}>Yenile</button>
           <Link className="op-ghost" to="/home">
             Ana sayfa
           </Link>
@@ -175,7 +209,8 @@ export function PlanPage() {
         </div>
       </header>
 
-      {error ? <p className="op-error">{error}</p> : null}
+      {loading ? <p className="op-sub" role="status">Plan / fatura yükleniyor…</p> : null}
+      {error ? <p className="op-error" role="alert">{error}</p> : null}
       {ok ? <p className="op-sub">{ok}</p> : null}
 
       {view ? (
@@ -189,6 +224,7 @@ export function PlanPage() {
       ) : null}
 
       <form className="op-deal" onSubmit={onAssignPlan}>
+        <fieldset className="op-deal-fields" disabled={locked}>
         <label>
           <span>Feature plan (Venue)</span>
           <select value={plan} onChange={(e) => setPlan(e.target.value)}>
@@ -210,13 +246,15 @@ export function PlanPage() {
             placeholder="Örn. Pilot upgrade — imza R4"
           />
         </label>
-        <button type="submit" disabled={busy || !view}>
+        </fieldset>
+        <button type="submit" disabled={locked}>
           {busy ? 'Kaydediliyor…' : 'Planı ata'}
         </button>
       </form>
 
       <h2 className="op-sub">Ticari abonelik (org · manuel)</h2>
       <form className="op-deal" onSubmit={onSaveSubscription}>
+        <fieldset className="op-deal-fields" disabled={locked}>
         <label>
           <span>Faturalanan plan</span>
           <select value={billedPlan} onChange={(e) => setBilledPlan(e.target.value)}>
@@ -246,7 +284,8 @@ export function PlanPage() {
             placeholder="Havale / sözleşme no"
           />
         </label>
-        <button type="submit" disabled={busy}>
+        </fieldset>
+        <button type="submit" disabled={locked}>
           Abonelik kaydet
         </button>
       </form>
@@ -265,6 +304,7 @@ export function PlanPage() {
 
       <h2 className="op-sub">Manuel fatura</h2>
       <form className="op-deal" onSubmit={onCreateInvoice}>
+        <fieldset className="op-deal-fields" disabled={locked}>
         <label>
           <span>Tutar (TRY)</span>
           <input
@@ -285,7 +325,8 @@ export function PlanPage() {
             placeholder="Premium cafe — Aralık"
           />
         </label>
-        <button type="submit" disabled={busy}>
+        </fieldset>
+        <button type="submit" disabled={locked}>
           Fatura kes
         </button>
       </form>
@@ -301,7 +342,7 @@ export function PlanPage() {
                 <span>{inv.description}</span>
               </div>
               {inv.status === 'issued' ? (
-                <button type="button" disabled={busy} onClick={() => void onMarkPaid(inv.id)}>
+                <button type="button" disabled={locked} onClick={() => void onMarkPaid(inv.id)}>
                   Ödendi
                 </button>
               ) : (
