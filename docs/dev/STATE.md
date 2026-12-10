@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | M01-C |
-| **Durum** | `ready` (M01-A/B yerel GEÇ; M01-C staging hazırlığı sırada, harici ve cihaz kabulü açık) |
-| **Branch** | `mobile-m01b-origins` |
+| **Aktif paket** | M02-A |
+| **Durum** | `ready` (M01-A/B/C yerel GEÇ; gerçek staging ve cihaz kabulü açık) |
+| **Branch** | `mobile-m01c-staging-rehearsal` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | M01-B ortam ve tarayıcı bağlantı sözleşmesi |
-| **Sonraki somut test** | M01-C — staging hazırlığı ve geri dönüş planı |
+| **Önceki tamamlanan** | M01-C yerel izolasyon ve restore hazırlığı |
+| **Sonraki somut test** | M02-A — Guest responsive ve WebKit |
 
 ## Şimdi ne yapılıyor?
 
@@ -19,7 +19,7 @@ Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](..
 
 ## Aktif mobil yol haritası
 
-[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); sıradaki M01-C staging hazırlığı. M01-C harici erişim bekleyebilir; MacBook ilk derleme MAC-01 M03-B sonrasında.
+[iOS öncelikli plan ve MacBook kapısı](../mobile/IOS-ROADMAP.md). [M01 kabul](../acceptance/M01.md). M01-A/B yerel GEÇ (101 teknik test, 14/14 gerçek tarayıcı); M01-C yerel staging/restore tatbikatı GEÇ, gerçek HTTPS staging erişimi bekliyor. Sıradaki M02-A Guest responsive/WebKit; MacBook ilk derleme MAC-01 M03-B sonrasında.
 
 ## Önceki ürün kabulü ve açık saha kapıları
 
