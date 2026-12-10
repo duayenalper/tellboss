@@ -1,3 +1,6 @@
+import { localized } from '../lib/i18n'
+import { useGuestLanguage } from '../lib/useGuestLanguage'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { ServiceReturnLink } from '../components/HotelServiceLinks'
@@ -14,11 +17,14 @@ export function RoomServicePage() {
 
 function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePointId: string | null }) {
   const { caps, loading } = useVenueCapabilities(slug)
+  const language = useGuestLanguage(slug, caps?.features.includes('i18n') === true, caps?.locale)
+  const { lang } = language
+  const l = (tr: string, en: string) => localized(lang, tr, en)
   const features = caps?.features ?? []
 
   const [menu, setMenu] = useState<MenuFile | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const cart = useOrderCart(slug, servicePointId, true)
+  const cart = useOrderCart(slug, servicePointId)
 
   useEffect(() => {
     let cancelled = false
@@ -35,14 +41,14 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
   }, [slug])
 
   if (loading) return <main className="guest guest--empty"><p className="guest__hint">Yükleniyor…</p></main>
-  if (!features.includes('room_service')) return <main className="guest guest--empty"><h1>Oda servisi kapalı</h1><p className="guest__hint">{caps ? 'Bu planda oda servisi açık değil.' : 'Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.'}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} /></main>
+  if (!features.includes('room_service')) return <main className="guest guest--empty"><h1>Oda servisi kapalı</h1><p className="guest__hint">{caps ? 'Bu planda oda servisi açık değil.' : 'Hizmet bilgisi alınamadı. Bağlantıyı kontrol edin.'}</p><ServiceReturnLink slug={slug} sp={servicePointId} features={features} lang={lang} /></main>
 
   if (loadError) {
     return (
       <main className="guest guest--empty">
         <p className="guest__brand">TellBoss</p>
-        <h1>Menü bulunamadı</h1>
-        <p className="guest__hint">Oda servisi için yayınlanmış menü gerekir.</p>
+        <h1>{l('Menü bulunamadı', 'Menu not found')}</h1>
+        <p className="guest__hint">{l('Oda servisi için yayınlanmış menü gerekir.', 'A published menu is required for room service.')}</p>
       </main>
     )
   }
@@ -59,46 +65,47 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
   return (
     <main className="guest">
       <header className="guest__hero">
+        {language.enabled && <LanguageSwitch {...language} />}
         <p className="guest__brand">TellBoss</p>
-        <h1 className="guest__venue">Oda servisi</h1>
-        <p className="guest__sub">{menu.venueName} · hesapsız sipariş</p>
+        <h1 className="guest__venue">{l('Oda servisi', 'Room service')}</h1>
+        <p className="guest__sub">{menu.venueName} · {l('hesapsız sipariş', 'Order without an account')}</p>
       </header>
 
       {!servicePointId ? (
-        <p className="guest-form__error">Oda QR’si gerekli. Odadaki kodu tarayın.</p>
+        <p className="guest-form__error">{l('Oda QR’si gerekli. Odadaki kodu tarayın.', 'Room QR required. Scan the code in your room.')}</p>
       ) : null}
 
       <div className="guest__body">
         {menu.categories.map((cat) => (
           <section key={cat.name} className="guest__section">
-            <h2>{cat.name}</h2>
+            <h2>{localized(lang, cat.name, cat.nameEn)}</h2>
             {cat.sections.map((section, si) => (
               <div key={`${cat.name}-${si}`} className="guest__block">
-                {section.name ? <h3>{section.name}</h3> : null}
+                {section.name ? <h3>{localized(lang, section.name, section.nameEn)}</h3> : null}
                 <ul>
                   {section.items.map((item, ii) => {
                     const off = item.available === false || item.price == null
                     return (
                       <li key={`${item.name}-${ii}`} className={off ? 'is-off' : undefined}>
                         <div className="guest__row">
-                          <span className="guest__name">{item.name}</span>
+                          <span className="guest__name">{localized(lang, item.name, item.nameEn)}</span>
                           <span className="guest__price">{formatTry(item.price)}</span>
                         </div>
-                        {item.description ? (
-                          <p className="guest__desc">{item.description}</p>
+                        {(item.description || item.descriptionEn) ? (
+                          <p className="guest__desc">{localized(lang, item.description ?? '', item.descriptionEn)}</p>
                         ) : null}
                         {off ? (
                           <p className="guest__badge">
-                            {item.available === false ? 'Tükendi' : 'Fiyat yok'}
+                            {item.available === false ? l('Tükendi', 'Sold out') : l('Fiyat yok', 'No price')}
                           </p>
                         ) : (
                           <button
                             type="button"
                             className="guest-cart__add"
                             disabled={cart.busy || Boolean(cart.done)}
-                            onClick={() => cart.add(item.name, item.price)}
+                            onClick={() => cart.add(item.name, item.price, item.nameEn)}
                           >
-                            Ekle
+                            {l('Ekle', 'Add')}
                           </button>
                         )}
                       </li>
@@ -111,8 +118,8 @@ function RoomServiceContent({ slug, servicePointId }: { slug: string; servicePoi
         ))}
       </div>
 
-      <OrderCart cart={cart} servicePointId={servicePointId} room />
-      <p className="guest__hint"><ServiceReturnLink slug={slug} sp={servicePointId} features={features} /></p>
+      <OrderCart cart={cart} servicePointId={servicePointId} room lang={lang} />
+      <p className="guest__hint"><ServiceReturnLink slug={slug} sp={servicePointId} features={features} lang={lang} /></p>
     </main>
   )
 }

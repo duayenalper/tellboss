@@ -2,21 +2,21 @@
 
 | Alan | Değer |
 | --- | --- |
-| **Aktif paket** | G05 |
-| **Durum** | `ready` (G05 yerel kabul GEÇ) |
-| **Branch** | `g05-feedback-dashboard` |
+| **Aktif paket** | G06 |
+| **Durum** | `ready` (G06 yerel kabul GEÇ) |
+| **Branch** | `g06-bilingual-menu` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
-| **Önceki tamamlanan** | G05 geri bildirim yönetim paneli |
-| **Sonraki paket** | G06 çift dilli menü |
+| **Önceki tamamlanan** | G06 çift dilli menü |
+| **Sonraki paket** | G07 marka ve kalan arayüz etiketleri |
 
 ## Şimdi ne yapılıyor?
 
-G01–G05 yerel ürün kabulü tamam: Cafe misafir siparişi, otel hizmet navigasyonu, departman ataması, müşteri sipariş kodu ve geri bildirim paneli. Bkz. `docs/acceptance/G01.md`–`docs/acceptance/G05.md`.
+G01–G06 yerel ürün kabulü tamam: Cafe misafir siparişi, otel hizmet navigasyonu, departman ataması, müşteri sipariş kodu ve geri bildirim paneli. Bkz. `docs/acceptance/G01.md`–`docs/acceptance/G06.md`.
 
 ## Sıradaki somut adım
 
-1. G05 değişikliklerini incele / CI doğrula.
-2. G06: çift dilli menü içerikleri.
+1. G06 değişikliklerini incele / CI doğrula.
+2. G07: marka ve kalan arayüz etiketleri.
 3. R1–R5 saha/satış insan onayı ve prod cookie domain / SameSite (guest↔api).
 
 ## Kısa komut

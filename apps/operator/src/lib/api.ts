@@ -184,6 +184,8 @@ export type VenueDeal = {
   id: string
   title: string
   body: string
+  titleEn?: string | null
+  bodyEn?: string | null
   active: boolean
   startsAt: string | null
   endsAt: string | null
@@ -200,6 +202,8 @@ export function upsertDeal(
   payload: {
     title: string
     body?: string
+    titleEn?: string | null
+    bodyEn?: string | null
     active?: boolean
     startsAt?: string | null
     endsAt?: string | null

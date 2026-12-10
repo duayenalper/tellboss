@@ -4,12 +4,16 @@ export const MENU_SCHEMA = 'tellboss-menu/v1' as const
 export type MenuItemDraft = {
   id: string
   name: string
+  nameEn?: string
   price: number | null
   description: string
+  descriptionEn?: string
   /** Ana kategori (sticky şerit) */
   category: string
+  categoryEn?: string
   /** Alt kategori (bölüm başlığı); boş = doğrudan kategori altında */
   subcategory: string
+  subcategoryEn?: string
   available: boolean
   imageDataUrl?: string
 }
@@ -25,12 +29,16 @@ export type TellBossMenuFile = {
   }
   categories: Array<{
     name: string
+    nameEn?: string
     sections: Array<{
       name: string | null
+      nameEn?: string
       items: Array<{
         name: string
+        nameEn?: string
         price: number | null
         description: string
+        descriptionEn?: string
         available: boolean
         imageDataUrl?: string
       }>
@@ -116,13 +124,17 @@ export function buildMenuFile(
       }
       return {
         name,
+        nameEn: list.find(i => i.categoryEn?.trim())?.categoryEn?.trim() || undefined,
         sections: secOrder.map((key) => ({
           name: key || null,
+          nameEn: (bySec.get(key) ?? []).find(i => i.subcategoryEn?.trim())?.subcategoryEn?.trim() || undefined,
           items: (bySec.get(key) ?? []).map(
-            ({ name: n, price, description, available, imageDataUrl }) => ({
+            ({ name: n, nameEn, price, description, descriptionEn, available, imageDataUrl }) => ({
               name: n,
+              nameEn: nameEn?.trim() || undefined,
               price,
               description,
+              descriptionEn: descriptionEn?.trim() || undefined,
               available,
               ...(imageDataUrl ? { imageDataUrl } : {}),
             }),

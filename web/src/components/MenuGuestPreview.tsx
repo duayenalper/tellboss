@@ -15,6 +15,9 @@ export function MenuGuestPreview({
   items: MenuItemDraft[]
   tagline?: string
 }) {
+  const [lang, setLang] = useState<'tr' | 'en'>('tr')
+  const text = (tr: string, en?: string) => lang === 'en' && en?.trim() ? en : tr
+  const categoryText = (category: string) => text(category, items.find(i => (i.category.trim() || 'Genel') === category && i.categoryEn?.trim())?.categoryEn)
   const sections = useMemo(() => groupMenuSections(items), [items])
   const categories = useMemo(() => sections.map((s) => s.category), [sections])
   const [activeCatState, setActiveCat] = useState(categories[0] ?? '')
@@ -84,9 +87,10 @@ export function MenuGuestPreview({
           )}
           <div className="guest-menu__hero-shade" />
           <div className="guest-menu__hero-copy">
-            <p className="guest-menu__kicker">Dijital menü</p>
+            <p className="guest-menu__kicker">{text('Dijital menü', 'Digital menu')}</p>
+            <div className="guest-menu__languages" aria-label="Önizleme dili"><button type="button" aria-pressed={lang === 'tr'} onClick={() => setLang('tr')}>TR</button><button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button></div>
             <h3>{brand}</h3>
-            <p>{tagline?.trim() || 'Menü-only · sipariş kapalı · hesap yok'}</p>
+            <p>{tagline?.trim() || text('Menü-only · sipariş kapalı · hesap yok', 'Menu only · no account required')}</p>
           </div>
         </header>
 
@@ -99,7 +103,7 @@ export function MenuGuestPreview({
                 className={activeCat === cat ? 'is-on' : ''}
                 onClick={() => jumpTo(cat)}
               >
-                {cat}
+                {categoryText(cat)}
               </button>
             ))}
           </div>
@@ -116,13 +120,13 @@ export function MenuGuestPreview({
               }}
             >
               <header className="guest-menu__cat-head">
-                <h4>{section.category}</h4>
+                <h4>{categoryText(section.category)}</h4>
               </header>
 
               {section.subs.map((sub) => (
                 <div key={`${section.category}::${sub.subcategory}`} className="guest-menu__sub">
                   {sub.subcategory !== 'Genel' ? (
-                    <h5 className="guest-menu__sub-title">{sub.subcategory}</h5>
+                    <h5 className="guest-menu__sub-title">{text(sub.subcategory, sub.items.find(i => i.subcategoryEn?.trim())?.subcategoryEn)}</h5>
                   ) : null}
                   <ul className="guest-menu__cards">
                     {sub.items.map((item) => (
@@ -146,9 +150,9 @@ export function MenuGuestPreview({
                             ) : null}
                           </div>
                           <div className="guest-menu__meta">
-                            <strong>{item.name}</strong>
-                            {item.description ? (
-                              <span className="guest-menu__desc">{item.description}</span>
+                            <strong>{text(item.name, item.nameEn)}</strong>
+                            {text(item.description, item.descriptionEn) ? (
+                              <span className="guest-menu__desc">{text(item.description, item.descriptionEn)}</span>
                             ) : null}
                             <span className="guest-menu__price-line">{formatPrice(item.price)}</span>
                           </div>
@@ -164,7 +168,7 @@ export function MenuGuestPreview({
       </div>
 
       {sheet ? (
-        <div className="guest-menu__sheet" role="dialog" aria-modal="true" aria-label={sheet.name}>
+        <div className="guest-menu__sheet" role="dialog" aria-modal="true" aria-label={text(sheet.name, sheet.nameEn)}>
           <button
             type="button"
             className="guest-menu__scrim"
@@ -185,13 +189,13 @@ export function MenuGuestPreview({
             )}
             <div className="guest-menu__sheet-copy">
               <p className="guest-menu__path">
-                {sheet.category}
+                {categoryText(sheet.category)}
                 {sheet.subcategory?.trim() && sheet.subcategory !== 'Genel'
-                  ? ` · ${sheet.subcategory}`
+                  ? ` · ${text(sheet.subcategory, sheet.subcategoryEn)}`
                   : ''}
               </p>
-              <h4>{sheet.name}</h4>
-              {sheet.description ? <p>{sheet.description}</p> : null}
+              <h4>{text(sheet.name, sheet.nameEn)}</h4>
+              {text(sheet.description, sheet.descriptionEn) ? <p>{text(sheet.description, sheet.descriptionEn)}</p> : null}
               <strong className="guest-menu__price">{formatPrice(sheet.price)}</strong>
               <p className="guest-menu__hint">
                 Ücretsiz menü-only — Plus’ta sipariş / oda istekleri, Premium’da portal + oda servisi.

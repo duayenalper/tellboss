@@ -1,3 +1,7 @@
+import { useVenueCapabilities } from '../lib/guestNavigation'
+import { localized } from '../lib/i18n'
+import { useGuestLanguage } from '../lib/useGuestLanguage'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { submitFeedback } from '../lib/api'
@@ -6,6 +10,10 @@ export function FeedbackPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
   const servicePointId = params.get('sp')
+  const { caps } = useVenueCapabilities(slug)
+  const language = useGuestLanguage(slug, caps?.features.includes('i18n') === true, caps?.locale)
+  const { lang } = language
+  const l = (tr: string, en: string) => localized(lang, tr, en)
   const [body, setBody] = useState('')
   const [rating, setRating] = useState<number | ''>('')
   const [email, setEmail] = useState('')
@@ -31,10 +39,10 @@ export function FeedbackPage() {
       const code = err instanceof Error ? err.message : 'submit_failed'
       setError(
         code === 'rate_limited'
-          ? 'Çok fazla deneme. Biraz sonra tekrar deneyin.'
+          ? l('Çok fazla deneme. Biraz sonra tekrar deneyin.', 'Too many attempts. Please try again later.')
           : code === 'venue_not_found'
-            ? 'Bu mekan için geri bildirim kapalı.'
-            : 'Gönderilemedi. Lütfen tekrar deneyin.',
+            ? l('Bu mekan için geri bildirim kapalı.', 'Feedback is unavailable for this venue.')
+            : l('Gönderilemedi. Lütfen tekrar deneyin.', 'Could not send. Please try again.'),
       )
     } finally {
       setBusy(false)
@@ -45,11 +53,11 @@ export function FeedbackPage() {
     return (
       <main className="guest guest--empty">
         <p className="guest__brand">TellBoss</p>
-        <h1>Teşekkürler</h1>
-        <p className="guest__hint">Mesajınız iletildi.</p>
+        <h1>{l('Teşekkürler', 'Thank you')}</h1>
+        <p className="guest__hint">{l('Mesajınız iletildi.', 'Your message was sent.')}</p>
         <p className="guest__hint">
           <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${servicePointId ? `?sp=${servicePointId}` : ''}`}>
-            Menüye dön
+            {l('Menüye dön', 'Back to menu')}
           </Link>
         </p>
       </main>
@@ -59,14 +67,15 @@ export function FeedbackPage() {
   return (
     <main className="guest">
       <header className="guest__hero">
+        {language.enabled && <LanguageSwitch {...language} />}
         <p className="guest__brand">TellBoss</p>
-        <h1 className="guest__venue">Geri bildirim</h1>
-        <p className="guest__sub">Deneyiminizi kısaca yazın — isteğe bağlı puan.</p>
+        <h1 className="guest__venue">{l('Geri bildirim', 'Feedback')}</h1>
+        <p className="guest__sub">{l('Deneyiminizi kısaca yazın — isteğe bağlı puan.', 'Tell us about your experience — rating optional.')}</p>
       </header>
 
       <form className="guest-form" onSubmit={onSubmit}>
         <label className="guest-form__field">
-          <span>Mesaj</span>
+          <span>{l('Mesaj', 'Message')}</span>
           <textarea
             required
             minLength={3}
@@ -74,12 +83,12 @@ export function FeedbackPage() {
             rows={5}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="Ne iyiydi, ne iyileştirilebilir?"
+            placeholder={l('Ne iyiydi, ne iyileştirilebilir?', 'What went well? What could be improved?')}
           />
         </label>
 
         <fieldset className="guest-form__rating">
-          <legend>Puan (isteğe bağlı)</legend>
+          <legend>{l('Puan (isteğe bağlı)', 'Rating (optional)')}</legend>
           <div className="guest-form__stars">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
@@ -96,7 +105,7 @@ export function FeedbackPage() {
         </fieldset>
 
         <label className="guest-form__field">
-          <span>E-posta (isteğe bağlı)</span>
+          <span>{l('E-posta (isteğe bağlı)', 'Email (optional)')}</span>
           <input
             type="email"
             value={email}
@@ -120,12 +129,12 @@ export function FeedbackPage() {
         {error ? <p className="guest-form__error">{error}</p> : null}
 
         <button className="guest-form__submit" type="submit" disabled={busy}>
-          {busy ? 'Gönderiliyor…' : 'Gönder'}
+          {busy ? l('Gönderiliyor…', 'Sending…') : l('Gönder', 'Send')}
         </button>
 
         <p className="guest__hint">
           <Link className="guest__link" to={`/m/${encodeURIComponent(slug)}${servicePointId ? `?sp=${servicePointId}` : ''}`}>
-            Menüye dön
+            {l('Menüye dön', 'Back to menu')}
           </Link>
         </p>
       </form>

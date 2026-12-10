@@ -233,7 +233,9 @@ model VenueDeal {
   id        String    @id @default(cuid())
   venueId   String    @unique
   title     String
+  titleEn   String?
   body      String    @default("")
+  bodyEn    String?
   active    Boolean   @default(true)
   startsAt  DateTime?
   endsAt    DateTime?
@@ -510,9 +512,13 @@ model MenuItemRow {
   id            String  @id @default(cuid())
   menuVersionId String
   category      String
+  categoryEn    String?
   subcategory   String?
+  subcategoryEn String?
   name          String
+  nameEn        String?
   description   String  @default("")
+  descriptionEn String?
   priceMinor    Int?
   available     Boolean @default(true)
   sortOrder     Int     @default(0)

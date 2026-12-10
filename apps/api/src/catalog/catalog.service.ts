@@ -124,9 +124,13 @@ export class CatalogService {
         items: {
           create: normalized.items.map((item, sortOrder) => ({
             category: item.category,
+            categoryEn: item.categoryEn,
             subcategory: item.subcategory,
+            subcategoryEn: item.subcategoryEn,
             name: item.name,
+            nameEn: item.nameEn,
             description: item.description,
+            descriptionEn: item.descriptionEn,
             priceMinor: item.priceMinor,
             available: item.available,
             sortOrder,

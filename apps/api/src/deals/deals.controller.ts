@@ -43,7 +43,9 @@ export class DealsController {
     @Body()
     body: {
       title?: string
+      titleEn?: string | null
       body?: string
+      bodyEn?: string | null
       active?: boolean
       startsAt?: string | null
       endsAt?: string | null
@@ -52,7 +54,9 @@ export class DealsController {
   ) {
     return this.deals.upsertStaff(venueId, this.orgId(req, venueId), {
       title: body.title ?? '',
+      titleEn: body.titleEn,
       body: body.body,
+      bodyEn: body.bodyEn,
       active: body.active,
       startsAt: body.startsAt,
       endsAt: body.endsAt,

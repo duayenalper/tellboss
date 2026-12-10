@@ -152,7 +152,24 @@ export class PublishingService {
     })
     if (!version) throw new NotFoundException('published_menu_not_found')
 
-    const menuJson = this.buildGuestMenuJsonFromRows(version)
+    const source = version.sourceJson as TellBossMenuFile | null
+    const sourceItems = source?.schema === MENU_SCHEMA
+      ? source.categories.flatMap(c => c.sections.flatMap(s => s.items))
+      : []
+    // Preserve authored media, translations and grouping when only availability changes.
+    const menuJson = source && sourceItems.length === version.items.length
+      && sourceItems.every((item, i) => item.name.trim() === version.items[i]?.name)
+      ? JSON.stringify({
+          ...source,
+          categories: source.categories.map(c => ({
+            ...c,
+            sections: c.sections.map(s => ({
+              ...s,
+              items: s.items.map(item => ({ ...item, available: version.items[sourceItems.indexOf(item)]!.available })),
+            })),
+          })),
+        }) + '\n'
+      : this.buildGuestMenuJsonFromRows(version)
     // Keep sourceJson aligned so later full publishes don't revive sold-out items.
     await this.prisma.menuVersion.update({
       where: { id: version.id },
@@ -173,9 +190,13 @@ export class PublishingService {
     sourceJson: unknown
     items: Array<{
       category: string
+      categoryEn?: string | null
       subcategory: string | null
+      subcategoryEn?: string | null
       name: string
+      nameEn?: string | null
       description: string
+      descriptionEn?: string | null
       priceMinor: number | null
       available: boolean
     }>
@@ -191,9 +212,13 @@ export class PublishingService {
     venueName: string
     items: Array<{
       category: string
+      categoryEn?: string | null
       subcategory: string | null
+      subcategoryEn?: string | null
       name: string
+      nameEn?: string | null
       description: string
+      descriptionEn?: string | null
       priceMinor: number | null
       available: boolean
     }>
@@ -202,7 +227,7 @@ export class PublishingService {
     for (const item of version.items) {
       let cat = byCat.get(item.category)
       if (!cat) {
-        cat = { name: item.category, sections: [{ name: null, items: [] }] }
+        cat = { name: item.category, ...(item.categoryEn ? { nameEn: item.categoryEn } : {}), sections: [] }
         byCat.set(item.category, cat)
       }
       const section =
@@ -210,6 +235,7 @@ export class PublishingService {
         (() => {
           const s = {
             name: item.subcategory,
+            ...(item.subcategoryEn ? { nameEn: item.subcategoryEn } : {}),
             items: [] as TellBossMenuFile['categories'][0]['sections'][0]['items'],
           }
           cat!.sections.push(s)
@@ -217,7 +243,9 @@ export class PublishingService {
         })()
       section.items.push({
         name: item.name,
+        ...(item.nameEn ? { nameEn: item.nameEn } : {}),
         description: item.description,
+        ...(item.descriptionEn ? { descriptionEn: item.descriptionEn } : {}),
         price: item.priceMinor == null ? null : item.priceMinor / 100,
         available: item.available,
       })

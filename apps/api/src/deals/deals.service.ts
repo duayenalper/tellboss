@@ -10,7 +10,9 @@ import { PrismaService } from '../prisma/prisma.service'
 
 export type UpsertDealInput = {
   title: string
+  titleEn?: string | null
   body?: string
+  bodyEn?: string | null
   active?: boolean
   startsAt?: string | null
   endsAt?: string | null
@@ -37,6 +39,9 @@ export class DealsService {
     }
     const body = (input.body ?? '').trim()
     if (body.length > 500) throw new BadRequestException('invalid_body')
+    const titleEn = input.titleEn === undefined ? undefined : input.titleEn?.trim() || null
+    const bodyEn = input.bodyEn === undefined ? undefined : input.bodyEn?.trim() || null
+    if ((titleEn?.length ?? 0) > 120 || (bodyEn?.length ?? 0) > 500) throw new BadRequestException('invalid_translation')
 
     const startsAt = this.parseOptionalDate(input.startsAt)
     const endsAt = this.parseOptionalDate(input.endsAt)
@@ -49,14 +54,18 @@ export class DealsService {
       create: {
         venueId,
         title,
+        titleEn,
         body,
+        bodyEn,
         active: input.active !== false,
         startsAt,
         endsAt,
       },
       update: {
         title,
+        titleEn,
         body,
+        bodyEn,
         active: input.active !== false,
         startsAt,
         endsAt,
@@ -83,7 +92,9 @@ export class DealsService {
     return {
       deal: {
         title: deal.title,
+        titleEn: deal.titleEn,
         body: deal.body,
+        bodyEn: deal.bodyEn,
         startsAt: deal.startsAt,
         endsAt: deal.endsAt,
       },

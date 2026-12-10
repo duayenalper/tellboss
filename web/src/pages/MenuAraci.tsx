@@ -111,6 +111,12 @@ export function MenuAraci() {
     setSealedReady(false)
   }
 
+  function updateGroupTranslation(item: MenuItemDraft, field: 'categoryEn' | 'subcategoryEn', value: string) {
+    setItems(prev => prev.map(row => row.category.trim() === item.category.trim() &&
+      (field === 'categoryEn' || row.subcategory.trim() === item.subcategory.trim()) ? { ...row, [field]: value } : row))
+    setSealedReady(false)
+  }
+
   function removeItem(id: string) {
     setItems((prev) => prev.filter((item) => item.id !== id))
     setSealedReady(false)
@@ -698,6 +704,15 @@ export function MenuAraci() {
                           onChange={(e) => updateItem(item.id, { description: e.target.value })}
                           className="menu-tool__desc"
                         />
+                        <details className="menu-tool__translations">
+                          <summary>İngilizce çeviriler (isteğe bağlı)</summary>
+                          <div>
+                            <input aria-label="İngilizce kategori" placeholder="Category (EN)" maxLength={120} value={item.categoryEn ?? ''} onChange={e => updateGroupTranslation(item, 'categoryEn', e.target.value)} />
+                            <input aria-label="İngilizce alt kategori" placeholder="Subcategory (EN)" maxLength={120} value={item.subcategoryEn ?? ''} onChange={e => updateGroupTranslation(item, 'subcategoryEn', e.target.value)} />
+                            <input aria-label="İngilizce ürün adı" placeholder="Product (EN)" maxLength={200} value={item.nameEn ?? ''} onChange={e => updateItem(item.id, { nameEn: e.target.value })} />
+                            <input aria-label="İngilizce açıklama" placeholder="Description (EN)" maxLength={2000} value={item.descriptionEn ?? ''} onChange={e => updateItem(item.id, { descriptionEn: e.target.value })} />
+                          </div>
+                        </details>
                       </div>
                       <div className="menu-tool__row-actions">
                         <button

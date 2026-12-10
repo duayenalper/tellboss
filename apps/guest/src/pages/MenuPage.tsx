@@ -11,7 +11,9 @@ import {
   type PublicDeal,
   type VenueProfile,
 } from '../lib/api'
-import { langFromLocale, t, type GuestLang } from '../lib/i18n'
+import { localized, t } from '../lib/i18n'
+import { useGuestLanguage } from '../lib/useGuestLanguage'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { formatTry, loadPublishedMenu, type MenuFile, type SnapshotManifest } from '../lib/snapshot'
 
 export function MenuPage() {
@@ -27,7 +29,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
   const [manifest, setManifest] = useState<SnapshotManifest | null>(null)
   const [deal, setDeal] = useState<PublicDeal | null>(null)
   const [profile, setProfile] = useState<VenueProfile | null>(null)
-  const [lang, setLang] = useState<GuestLang>('tr')
+  const { lang, setLang } = useGuestLanguage(slug, Boolean(profile?.i18n), profile?.locale)
   const [callBusy, setCallBusy] = useState<string | null>(null)
   const [callMsg, setCallMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -56,7 +58,6 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
     void fetchVenueProfile(slug, servicePointId).then((p) => {
       if (cancelled || !p) return
       setProfile(p)
-      setLang(langFromLocale(p.locale))
       if (p.branding?.accent) {
         document.documentElement.style.setProperty('--accent', p.branding.accent)
       }
@@ -141,24 +142,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
     <main className="guest">
       <header className="guest__hero">
         <p className="guest__brand">TellBoss</p>
-        {profile?.i18n ? (
-          <div className="guest-lang">
-            <button
-              type="button"
-              className={lang === 'tr' ? 'is-active' : undefined}
-              onClick={() => setLang('tr')}
-            >
-              TR
-            </button>
-            <button
-              type="button"
-              className={lang === 'en' ? 'is-active' : undefined}
-              onClick={() => setLang('en')}
-            >
-              EN
-            </button>
-          </div>
-        ) : null}
+        {profile?.i18n && <LanguageSwitch lang={lang} setLang={setLang} />}
         <h1 className="guest__venue">{menu.venueName}</h1>
         {profile?.branding?.tagline ? (
           <p className="guest__tagline">{profile.branding.tagline}</p>
@@ -174,8 +158,8 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       {deal ? (
         <aside className="guest-deal" aria-label={t(lang, 'dayDeal')}>
           <p className="guest-deal__eyebrow">{t(lang, 'dayDeal')}</p>
-          <p className="guest-deal__title">{deal.title}</p>
-          {deal.body ? <p className="guest-deal__body">{deal.body}</p> : null}
+          <p className="guest-deal__title">{localized(lang, deal.title, deal.titleEn)}</p>
+          {localized(lang, deal.body, deal.bodyEn) ? <p className="guest-deal__body">{localized(lang, deal.body, deal.bodyEn)}</p> : null}
         </aside>
       ) : null}
 
@@ -206,7 +190,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
       ) : null}
 
       <HotelServiceLinks slug={slug} sp={servicePointId} features={features} lang={lang} surface="menu" />
-      {canOrder && !servicePointId && <p className="guest-form__error">Sipariş için masa veya kasa QR’sini açın.</p>}
+      {canOrder && !servicePointId && <p className="guest-form__error">{localized(lang, 'Sipariş için masa veya kasa QR’sini açın.', 'Open the table or counter QR to order.')}</p>}
       {cats.length > 1 ? (
         <nav className="guest__rail" aria-label="Kategoriler">
           {cats.map((cat) => (
@@ -222,7 +206,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
                 })
               }}
             >
-              {cat}
+              {localized(lang, cat, menu.categories.find(c => c.name === cat)?.nameEn)}
             </button>
           ))}
         </nav>
@@ -236,10 +220,10 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
             className="guest__section"
             data-category={cat.name}
           >
-            <h2>{cat.name}</h2>
+            <h2>{localized(lang, cat.name, cat.nameEn)}</h2>
             {cat.sections.map((section, si) => (
               <div key={`${cat.name}-${si}`} className="guest__block">
-                {section.name ? <h3>{section.name}</h3> : null}
+                {section.name ? <h3>{localized(lang, section.name, section.nameEn)}</h3> : null}
                 <ul>
                   {section.items.map((item, ii) => (
                     <li
@@ -247,16 +231,16 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
                       className={item.available === false ? 'is-off' : undefined}
                     >
                       <div className="guest__row">
-                        <span className="guest__name">{item.name}</span>
+                        <span className="guest__name">{localized(lang, item.name, item.nameEn)}</span>
                         <span className="guest__price">{formatTry(item.price)}</span>
                       </div>
-                      {item.description ? (
-                        <p className="guest__desc">{item.description}</p>
+                      {localized(lang, item.description ?? '', item.descriptionEn) ? (
+                        <p className="guest__desc">{localized(lang, item.description ?? '', item.descriptionEn)}</p>
                       ) : null}
                       {item.available === false ? (
-                        <p className="guest__badge">Tükendi</p>
+                        <p className="guest__badge">{localized(lang, 'Tükendi', 'Sold out')}</p>
                       ) : null}
-                      {canOrder && servicePointId && item.available !== false && item.price != null && !cart.done && <button type="button" className="guest-cart__add" disabled={cart.busy} onClick={() => cart.add(item.name, item.price)}>Sepete ekle</button>}
+                      {canOrder && servicePointId && item.available !== false && item.price != null && !cart.done && <button type="button" className="guest-cart__add" disabled={cart.busy} onClick={() => cart.add(item.name, item.price, item.nameEn)}>{localized(lang, 'Sepete ekle', 'Add to cart')}</button>}
                     </li>
                   ))}
                 </ul>
@@ -266,7 +250,7 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
         ))}
       </div>
 
-      {canOrder && servicePointId && <OrderCart cart={cart} servicePointId={servicePointId} />}
+      {canOrder && servicePointId && <OrderCart cart={cart} servicePointId={servicePointId} lang={lang} />}
       <footer className="guest__footer">
         <Link
           className="guest__link"

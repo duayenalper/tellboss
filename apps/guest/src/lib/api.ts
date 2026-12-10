@@ -119,7 +119,9 @@ export async function submitRoomServiceOrder(
 
 export type PublicDeal = {
   title: string
+  titleEn?: string | null
   body: string
+  bodyEn?: string | null
   startsAt: string | null
   endsAt: string | null
 }
@@ -138,6 +140,7 @@ export type VenueCapabilities = {
   name: string
   vertical: string
   plan: string
+  locale?: string
   features: string[]
 }
 

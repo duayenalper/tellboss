@@ -23,6 +23,7 @@ export class PublicVenuesController {
       name: venue.name,
       vertical: venue.vertical,
       plan: venue.plan.plan,
+      locale: venue.locale,
       features,
     }
   }

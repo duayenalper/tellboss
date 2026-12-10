@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { guestPath, type GuestRoute } from '../lib/guestNavigation'
-import { t, type GuestLang } from '../lib/i18n'
+import { localized, t, type GuestLang } from '../lib/i18n'
 
 type Props = { slug: string; sp: string | null; features: string[]; lang?: GuestLang; surface: 'menu' | 'portal' }
 
@@ -24,7 +24,7 @@ export function HotelServiceLinks({ slug, sp, features, surface, lang = 'tr' }: 
   </nav>
 }
 
-export function ServiceReturnLink({ slug, sp, features }: Pick<Props, 'slug' | 'sp' | 'features'>) {
+export function ServiceReturnLink({ slug, sp, features, lang = 'tr' }: Pick<Props, 'slug' | 'sp' | 'features' | 'lang'>) {
   const portal = features.includes('guest_portal')
-  return <Link className="guest__link" to={guestPath(slug, portal ? 'portal' : '', sp)}>{portal ? 'Portala dön' : 'Menüye dön'}</Link>
+  return <Link className="guest__link" to={guestPath(slug, portal ? 'portal' : '', sp)}>{portal ? localized(lang, 'Portala dön', 'Back to portal') : localized(lang, 'Menüye dön', 'Back to menu')}</Link>
 }

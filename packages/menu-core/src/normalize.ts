@@ -14,11 +14,15 @@ export function normalizeMenu(menu: TellBossMenuFile): NormalizedMenu {
         const media = sanitizeImageDataUrl(item.imageDataUrl)
         return {
           name: item.name.trim(),
+          nameEn: item.nameEn?.trim() || undefined,
           description: item.description?.trim() ?? '',
+          descriptionEn: item.descriptionEn?.trim() || undefined,
           available: item.available,
           priceMinor: toMinorUnits(item.price),
           category: cat.name.trim(),
+          categoryEn: cat.nameEn?.trim() || undefined,
           subcategory: sec.name?.trim() || null,
+          subcategoryEn: sec.nameEn?.trim() || undefined,
           ...(media.imageDataUrl ? { imageDataUrl: media.imageDataUrl } : {}),
         }
       }),

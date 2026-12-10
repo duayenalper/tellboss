@@ -22,6 +22,8 @@ export function DealPage() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [titleEn, setTitleEn] = useState('')
+  const [bodyEn, setBodyEn] = useState('')
   const [active, setActive] = useState(true)
   const [startsAt, setStartsAt] = useState('')
   const [endsAt, setEndsAt] = useState('')
@@ -35,6 +37,8 @@ export function DealPage() {
       if (data.deal) {
         setTitle(data.deal.title)
         setBody(data.deal.body)
+        setTitleEn(data.deal.titleEn ?? '')
+        setBodyEn(data.deal.bodyEn ?? '')
         setActive(data.deal.active)
         setStartsAt(toLocalInput(data.deal.startsAt))
         setEndsAt(toLocalInput(data.deal.endsAt))
@@ -67,6 +71,8 @@ export function DealPage() {
       await upsertDeal(venueId, {
         title,
         body,
+        titleEn: titleEn.trim() || null,
+        bodyEn: bodyEn.trim() || null,
         active,
         startsAt: fromLocalInput(startsAt),
         endsAt: fromLocalInput(endsAt),
@@ -127,6 +133,8 @@ export function DealPage() {
             placeholder="Kısa kural / geçerlilik"
           />
         </label>
+        <label><span>İngilizce başlık (opsiyonel)</span><input maxLength={120} value={titleEn} onChange={e => setTitleEn(e.target.value)} /></label>
+        <label><span>İngilizce açıklama (opsiyonel)</span><textarea maxLength={500} rows={3} value={bodyEn} onChange={e => setBodyEn(e.target.value)} /></label>
         <label className="op-deal__check">
           <input
             type="checkbox"

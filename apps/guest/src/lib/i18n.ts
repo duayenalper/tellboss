@@ -46,3 +46,8 @@ export function t(lang: GuestLang, key: keyof (typeof STRINGS)['tr']) {
 export function langFromLocale(locale: string | undefined): GuestLang {
   return locale?.toLowerCase().startsWith('en') ? 'en' : 'tr'
 }
+
+/** Translations are authored by the venue; missing translations fall back to Turkish. */
+export function localized(lang: GuestLang, original: string, english?: string | null) {
+  return lang === 'en' && english?.trim() ? english : original
+}

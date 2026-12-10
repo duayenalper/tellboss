@@ -12,8 +12,10 @@ export type SnapshotManifest = {
 
 export type MenuItem = {
   name: string
+  nameEn?: string
   price: number | null
   description?: string
+  descriptionEn?: string
   available?: boolean
 }
 
@@ -23,8 +25,10 @@ export type MenuFile = {
   currency: 'TRY'
   categories: Array<{
     name: string
+    nameEn?: string
     sections: Array<{
       name: string | null
+      nameEn?: string
       items: MenuItem[]
     }>
   }>

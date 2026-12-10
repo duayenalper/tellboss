@@ -131,4 +131,23 @@ describe.skipIf(!hasDb)('publish flow e2e (pg)', () => {
     expect(sp.id.length).toBeGreaterThan(10)
     expect(points.guestPath(slug, sp.id)).toBe(`/m/${slug}?sp=${sp.id}`)
   })
+  it('retains optional English content in rows, publish and availability rewrite', async () => {
+    const raw = JSON.parse(readFileSync(join(__dirname, 'fixtures/sample-menu.json'), 'utf8'))
+    raw.categories[0].nameEn = 'Breakfast'
+    raw.categories[0].sections[0].name = 'Sıcak'
+    raw.categories[0].sections[0].nameEn = 'Hot dishes'
+    raw.categories[0].sections[0].items[0].nameEn = 'Breakfast platter'
+    raw.categories[0].sections[0].items[0].descriptionEn = 'For two'
+    const draft = await catalog.importDraftFromObject(venueId, orgId, raw)
+    expect(draft.items[0]).toMatchObject({ categoryEn: 'Breakfast', subcategoryEn: 'Hot dishes', nameEn: 'Breakfast platter', descriptionEn: 'For two' })
+    const pub = await publishing.publishVenueMenu(venueId, orgId, draft.id)
+    await prisma.menuItemRow.update({ where: { id: draft.items[0]!.id }, data: { available: false } })
+    await publishing.rewritePublishedFromRows(venueId, orgId)
+    const snapshot = JSON.parse(await readFile(join(root, slug, 'r' + pub.revision, 'menu.json'), 'utf8'))
+    expect(snapshot.categories[0].nameEn).toBe('Breakfast')
+    expect(snapshot.categories[0].sections[0].nameEn).toBe('Hot dishes')
+    expect(snapshot.categories[0].sections[0].items[0]).toMatchObject({ name: 'Serpme', nameEn: 'Breakfast platter', descriptionEn: 'For two', available: false })
+    expect(snapshot.categories[0].sections[0].items[1].nameEn).toBeUndefined()
+  })
+
 })
