@@ -134,6 +134,11 @@ export class AuthService {
     ownerPassword: string
     ownerName?: string
   }) {
+    // Venue slugs are a single URL and published snapshot path segment.
+    // Reject malformed identifiers before creating any organization or venue.
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(input.slug)) {
+      throw new BadRequestException('invalid_venue_slug')
+    }
     const passwordHash = await hashPassword(input.ownerPassword)
     return this.prisma.$transaction(async (tx) => {
       const org = await tx.organization.create({ data: { name: input.orgName } })

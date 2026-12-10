@@ -4,7 +4,7 @@
 | --- | --- |
 | **Aktif paket** | G08 |
 | **Durum** | `ready` (G08 ve yeni test turu 01–09 yerel kabulü GEÇ; saha/üretim kapıları açık) |
-| **Branch** | `menu-package-without-key` |
+| **Branch** | `stability-founder-slug` |
 | **Son güncelleme** | 2026-12-10 (Europe/Istanbul) |
 | **Önceki tamamlanan** | G08 genel regresyon ve uçtan uca ürün kabulü |
 | **Sonraki somut test** | R1–R5 işletme/saha kabulü ve yetkili harici servis doğrulamaları |
@@ -14,6 +14,8 @@
 G01–G08 yerel ürün kabulü tamam: Cafe siparişi, Hotel hizmetleri, departman, sipariş kodu, geri bildirim, çift dilli içerik, marka ve genel regresyon. Bkz. `docs/acceptance/G01.md`–`docs/acceptance/G08.md`.
 
 Anahtarsız `.menu` taşıma paketi geçişi tamamlandı: [P03 kabul](../acceptance/P03.md). Gerçek tarayıcıdan indirilen yeni dosya özel anahtarsız taslağa aktarılıp yetkili yayın ve gerçek mutfak siparişi ile doğrulandı. Eski şifreli paket uyumluluğu korundu; 84 otomatik test ve tam ürün regresyonu GEÇ.
+
+Bağımsız stabilite turu: [149/149 senaryo + 48/48 CTA ve 89 otomatik test](../acceptance/STABILITY-2026-12-10.md). Founder işletme kodu doğrulaması eklendi; anahtarsız paket uçtan uca yeniden geçti.
 
 ## Sıradaki somut adım
 
