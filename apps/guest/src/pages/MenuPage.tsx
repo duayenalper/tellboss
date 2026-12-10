@@ -183,10 +183,11 @@ function MenuContent({ slug, servicePointId }: { slug: string; servicePointId: s
               key={cat}
               type="button"
               className={cat === activeCat ? 'is-active' : undefined}
+              aria-pressed={cat === activeCat}
               onClick={() => {
                 setActiveCat(cat)
                 document.getElementById(`cat-${cssId(cat)}`)?.scrollIntoView({
-                  behavior: 'smooth',
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                   block: 'start',
                 })
               }}

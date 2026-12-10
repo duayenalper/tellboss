@@ -28,6 +28,7 @@ body,
 }
 
 body {
+  min-height: 100vh;
   min-height: 100dvh;
 }
 
@@ -35,12 +36,18 @@ body {
   max-width: 42rem;
   margin: 0 auto;
   padding: 1.25rem 1.1rem 3rem;
+  padding: calc(1.25rem + env(safe-area-inset-top, 0px))
+    calc(1.1rem + env(safe-area-inset-right, 0px))
+    calc(3rem + env(safe-area-inset-bottom, 0px))
+    calc(1.1rem + env(safe-area-inset-left, 0px));
+  overflow-wrap: anywhere;
   animation: guest-in 420ms ease-out both;
 }
 
 .guest--empty {
   display: grid;
   place-content: center;
+  min-height: 100vh;
   min-height: 100dvh;
   text-align: center;
   gap: 0.5rem;
@@ -108,7 +115,7 @@ body {
 
 .guest__rail {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 2;
   display: flex;
   gap: 0.4rem;
@@ -145,7 +152,7 @@ body {
 
 .guest__section {
   padding: 1.1rem 0 0.4rem;
-  scroll-margin-top: 3.5rem;
+  scroll-margin-top: calc(4rem + env(safe-area-inset-top, 0px));
 }
 
 .guest__section h2 {
@@ -236,6 +243,10 @@ body {
 }
 
 .guest__link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--accent);
   text-underline-offset: 3px;
 }
@@ -361,7 +372,7 @@ body {
 
 .guest-loyalty__balances {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
@@ -394,6 +405,7 @@ body {
 }
 
 .guest-form__field {
+  min-width: 0;
   display: grid;
   gap: 0.4rem;
 }
@@ -436,12 +448,13 @@ body {
 
 .guest-form__stars {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 
 .guest-form__stars button {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: transparent;
@@ -519,6 +532,7 @@ body {
   justify-content: space-between;
   gap: 0.75rem;
   align-items: center;
+  flex-wrap: wrap;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -532,8 +546,8 @@ body {
 }
 
 .guest-cart__qty button {
-  width: 1.85rem;
-  height: 1.85rem;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: transparent;
@@ -559,7 +573,10 @@ body {
   .guest,
   .guest__block li,
   .guest__rail button,
-  .guest-form {
+  .guest-form,
+  .guest-calls,
+  .guest-deal,
+  .guest-portal {
     animation: none !important;
     transition: none !important;
   }
@@ -575,3 +592,36 @@ body {
 .guest-brand-name { font-weight: 700; margin: .2rem 0 0; overflow-wrap: anywhere; }
 .guest--empty .guest-brand-identity { justify-content: center; }
 .guest-brand-identity > div { min-width: 0; }
+
+/* Phone interaction targets. Preserve zoom; use a readable input font so
+   mobile Safari need not enlarge focused form fields. */
+.guest button,
+.guest-portal__link {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.guest :is(input, textarea, select) {
+  min-width: 0;
+  font-size: max(16px, 1rem);
+  min-height: 44px;
+  scroll-margin-block: 1rem;
+}
+
+.guest :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.guest-form__rating,
+.guest-cart__line > div,
+.guest__name,
+.guest-brand-identity > div {
+  min-width: 0;
+}
+.guest-cart__qty { flex-wrap: wrap; max-width: 100%; }
+.guest__price { flex: 0 0 auto; }
+@media (max-width: 360px) {
+  .guest-cart__line { align-items: flex-start; }
+  .guest-cart__line > div:first-child { flex: 1 0 100%; }
+}
